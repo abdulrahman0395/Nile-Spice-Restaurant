@@ -4,6 +4,20 @@ A website for an Egyptian restaurant, in English and Egyptian Arabic. Guests rea
 
 Built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server.
 
+## See the admin side
+
+The admin and employee logins are private. If you'd like to see those pages, [message me on LinkedIn](https://www.linkedin.com/in/abdulrahman203/) and I'll show you.
+
+| The dashboard | The charts |
+| --- | --- |
+| ![Numbers of users, registrations and sign-ins, and the latest registrations](docs/screenshots/dashboard.png) | ![Charts of registrations and sign-ins in the last 14 days](docs/screenshots/charts.png) |
+
+| Editing the site | Changing the colors |
+| --- | --- |
+| ![The list of parts of the site an admin can edit](docs/screenshots/edit-site.png) | ![The form where an admin changes the site's colors](docs/screenshots/edit-look.png) |
+
+The people in these pictures are made up.
+
 ## What people can do
 
 | Who | What they can do |
