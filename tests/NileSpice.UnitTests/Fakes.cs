@@ -1,6 +1,7 @@
 using NileSpice.Application.Abstractions;
 using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Menu;
+using NileSpice.Application.Reviews;
 using NileSpice.Domain.Common;
 using NileSpice.Domain.Dishes;
 
@@ -137,6 +138,4 @@ internal sealed class FakeMenu(params DishDetails[] dishes) : IMenuReader
     public Task<IReadOnlyList<MenuItem>> ListTopAsync(int count, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<CourseDto>> ListCoursesAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<CourseDto>>(Courses);
-
-    public Task<MenuItem?> FindAsync(int dishId, int? customerId, CancellationToken cancellationToken) => throw new NotSupportedException();
 }

@@ -55,6 +55,8 @@ public partial class LanguageTests(Site site)
     [InlineData("/team/2")]
     [InlineData("/team/add")]
     [InlineData("/team/2/edit")]
+    [InlineData("/reviews")]
+    [InlineData("/menu/1/reviews")]
     [InlineData("/menu/add")]
     [InlineData("/menu/1/edit")]
     [InlineData("/menu/courses")]

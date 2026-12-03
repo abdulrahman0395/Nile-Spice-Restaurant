@@ -142,8 +142,42 @@
         // Pressing a dish opens it as a card with a big photo. The card holds a copy of what the row shows.
         const card = $('[data-dish-card]', menu);
         const cardBody = $('[data-card-body]', card);
+        const cardReviews = $('[data-card-reviews]', card);
         let opened = null;
-        const openCard = row => {
+        // What someone typed stays until it's saved, even when the card closes or the reviews load again.
+        const drafts = new Map();
+        // What people said comes a moment later, because most people never open most cards.
+        const loadReviews = async () => {
+            const row = opened;
+            try {
+                const answer = await fetch(row.dataset.reviews, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+                if (!answer.ok || opened !== row) return;
+                const words = await answer.text();
+                if (opened !== row) return;
+                cardReviews.innerHTML = words;
+                cardReviews.hidden = false;
+                const form = $('[data-rate-form]', cardReviews);
+                const draft = drafts.get(row);
+                if (!form || !draft) return;
+                form.elements.stars.value = draft.get('stars');
+                form.elements.comment.value = draft.get('comment');
+                showForm();
+            } catch {
+                // The card is useful without them.
+            }
+        };
+        const showForm = () => {
+            const edit = $('details', cardReviews);
+            if (edit) edit.open = true;
+        };
+        const goTo = place => {
+            const form = $('[data-rate-form]', cardReviews);
+            if (place !== 'mine' || !form) return cardReviews.scrollIntoView({ block: 'nearest' });
+            showForm();
+            ($(':checked', form) || form.elements.stars[0]).focus({ preventScroll: true });
+            form.scrollIntoView({ block: 'nearest' });
+        };
+        const openCard = async (row, place) => {
             opened = row;
             cardBody.replaceChildren(...[...row.children].map(part => part.cloneNode(true)));
             const title = $('h3', cardBody);
@@ -154,7 +188,9 @@
             const photo = $('img', cardBody);
             if (photo) photo.loading = 'eager';
             card.showModal();
-            card.scrollTop = 0;
+            card.firstElementChild.scrollTop = 0;
+            await loadReviews();
+            if (opened === row && place) goTo(place);
         };
         rows.forEach(row => {
             const title = $('h3', row);
@@ -166,8 +202,16 @@
             title.append(open);
         });
         menu.addEventListener('click', e => {
-            const row = e.target.closest('.menu-row');
-            if (!row) return;
+            const link = e.target.closest('[data-open-reviews]');
+            const row = e.target.closest('.menu-row') || (link && opened);
+            if (!row || (link && (e.ctrlKey || e.metaKey || e.shiftKey))) return;
+            if (link) {
+                e.preventDefault();
+                const place = link.dataset.openReviews || 'reviews';
+                if (card.open) goTo(place);
+                else openCard(row, place);
+                return;
+            }
             const control = e.target.closest('a, button, form');
             if (control ? !control.matches('.menu-row__open') : !getSelection().isCollapsed) return;
             openCard(row);
@@ -177,6 +221,8 @@
         card.addEventListener('close', () => {
             opened = null;
             cardBody.replaceChildren();
+            cardReviews.replaceChildren();
+            cardReviews.hidden = true;
         });
 
         search.addEventListener('input', update);
@@ -184,33 +230,47 @@
         $('[data-filters]').hidden = false;
         update();
 
-        // Rating a dish changes only its stars, so the search and the place on the page stay as they were
+        cardReviews.addEventListener('input', () => drafts.set(opened, new FormData($('[data-rate-form]', cardReviews))));
+
+        // Saving changes only this dish, so the search and the place on the page stay as they were
         menu.addEventListener('submit', async e => {
             const form = e.target;
-            const button = e.submitter;
-            if (!button || !form.matches('[data-rate-form]')) return;
+            if (!form.matches('[data-rate-form]')) return;
             e.preventDefault();
-            const box = form.closest('[data-rating]');
-            const row = card.contains(box) ? opened : null;
-            if (box.hasAttribute('aria-busy')) return;
-            box.setAttribute('aria-busy', 'true');
+            if (form.hasAttribute('aria-busy')) return;
+            const row = opened;
+            const problem = $('[data-rate-problem]', form);
+            let message = ui.notSaved;
+            form.setAttribute('aria-busy', 'true');
+            problem.textContent = '';
             try {
-                const data = new FormData(form);
-                if (button.name) data.set(button.name, button.value);
-                const answer = await fetch(form.action, { method: 'POST', body: data, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-                // Signed out, or the dish is gone: show the menu as it is now.
-                if (!answer.ok) return location.reload();
+                const answer = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const words = await answer.text();
+                if (answer.status === 400 && (answer.headers.get('Content-Type') || '').startsWith('text/plain')) message = words;
+                if (!answer.ok) throw new Error(message);
                 const holder = document.createElement('template');
-                holder.innerHTML = await answer.text();
+                holder.innerHTML = words;
                 const fresh = holder.content.firstElementChild;
-                if (row) $('[data-rating]', row).replaceWith(fresh.cloneNode(true));
-                box.replaceWith(fresh);
-                ($('[aria-pressed="true"]', fresh) || $('.star', fresh)).focus();
+                drafts.delete(row);
+                $('[data-rating]', row).replaceWith(fresh.cloneNode(true));
+                if (opened !== row) return;
+                $('[data-rating]', cardBody).replaceWith(fresh);
+                await loadReviews();
+                const edit = opened === row && $('summary', cardReviews);
+                if (!edit) return;
+                $('[data-rate-saved]', cardReviews).textContent = ui.saved;
+                edit.focus();
             } catch {
-                location.reload();
+                problem.textContent = message;
+            } finally {
+                form.removeAttribute('aria-busy');
             }
         });
     }
+
+    // Coming to a page to change your rating opens the form
+    const myRating = location.hash === '#my-rating' && $('details#my-rating');
+    if (myRating) myRating.open = true;
 
     // The colors and letters page shows itself the way you choose
     const darker = { '--karkadeh': '--karkadeh-deep', '--nile': '--nile-deep' };

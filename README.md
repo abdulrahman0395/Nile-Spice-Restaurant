@@ -1,6 +1,6 @@
 # Nile & Spice
 
-A website for an Egyptian restaurant, in English and Egyptian Arabic. Guests read the menu, and customers rate the dishes. Employees see the team. Admins edit the whole site, the menu and the accounts without code, and see who signs in.
+A website for an Egyptian restaurant, in English and Egyptian Arabic. Guests read the menu, and customers rate the dishes and the restaurant, and can add a comment. Employees see the team. Admins edit the whole site, the menu and the accounts without code, and see who signs in.
 
 Built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server.
 
@@ -22,10 +22,10 @@ The people in these pictures are made up.
 
 | Who | What they can do |
 | --- | --- |
-| Visitor | Read the home page and menu, open a dish to see a bigger photo, search and sort dishes, switch language, create an account |
-| Customer | Everything above, plus a profile with a photo and mobile number, and give each dish 1 to 5 stars |
+| Visitor | Read the home page and menu, open a dish to see a bigger photo, read what customers said, search and sort dishes, switch language, create an account |
+| Customer | Everything above, plus a profile with a photo and mobile number, and give each dish and the restaurant 1 to 5 stars, with a comment if they like |
 | Employee | Their own profile, the staff home page and the team |
-| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't rate dishes |
+| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
 
 People sign in with an email and password, or with Google. Forgotten passwords are reset by email.
 
@@ -52,6 +52,14 @@ The photos the site came with may only be used if their makers are named. Keep t
 ### Accounts
 
 An admin can't lock, delete or change the role of their own account, so one admin always stays. Their own password changes only from their profile, where the current one is needed. Changing their own email needs the current password too. Locking, deleting or changing a role ends the person's open sessions at once. Only an admin can end a lock an admin made. A new password does not.
+
+### Ratings and comments
+
+Only customers rate. Each one can rate each dish once and the restaurant once, and can edit or remove their own rating at any time. A rating is 1 to 5 stars and, if they like, a comment of up to 500 characters. Both are saved together.
+
+The site gives admins and employees no way to add, change or hide what customers said, good or bad. Deleting a dish deletes its ratings, and that is the only way. When an account is deleted, its ratings stay and show as "A former customer". Readers see the first name only.
+
+The newest comments about the restaurant are on the home page, and all of them are at `/reviews`. The ones about a dish are in its card on the menu and at `/menu/{id}/reviews`.
 
 ### Photos
 
@@ -117,7 +125,7 @@ Sign in as an admin and open Dashboard in the top bar (`/dashboard`).
 | --- | --- |
 | Overview | Number of users, how many use Google, who registered today and in the last 7 days, sign-ins and failed sign-ins today, locked accounts, the latest registrations, and charts of registrations and sign-ins in the last 14 days |
 | Users | Every account, when it was made, when it was last used, and whether it uses a password or Google. Accounts are added, edited, locked and deleted here |
-| Activity | Every sign-in, sign-out, sign-up, password change, profile change, dish change, course change, account change, site change and blocked page: who, when, from where, and if it worked |
+| Activity | Every sign-in, sign-out, sign-up, password change, profile change, dish change, rating, comment, course change, account change, site change and blocked page: who, when, from where, and if it worked |
 
 Google itself only shows totals for the whole project, so this list is kept in the site's own database. Accounts and sign-ins from before the dashboard was added have no dates.
 
@@ -160,7 +168,7 @@ Sample dishes and accounts are only created on a developer's computer, never on 
 
 ### Moving from the old version
 
-Back up the database first. The update keeps all dishes and users. Old dish ratings are removed, because an admin typed them in. Dishes that are not samples start as main dishes, and an admin can move them.
+Back up the database first. The update keeps all dishes and users. Old dish ratings are removed, because an admin typed them in. Ratings from customers are kept. Dishes that are not samples start as main dishes, and an admin can move them.
 
 The old site stored passwords as plain text. The first start after the update turns them into secure hashes, so start the site right after updating. Everyone keeps their password.
 
@@ -187,7 +195,7 @@ The project follows clean architecture. Each part may only use the parts above i
 | CQRS | `Application` | Actions that change data are separate from ones that only read |
 | Mediator | `Sender` | Controllers send a request without knowing who handles it |
 | Chain of responsibility | `Application/Messaging` | Every request is logged, checked for permission, checked for mistakes, then added to the activity history |
-| Repository, Unit of work | `DishRepository`, `CourseRepository`, `DishRatingRepository`, `AppDbContext` | Rules don't depend on the database |
+| Repository, Unit of work | `DishRepository`, `CourseRepository`, `RatingRepository`, `AppDbContext` | Rules don't depend on the database |
 | Adapter | `UserAccounts`, `ExternalLogins`, `PhotoStore` | The rest of the app never touches Identity or photo files directly |
 | Decorator | `EditableLocalizer` | Texts an admin changed go on top of the ones the site came with |
 | Strategy | `TextFormat`, `IEmailSender` | Swap how text is written or email is sent |

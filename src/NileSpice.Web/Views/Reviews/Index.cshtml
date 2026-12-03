@@ -1,0 +1,16 @@
+﻿@model ReviewSection
+@{
+    var list = Model.Reviews.List;
+    ViewData["Title"] = L["Reviews"].Value;
+}
+<div class="wrap page">
+    <h1>@L["What our guests say"]</h1>
+    <p class="muted">@L["Our customers write these. We can't change or remove them."]</p>
+    <div class="reviewed reviewed--restaurant">
+        <partial name="_RateBox" model="Model.Box" />
+    </div>
+    <section class="reviews-part" aria-label="@L["Ratings and comments"]">
+        <partial name="_Reviews" model="Model" />
+        <partial name="_Pager" model="new PagerModel(list.Page, list.PageCount, RateBox.Restaurant, [])" />
+    </section>
+</div>

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Dishes;
+using NileSpice.Domain.Reviews;
 using NileSpice.Application.Site;
 using NileSpice.Infrastructure.Identity;
 using NileSpice.Infrastructure.Site;
@@ -41,15 +42,20 @@ internal sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
     }
 }
 
-internal sealed class DishRatingConfiguration : IEntityTypeConfiguration<DishRating>
+internal sealed class RatingConfiguration : IEntityTypeConfiguration<Rating>
 {
-    public void Configure(EntityTypeBuilder<DishRating> builder)
+    public void Configure(EntityTypeBuilder<Rating> builder)
     {
-        builder.ToTable("DishRatings", table =>
-            table.HasCheckConstraint("CK_DishRatings_Stars", $"[Stars] BETWEEN {DishRating.MinStars} AND {DishRating.MaxStars}"));
-        builder.HasKey(r => new { r.DishId, r.UserId });
+        builder.ToTable("Ratings", table =>
+            table.HasCheckConstraint("CK_Ratings_Stars", $"[Stars] BETWEEN {Rating.MinStars} AND {Rating.MaxStars}"));
+        builder.Property(r => r.Comment).HasMaxLength(Rating.MaxCommentLength);
+
+        // One per customer. Those from deleted accounts have no customer anymore, so there may be several.
+        builder.HasIndex(r => new { r.DishId, r.UserId }).IsUnique().HasFilter("[UserId] IS NOT NULL");
+
+        // Deleting a dish takes its ratings along. Deleting an account only takes the name off them.
         builder.HasOne<Dish>().WithMany().HasForeignKey(r => r.DishId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.SetNull);
     }
 }
 

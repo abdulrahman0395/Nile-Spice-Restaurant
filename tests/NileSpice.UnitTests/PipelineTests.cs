@@ -7,6 +7,7 @@ using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Accounts;
 using NileSpice.Application.Dashboard;
 using NileSpice.Application.Menu;
+using NileSpice.Application.Reviews;
 using NileSpice.Application.Messaging;
 using NileSpice.Application.People;
 using NileSpice.Application.Site;
@@ -212,11 +213,12 @@ public class PipelineTests
     [InlineData(null, "")]
     [InlineData(1, Roles.Admin)]
     [InlineData(2, Roles.Employee)]
-    public async Task Only_customers_rate_dishes(int? id, string role)
+    public async Task Only_customers_rate_and_comment(int? id, string role)
     {
         // No rating repository is registered, so reaching the handler would throw.
-        Assert.True((await SenderFor(new FakeUser(id, role)).Send(new RateDishCommand(1, 5))).Has(ErrorKind.Forbidden));
+        Assert.True((await SenderFor(new FakeUser(id, role)).Send(new RateCommand(1, 5, null))).Has(ErrorKind.Forbidden));
         Assert.True((await SenderFor(new FakeUser(id, role)).Send(new RemoveRatingCommand(1))).Has(ErrorKind.Forbidden));
+        Assert.True((await SenderFor(new FakeUser(id, role)).Send(new RateCommand(null, 5, "x"))).Has(ErrorKind.Forbidden));
     }
 
     [Fact]
@@ -238,7 +240,7 @@ public class PipelineTests
     {
         Type[] open =
         [
-            typeof(GetMenuQuery), typeof(GetTopDishesQuery), typeof(GetDishQuery),
+            typeof(GetMenuQuery), typeof(GetTopDishesQuery), typeof(GetDishQuery), typeof(GetReviewsQuery),
             typeof(RegisterCommand), typeof(SignInCommand), typeof(SignOutCommand),
             typeof(ForgotPasswordCommand), typeof(ResetPasswordCommand),
             typeof(ExternalSignInCommand), typeof(GetPendingExternalProfileQuery), typeof(CompleteExternalSignUpCommand)
@@ -265,7 +267,7 @@ public class PipelineTests
              typeof(GetPersonQuery), typeof(AddPersonCommand), typeof(EditPersonCommand), typeof(ChangeRoleCommand),
              typeof(LockPersonCommand), typeof(UnlockPersonCommand), typeof(DeletePersonCommand)],
             t => Assert.Equal([Roles.Admin], Allowed(t)));
-        Assert.All([typeof(RateDishCommand), typeof(RemoveRatingCommand)], t => Assert.Equal([Roles.Customer], Allowed(t)));
+        Assert.All([typeof(RateCommand), typeof(RemoveRatingCommand)], t => Assert.Equal([Roles.Customer], Allowed(t)));
         Assert.All([typeof(GetTeamQuery), typeof(GetStaffSummaryQuery)], t => Assert.Equal([Roles.Admin, Roles.Employee], Allowed(t)));
     }
 

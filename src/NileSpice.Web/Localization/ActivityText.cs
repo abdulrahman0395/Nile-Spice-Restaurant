@@ -25,6 +25,8 @@ public static class ActivityText
         ActivityKind.DeleteDish => text["Deleting a dish"],
         ActivityKind.RateDish => text["Rating a dish"],
         ActivityKind.RemoveRating => text["Removing a rating"],
+        ActivityKind.RateRestaurant => text["Rating the restaurant"],
+        ActivityKind.RemoveRestaurantRating => text["Removing a rating of the restaurant"],
         ActivityKind.AddCourse => text["Adding a course"],
         ActivityKind.EditCourse => text["Editing a course"],
         ActivityKind.DeleteCourse => text["Deleting a course"],

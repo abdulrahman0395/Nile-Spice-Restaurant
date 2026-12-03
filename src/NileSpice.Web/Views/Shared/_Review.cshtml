@@ -1,0 +1,13 @@
+﻿@model ReviewDto
+<p class="review__head">
+    <b><bdi>@(Model.Author ?? L["A former customer"].Value)</bdi>@if (Model.IsMine) {<span class="review__you"> @L["(you)"]</span>}</b>
+    <partial name="_Stars" model="Model.Stars" />
+    @if (Model.At is { } at)
+    {
+        <span class="review__date">@F.Date(CairoTime.DateOf(at))</span>
+    }
+</p>
+@if (Model.Comment is { } comment)
+{
+    <p class="review__words lines" dir="auto">@comment</p>
+}

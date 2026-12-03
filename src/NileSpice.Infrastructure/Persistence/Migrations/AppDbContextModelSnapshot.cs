@@ -296,24 +296,41 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                     b.ToTable("Dishes", (string)null);
                 });
 
-            modelBuilder.Entity("NileSpice.Domain.Dishes.DishRating", b =>
+            modelBuilder.Entity("NileSpice.Domain.Reviews.Rating", b =>
                 {
-                    b.Property<int>("DishId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int>("UserId")
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("DishId")
                         .HasColumnType("int");
 
                     b.Property<int>("Stars")
                         .HasColumnType("int");
 
-                    b.HasKey("DishId", "UserId");
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("DishRatings", null, t =>
+                    b.HasIndex("DishId", "UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("Ratings", null, t =>
                         {
-                            t.HasCheckConstraint("CK_DishRatings_Stars", "[Stars] BETWEEN 1 AND 5");
+                            t.HasCheckConstraint("CK_Ratings_Stars", "[Stars] BETWEEN 1 AND 5");
                         });
                 });
 
@@ -504,19 +521,17 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("NileSpice.Domain.Dishes.DishRating", b =>
+            modelBuilder.Entity("NileSpice.Domain.Reviews.Rating", b =>
                 {
                     b.HasOne("NileSpice.Domain.Dishes.Dish", null)
                         .WithMany()
                         .HasForeignKey("DishId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("NileSpice.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 #pragma warning restore 612, 618
         }

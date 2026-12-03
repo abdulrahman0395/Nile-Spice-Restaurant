@@ -16,6 +16,8 @@ public enum ActivityKind
     DeleteDish,
     RateDish,
     RemoveRating,
+    RateRestaurant,
+    RemoveRestaurantRating,
     AddCourse,
     EditCourse,
     DeleteCourse,

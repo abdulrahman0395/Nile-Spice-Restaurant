@@ -61,18 +61,18 @@
                             var dish = item.Dish;
                             var name = dish.Name.In(F.Language);
                             var words = $"{dish.Name.English} {dish.Name.Arabic} {dish.Ingredients.English} {dish.Ingredients.Arabic}".ToLowerInvariant();
-                            <li class="menu-row" id="dish-@dish.Id" data-text="@words" data-price="@dish.Price">
+                            <li class="menu-row" id="dish-@dish.Id" data-text="@words" data-price="@dish.Price" data-reviews="@RateBox.ReviewsOf(dish.Id)">
                                 <partial name="_Plate" model="dish.Photo" />
                                 <div class="menu-row__text">
                                     <div class="menu-row__line"><h3>@name</h3><span class="price">@F.Price(dish.Price)</span></div>
                                     <p>@dish.Ingredients.In(F.Language)</p>
                                     <div class="menu-row__foot">
-                                        <partial name="_DishRating" model="item" />
+                                        <partial name="_RateBox" model="RateBox.OnMenu(dish, item.Rating, item.Mine, F.Language)" />
                                         @if (isAdmin)
                                         {
                                             <span class="row-actions">
                                                 <a class="btn btn--quiet btn--small" asp-action="Edit" asp-route-id="@dish.Id">@L["Edit"]<span class="sr-only"> @name</span></a>
-                                                <form asp-action="Delete" asp-route-id="@dish.Id" method="post" data-confirm="@L["Delete {0}?", name]" data-confirm-text="@L["It will disappear from the menu. You can't undo this."]">
+                                                <form asp-action="Delete" asp-route-id="@dish.Id" method="post" data-confirm="@L["Delete {0}?", name]" data-confirm-text="@L["It will disappear from the menu, and its ratings with it. You can't undo this."]">
                                                     <button class="btn btn--quiet-danger btn--small" type="submit">@L["Delete"]<span class="sr-only"> @name</span></button>
                                                 </form>
                                             </span>
@@ -85,7 +85,10 @@
                 </section>
             }
             <dialog class="dish-card" aria-labelledby="dish-card-title" data-dish-card>
-                <div class="dish-card__body" data-card-body></div>
+                <div class="dish-card__body">
+                    <div class="dish-card__dish" data-card-body></div>
+                    <section class="dish-card__reviews" aria-label="@L["Ratings and comments"]" data-card-reviews hidden></section>
+                </div>
                 <button type="button" class="dish-card__close" aria-label="@L["Close"]" data-card-close>&times;</button>
             </dialog>
         </div>

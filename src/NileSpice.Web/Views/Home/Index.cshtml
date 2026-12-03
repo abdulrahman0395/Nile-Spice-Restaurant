@@ -1,7 +1,7 @@
-﻿@model IReadOnlyList<MenuItem>
+﻿@model HomePage
 @{
     var content = Site.Current;
-    var allRated = Model.All(item => item.Rating.Count > 0);
+    var allRated = Model.Dishes.All(item => item.Rating.Count > 0);
     var phone = content.Visit.Phones.FirstOrDefault();
     var welcome = L["اتفضلوا"].Value;
     var welcomeIsArabic = welcome.Any(c => c is >= '؀' and <= 'ۿ');
@@ -53,12 +53,12 @@
                 <h2 id="top-title">@(allRated ? L["Our top-rated dishes"] : L["From our menu"])</h2>
                 <a class="link" href="/menu">@L["See the full menu"]</a>
             </div>
-            @if (Model.Count == 0)
+            @if (Model.Dishes.Count == 0)
             {
                 <p class="empty lines">@L["The menu is being updated. Call us to ask what's cooking."]</p>
             }
             <ul class="top-dishes @(content.Dishes.Count == 3 ? null : "top-dishes--even")">
-                @foreach (var item in Model)
+                @foreach (var item in Model.Dishes)
                 {
                     <li class="top-dish">
                         <partial name="_Plate" model="item.Dish.Photo" />
@@ -88,6 +88,25 @@
         </div>
     </section>
 }
+
+<section id="guests" class="band guests" aria-labelledby="guests-title">
+    <div class="wrap">
+        <div class="band__head">
+            <h2 id="guests-title">@L["What our guests say"]</h2>
+            <a class="link" href="/reviews">@(User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Employee) ? L["All reviews"] : L["All reviews, and add yours"])</a>
+        </div>
+        <p class="guests__rating"><partial name="_Rating" model="Model.Guests.About.Rating" /></p>
+        @if (Model.Guests.List.Items.Count > 0)
+        {
+            <ul class="reviews reviews--row">
+                @foreach (var review in Model.Guests.List.Items)
+                {
+                    <li class="review"><partial name="_Review" model="review" /></li>
+                }
+            </ul>
+        }
+    </div>
+</section>
 
 @if (content.Visit.IsShown)
 {

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Menu;
+using NileSpice.Application.Reviews;
 using NileSpice.Domain.Common;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
@@ -68,20 +69,34 @@ public sealed class MenuController(
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>The card on the menu page gets just the reviews, without the page around them.</summary>
+    [HttpGet("{id:int}/reviews")]
+    public async Task<IActionResult> Reviews(int id, int page, CancellationToken cancellationToken)
+    {
+        var size = IsFromScript ? ReviewSection.CardCount : GetReviewsQuery.FullPage;
+        var found = await Sender.Send(new GetReviewsQuery(id, page, size), cancellationToken);
+        if (found.IsFailure) return Refusal(found) ?? BadRequest();
+
+        var (about, dish) = (found.Value.About, found.Value.About.Dish!);
+        return IsFromScript
+            ? PartialView("_Reviews", new ReviewSection(found.Value, RateBox.OnMenu(dish, about.Rating, about.Mine, format.Language), IsInCard: true))
+            : View(new ReviewSection(found.Value, RateBox.OnDishPage(dish, about, format.Language)));
+    }
+
     [HttpPost("{id:int}/rate")]
     [Authorize(Policy = Policies.Customer)]
-    public async Task<IActionResult> Rate(int id, int stars, CancellationToken cancellationToken)
+    public async Task<IActionResult> Rate(int id, int stars, string? comment, string? returnUrl, CancellationToken cancellationToken)
     {
-        var result = await Sender.Send(new RateDishCommand(id, stars), cancellationToken);
-        return ShowRating(result, id, Text["Your rating is saved."]);
+        var result = await Sender.Send(new RateCommand(id, stars, comment), cancellationToken);
+        return ShowRating(result, id, Text["Your rating is saved."], returnUrl);
     }
 
     [HttpPost("{id:int}/rate/remove")]
     [Authorize(Policy = Policies.Customer)]
-    public async Task<IActionResult> RemoveRating(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> RemoveRating(int id, string? returnUrl, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new RemoveRatingCommand(id), cancellationToken);
-        return ShowRating(result, id, Text["Your rating is removed."]);
+        return ShowRating(result, id, Text["Your rating is removed."], returnUrl);
     }
 
     // Where people land after signing in, if their session ended while they were rating.
@@ -89,18 +104,20 @@ public sealed class MenuController(
     [HttpGet("{id:int}/rate/remove")]
     public IActionResult BackToDish(int id) => LocalRedirect($"/menu#dish-{id}");
 
-    /// <summary>The script on the menu page gets just the new stars. Without the script, the menu opens again at that dish.</summary>
-    private IActionResult ShowRating(Result<MenuItem> result, int id, string notice)
+    /// <summary>The script on the menu page gets just the new stars, or what is wrong. Without it, a page opens again.</summary>
+    private IActionResult ShowRating(Result<Opinion> result, int id, string notice, string? returnUrl)
     {
         if (Refusal(result) is { } refusal) return refusal;
 
-        var fromScript = Request.Headers.XRequestedWith == "XMLHttpRequest";
-        if (fromScript) return result.IsSuccess ? PartialView("_DishRating", result.Value) : BadRequest();
+        if (IsFromScript && result.IsFailure) return BadRequest(ErrorMessage(result.Errors[0]));
+        if (IsFromScript) return PartialView("_RateBox", RateBox.OnMenu(result.Value.Dish!, result.Value.Rating, result.Value.Mine, format.Language));
 
         if (result.IsSuccess) Notify(notice);
         else NotifyProblem(result);
-        return BackToDish(id);
+        return RedirectToLocal(returnUrl, $"/menu#dish-{id}");
     }
+
+    private bool IsFromScript => Request.Headers.XRequestedWith == "XMLHttpRequest";
 
     private async Task<IActionResult> ShowForm(DishForm form, CancellationToken cancellationToken)
     {

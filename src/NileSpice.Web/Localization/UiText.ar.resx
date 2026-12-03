@@ -48,11 +48,27 @@
   <data name="Book a table" xml:space="preserve"><value>احجز ترابيزة</value></data>
   <data name="Call us on either number:" xml:space="preserve"><value>كلّمنا على أي رقم من دول:</value></data>
   <data name="Rated" xml:space="preserve"><value>التقييم</value></data>
+  <data name="Reviews" xml:space="preserve"><value>آراء الزباين</value></data>
+  <data name="What our guests say" xml:space="preserve"><value>زباينا بيقولوا إيه</value></data>
+  <data name="All reviews" xml:space="preserve"><value>كل الآراء</value></data>
+  <data name="All reviews, and add yours" xml:space="preserve"><value>كل الآراء، وقول رأيك</value></data>
+  <data name="Our customers write these. We can't change or remove them." xml:space="preserve"><value>الزباين هما اللي بيكتبوا الكلام ده، وإحنا مانقدرش نغيّره أو نمسحه.</value></data>
+  <data name="Ratings and comments" xml:space="preserve"><value>التقييمات والتعليقات</value></data>
+  <data name="Read what people said about {0}" xml:space="preserve"><value>شوف الناس قالت إيه عن {0}</value></data>
+  <data name="Save rating" xml:space="preserve"><value>احفظ التقييم</value></data>
+  <data name="Remove your rating of {0}?" xml:space="preserve"><value>تشيل تقييمك لـ {0}؟</value></data>
+  <data name="Your stars and your comment will be gone." xml:space="preserve"><value>نجومك وتعليقك هيتمسحوا.</value></data>
+  <data name="Your rating wasn't saved. What you wrote is still here, so try again." xml:space="preserve"><value>تقييمك ماتحفظش. اللي كتبته لسه موجود، جرّب تاني.</value></data>
+  <data name="Your comment (optional)" xml:space="preserve"><value>تعليقك (لو حابب)</value></data>
+  <data name="Sign in to rate and comment" xml:space="preserve"><value>سجّل دخول عشان تقيّم وتعلّق</value></data>
+  <data name="Nobody has said anything yet." xml:space="preserve"><value>لسه محدش قال رأيه.</value></data>
+  <data name="See all {0}" xml:space="preserve"><value>شوف الكل: {0}</value></data>
+  <data name="A former customer" xml:space="preserve"><value>زبون قديم</value></data>
+  <data name="(you)" xml:space="preserve"><value>(إنت)</value></data>
   <data name="No ratings yet" xml:space="preserve"><value>لسه محدش قيّمه</value></data>
   <data name="Rate {0}" xml:space="preserve"><value>قيّم {0}</value></data>
   <data name="Rate it" xml:space="preserve"><value>قيّمه</value></data>
   <data name="Your rating" xml:space="preserve"><value>تقييمك</value></data>
-  <data name="Give {0} {1}" xml:space="preserve"><value>إدّي {0} {1}</value></data>
   <data name="Remove" xml:space="preserve"><value>شيله</value></data>
   <data name="your rating of {0}" xml:space="preserve"><value>تقييمك لـ {0}</value></data>
   <data name="Your rating is saved." xml:space="preserve"><value>تقييمك اتحفظ.</value></data>
@@ -69,7 +85,7 @@
   <data name="Lowest price" xml:space="preserve"><value>الأرخص</value></data>
   <data name="Highest price" xml:space="preserve"><value>الأغلى</value></data>
   <data name="Delete {0}?" xml:space="preserve"><value>تمسح {0}؟</value></data>
-  <data name="It will disappear from the menu. You can't undo this." xml:space="preserve"><value>هيتشال من المنيو، ومش هتعرف ترجّعه.</value></data>
+  <data name="It will disappear from the menu, and its ratings with it. You can't undo this." xml:space="preserve"><value>هيختفي من المنيو هو وتقييماته، ومش هتعرف ترجّعه.</value></data>
   <data name="No dishes match your search. Try another word." xml:space="preserve"><value>مفيش أطباق زي اللي بتدوّر عليه. جرّب كلمة تانية.</value></data>
   <data name="Dish name in English" xml:space="preserve"><value>اسم الطبق بالإنجليزي</value></data>
   <data name="Dish name in Arabic (optional)" xml:space="preserve"><value>اسم الطبق بالعربي (اختياري)</value></data>
@@ -306,6 +322,8 @@
   <data name="Editing a dish" xml:space="preserve"><value>تعديل طبق</value></data>
   <data name="Deleting a dish" xml:space="preserve"><value>مسح طبق</value></data>
   <data name="Rating a dish" xml:space="preserve"><value>تقييم طبق</value></data>
+  <data name="Rating the restaurant" xml:space="preserve"><value>تقييم المطعم</value></data>
+  <data name="Removing a rating of the restaurant" xml:space="preserve"><value>مسح تقييم المطعم</value></data>
   <data name="Removing a rating" xml:space="preserve"><value>مسح تقييم</value></data>
   <data name="Ratings" xml:space="preserve"><value>التقييمات</value></data>
   <data name="Adding a course" xml:space="preserve"><value>إضافة قسم</value></data>
@@ -405,6 +423,7 @@
   <data name="At first:" xml:space="preserve"><value>في الأول كان:</value></data>
   <data name="The page puts something in place of the parts in curly brackets, such as a name or a number. Keep them." xml:space="preserve"><value>الصفحة بتحط حاجة مكان اللي بين الأقواس، زي اسم أو رقم. سيبهم زي ما هم.</value></data>
   <data name="Put the first text back" xml:space="preserve"><value>رجّع الكلام الأصلي</value></data>
+  <data name="Saved" xml:space="preserve"><value>اتحفظ</value></data>
   <data name="Saved. Guests see it now." xml:space="preserve"><value>اتحفظ. الضيوف شايفينه دلوقتي.</value></data>
   <data name="This part is back to how it was at first." xml:space="preserve"><value>الجزء ده رجع زي ما كان في الأول.</value></data>
   <data name="The first text is back." xml:space="preserve"><value>الكلام الأصلي رجع.</value></data>
@@ -457,7 +476,7 @@
   <data name="They are signed out and can't sign in until you let them." xml:space="preserve"><value>هيخرج من حسابه، ومش هيعرف يدخل غير لما تسمحله.</value></data>
   <data name="Lock it" xml:space="preserve"><value>اقفله</value></data>
   <data name="Delete the account" xml:space="preserve"><value>امسح الحساب</value></data>
-  <data name="Their account, photo and ratings will be gone. You can't undo this." xml:space="preserve"><value>حسابه وصورته وتقييماته هيروحوا، ومش هتعرف ترجّعهم.</value></data>
+  <data name="Their account and photo will be gone. Their ratings stay, without their name. You can't undo this." xml:space="preserve"><value>حسابه وصورته هيروحوا ومش هترجعهم. تقييماته هتفضل، بس من غير اسمه.</value></data>
   <data name="{0} has an account now." xml:space="preserve"><value>{0} بقى ليه حساب.</value></data>
   <data name="{0} has a new role now." xml:space="preserve"><value>دور {0} اتغيّر.</value></data>
   <data name="{0} can't sign in anymore." xml:space="preserve"><value>{0} مش هيعرف يدخل تاني.</value></data>

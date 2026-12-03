@@ -59,7 +59,7 @@
                         <button class="btn btn--quiet-danger" type="submit">@L["Lock the account"]</button>
                     </form>
                 }
-                <form action="/dashboard/users/@person.User.Id/delete" method="post" asp-antiforgery="true" data-confirm="@L["Delete {0}?", person.User.FullName]" data-confirm-text="@L["Their account, photo and ratings will be gone. You can't undo this."]">
+                <form action="/dashboard/users/@person.User.Id/delete" method="post" asp-antiforgery="true" data-confirm="@L["Delete {0}?", person.User.FullName]" data-confirm-text="@L["Their account and photo will be gone. Their ratings stay, without their name. You can't undo this."]">
                     <button class="btn btn--quiet-danger" type="submit">@L["Delete the account"]</button>
                 </form>
             </div>

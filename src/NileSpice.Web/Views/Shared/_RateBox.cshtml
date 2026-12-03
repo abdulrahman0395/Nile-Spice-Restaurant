@@ -1,0 +1,26 @@
+﻿@model RateBox
+<div class="dish-rating" data-rating="@Model.Rating.Average.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+    @if (Model.ReviewsLink is { } reviews && Model.Rating.Count > 0)
+    {
+        <a class="rating-link" href="@reviews" data-open-reviews><partial name="_Rating" model="Model.Rating" /><span class="sr-only"> @L["Read what people said about {0}", Model.Name]</span></a>
+    }
+    else
+    {
+        <partial name="_Rating" model="Model.Rating" />
+    }
+    @if (User.IsInRole(Roles.Customer) && Model.ReviewsLink is { } link)
+    {
+        <div class="rate">
+            @if (Model.Mine is { } mine)
+            {
+                <span class="rate__label">@L["Your rating"]</span>
+                <partial name="_Stars" model="mine.Stars" />
+                <a class="text-button" href="@link#my-rating" data-open-reviews="mine">@L["Edit"]<span class="sr-only"> @L["your rating of {0}", Model.Name]</span></a>
+            }
+            else
+            {
+                <a class="text-button" href="@link#my-rating" data-open-reviews="mine">@L["Rate it"]<span class="sr-only"> @Model.Name</span></a>
+            }
+        </div>
+    }
+</div>

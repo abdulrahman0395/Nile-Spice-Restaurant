@@ -21,7 +21,8 @@
   <data name="photo.too-many-pixels" xml:space="preserve"><value>أبعاد الصورة دي كبيرة أوي. اختار صورة أصغر.</value></data>
   <data name="photo.unreadable" xml:space="preserve"><value>الملف ده مش صورة نعرف نفتحها. استخدم صورة JPG أو PNG أو WebP.</value></data>
   <data name="person.phone.invalid" xml:space="preserve"><value>اكتب رقم موبايل زي 01012345678، أو ابدأ بعلامة + وكود البلد</value></data>
-  <data name="dish.rating.range" xml:space="preserve"><value>اختار من نجمة لـ ٥ نجوم.</value></data>
+  <data name="rating.range" xml:space="preserve"><value>اختار من نجمة لـ ٥ نجوم.</value></data>
+  <data name="rating.comment.too-long" xml:space="preserve"><value>أقصى حاجة ٥٠٠ حرف</value></data>
   <data name="dish.not-found" xml:space="preserve"><value>الطبق ده مش موجود.</value></data>
   <data name="photo.invalid" xml:space="preserve"><value>اكتب لينك بيبدأ بـ https:// أو مسار بيبدأ بـ /</value></data>
   <data name="person.name.required" xml:space="preserve"><value>اكتب الاسم</value></data>

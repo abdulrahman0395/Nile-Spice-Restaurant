@@ -49,7 +49,11 @@ public sealed class ActivityFilterForm
             ActivityKind.AddDish, ActivityKind.EditDish, ActivityKind.DeleteDish,
             ActivityKind.AddCourse, ActivityKind.EditCourse, ActivityKind.DeleteCourse
         ],
-        ["ratings"] = [ActivityKind.RateDish, ActivityKind.RemoveRating],
+        ["ratings"] =
+        [
+            ActivityKind.RateDish, ActivityKind.RemoveRating,
+            ActivityKind.RateRestaurant, ActivityKind.RemoveRestaurantRating
+        ],
         ["team"] = [ActivityKind.AddEmployee, ActivityKind.EditEmployee, ActivityKind.DeleteEmployee],
         ["site"] =
         [

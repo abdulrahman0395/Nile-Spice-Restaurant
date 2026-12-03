@@ -1,0 +1,23 @@
+﻿@model ReviewSection
+@{
+    var dish = Model.Reviews.About.Dish!;
+    var name = dish.Name.In(F.Language);
+    var list = Model.Reviews.List;
+    ViewData["Title"] = name;
+}
+<div class="wrap page">
+    <a class="link back" href="/menu#dish-@dish.Id">@L["Back to menu"]</a>
+    <div class="reviewed">
+        <partial name="_Plate" model="dish.Photo" />
+        <div>
+            <div class="menu-row__line"><h1>@name</h1><span class="price">@F.Price(dish.Price)</span></div>
+            <p class="muted">@dish.Ingredients.In(F.Language)</p>
+            <partial name="_RateBox" model="Model.Box" />
+        </div>
+    </div>
+    <section class="reviews-part" aria-labelledby="reviews-title">
+        <h2 id="reviews-title">@L["Ratings and comments"]</h2>
+        <partial name="_Reviews" model="Model" />
+        <partial name="_Pager" model="new PagerModel(list.Page, list.PageCount, RateBox.ReviewsOf(dish.Id), [])" />
+    </section>
+</div>

@@ -7,7 +7,9 @@ using NileSpice.Application.Abstractions;
 using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Dashboard;
 using NileSpice.Application.Menu;
+using NileSpice.Application.Reviews;
 using NileSpice.Domain.Dishes;
+using NileSpice.Domain.Reviews;
 using NileSpice.Infrastructure.Activities;
 using NileSpice.Infrastructure.Email;
 using NileSpice.Infrastructure.Identity;
@@ -31,9 +33,10 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connection));
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<IDishRepository, DishRepository>();
-        services.AddScoped<IDishRatingRepository, DishRatingRepository>();
+        services.AddScoped<IRatingRepository, RatingRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<IMenuReader, MenuReader>();
+        services.AddScoped<IReviewReader, ReviewReader>();
         services.AddScoped<DatabaseInitializer>();
 
         services.AddSingleton<SiteContentStore>();

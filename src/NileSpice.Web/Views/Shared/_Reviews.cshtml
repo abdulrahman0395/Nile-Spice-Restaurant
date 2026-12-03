@@ -1,0 +1,48 @@
+﻿@model ReviewSection
+@{
+    var list = Model.Reviews.List;
+    var link = Model.Box.ReviewsLink ?? Model.Box.Back;
+    var isCustomer = User.IsInRole(Roles.Customer);
+}
+@if (isCustomer && Model.Box.Mine is null)
+{
+    <partial name="_RateForm" model="Model.Box" />
+}
+else if (User.Identity?.IsAuthenticated != true)
+{
+    <p><a class="link" href="/account/sign-in?returnUrl=@Uri.EscapeDataString(link)">@L["Sign in to rate and comment"]</a></p>
+}
+
+@if (list.Items.Count == 0)
+{
+    <p class="empty">@L["Nobody has said anything yet."]</p>
+}
+else
+{
+    <ul class="reviews">
+        @foreach (var review in list.Items)
+        {
+            <li class="review">
+                <partial name="_Review" model="review" />
+                @if (review.IsMine)
+                {
+                    <div class="review__tools">
+                        <details class="review__edit" id="my-rating">
+                            <summary class="text-button">@L["Edit"]<span class="sr-only"> @L["your rating of {0}", Model.Box.Name]</span></summary>
+                            <partial name="_RateForm" model="Model.Box" />
+                        </details>
+                        <form action="@Model.Box.Path/rate/remove" method="post" asp-antiforgery="true" data-confirm="@L["Remove your rating of {0}?", Model.Box.Name]" data-confirm-text="@L["Your stars and your comment will be gone."]" data-confirm-button="@L["Remove"]">
+                            <input type="hidden" name="returnUrl" value="@Model.Box.Back">
+                            <button class="text-button" type="submit">@L["Remove"]<span class="sr-only"> @L["your rating of {0}", Model.Box.Name]</span></button>
+                        </form>
+                        <span class="review__saved" role="status" data-rate-saved></span>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+    @if (Model.IsInCard && list.Total > list.Items.Count)
+    {
+        <p><a class="link" href="@link">@L["See all {0}", F.Count("rating", list.Total)]</a></p>
+    }
+}

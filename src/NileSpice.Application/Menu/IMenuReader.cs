@@ -10,6 +10,4 @@ public interface IMenuReader
 
     /// <summary>Best average first. Dishes nobody rated come last.</summary>
     Task<IReadOnlyList<MenuItem>> ListTopAsync(int count, CancellationToken cancellationToken);
-
-    Task<MenuItem?> FindAsync(int dishId, int? customerId, CancellationToken cancellationToken);
 }

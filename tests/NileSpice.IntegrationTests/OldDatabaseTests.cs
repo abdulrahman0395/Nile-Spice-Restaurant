@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using NileSpice.Domain.Activities;
 
 namespace NileSpice.IntegrationTests;
 
@@ -84,7 +85,30 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
         });
 
         // The old ratings came from an admin, not from customers, so none of them count.
-        Assert.False(await site.Db(db => db.DishRatings.AnyAsync()));
+        Assert.False(await site.Db(db => db.Ratings.AnyAsync()));
+
+        // The ones from customers do, from before there were comments too.
+        await site.Db(async db =>
+        {
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync("EditableSite");
+            await db.Database.ExecuteSqlAsync($"INSERT INTO DishRatings (DishId, UserId, Stars) VALUES ({dish.Id}, 8, 4), ({dish.Id}, 9, 2)");
+            await migrator.MigrateAsync();
+            var kept = await db.Ratings.OrderBy(r => r.UserId).ToListAsync();
+            Assert.Equal([(dish.Id, 8, 4, null, null), (dish.Id, 9, 2, null, null)], kept.Select(r => (r.DishId, r.UserId, r.Stars, r.Comment, r.At)));
+
+            await db.Database.ExecuteSqlRawAsync("INSERT INTO Ratings (DishId, UserId, Stars) VALUES (NULL, 8, 5)");
+            await migrator.MigrateAsync("EditableSite");
+            Assert.Equal([4, 2], await db.Database.SqlQueryRaw<int>("SELECT TOP 10 Stars AS Value FROM DishRatings ORDER BY UserId").ToListAsync());
+            await migrator.MigrateAsync();
+
+            // A comment used to have its own line in the history.
+            await migrator.MigrateAsync("Reviews");
+            await db.Database.ExecuteSqlRawAsync("UPDATE TOP (1) Activities SET Kind = 'CommentOnDish' WHERE Kind = 'SignIn'");
+            await migrator.MigrateAsync();
+            Assert.Equal(1, await db.Activities.CountAsync(a => a.Kind == ActivityKind.RateDish));
+            return 0;
+        });
 
         var tables = await site.Db(db => db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM sys.tables").ToListAsync());
         Assert.DoesNotContain("Users", tables);

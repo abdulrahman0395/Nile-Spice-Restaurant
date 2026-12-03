@@ -29,6 +29,8 @@ public class AccessTests(Site site)
     [InlineData("/dashboard/users/add", "in", "no", "no", "ok")]
     [InlineData("/dashboard/users/2/edit", "in", "no", "no", "ok")]
     [InlineData("/credits", "ok", "ok", "ok", "ok")]
+    [InlineData("/reviews", "ok", "ok", "ok", "ok")]
+    [InlineData("/menu/1/reviews", "ok", "ok", "ok", "ok")]
     [InlineData("/site", "in", "no", "no", "ok")]
     [InlineData("/site/welcome", "in", "no", "no", "ok")]
     [InlineData("/site/dishes", "in", "no", "no", "ok")]

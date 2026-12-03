@@ -15,7 +15,9 @@
         opensToday = L["Closed now, opens today at {0}"].Value,
         opensTomorrow = L["Closed now, opens tomorrow at {0}"].Value,
         opensOn = L["Closed now, opens {0} at {1}"].Value,
-        dishes = F.CountForms("dish")
+        dishes = F.CountForms("dish"),
+        saved = L["Saved"].Value,
+        notSaved = L["Your rating wasn't saved. What you wrote is still here, so try again."].Value
     };
 }
 <!DOCTYPE html>
@@ -61,6 +63,7 @@
             <nav id="site-nav" class="site-nav" aria-label="@L["Navigation"]">
                 <ul>
                     <li><a href="/menu" aria-current="@Current("/menu")">@(isStaff ? L["Menu"] : L["Our menu"])</a></li>
+                    <li><a href="/reviews" aria-current="@Current("/reviews")">@L["Reviews"]</a></li>
                     @if (isStaff)
                     {
                         <li><a href="/team" aria-current="@Current("/team")">@L["Team"]</a></li>

@@ -1,0 +1,25 @@
+﻿@model RateBox
+<form class="form rate-form" id="@(Model.Mine is null ? "my-rating" : null)" action="@Model.Path/rate" method="post" asp-antiforgery="true" data-rate-form>
+    <input type="hidden" name="returnUrl" value="@Model.Back">
+    <fieldset>
+        <legend>@(Model.Mine is null ? L["Rate {0}", Model.Name] : L["Your rating"])</legend>
+        <div class="star-pick">
+            @for (var stars = Rating.MinStars; stars <= Rating.MaxStars; stars++)
+            {
+                <label class="star-pick__star">
+                    <input class="sr-only" type="radio" name="stars" value="@stars" checked="@(stars == Model.Mine?.Stars)" required>
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z" /></svg>
+                    <span class="sr-only">@F.Count("star", stars)</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+    <div class="field">
+        <label for="comment">@L["Your comment (optional)"]</label>
+        <textarea id="comment" name="comment" rows="3" maxlength="@Rating.MaxCommentLength" dir="auto">@Model.Mine?.Comment</textarea>
+    </div>
+    <p class="rate-form__problem" role="alert" data-rate-problem></p>
+    <div class="form__actions">
+        <button class="btn btn--primary btn--small" type="submit">@L["Save rating"]</button>
+    </div>
+</form>

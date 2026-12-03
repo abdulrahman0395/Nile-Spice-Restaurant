@@ -274,7 +274,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     }
 
     [Fact]
-    public async Task Deleting_an_account_takes_its_photo_and_ratings_with_it()
+    public async Task Deleting_an_account_takes_its_photo_but_leaves_its_ratings()
     {
         var admin = await site.OpenAsAdmin();
         var email = NewEmail();
@@ -283,7 +283,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         var dish = await site.Db(db => db.Dishes.Select(d => d.Id).FirstAsync());
         var person = await site.OpenAs(email, Password);
         await person.Send("/menu", $"/menu/{dish}/rate", ("stars", "5"));
-        Assert.Equal(1, await site.Db(db => db.DishRatings.CountAsync(r => r.UserId == id)));
+        Assert.Equal(1, await site.Db(db => db.Ratings.CountAsync(r => r.UserId == id)));
         await person.SendOwnPhoto(EditingTests.Draw());
         var photo = await site.Db(db => db.Users.Where(u => u.Id == id).Select(u => u.Photo).SingleAsync());
         Assert.True(site.HasPhoto(photo!));
@@ -292,7 +292,9 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         Assert.Contains("Hana Tarek's account is deleted.", (await admin.Get("/dashboard/users")).Text);
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Id == id)));
         Assert.False(site.HasPhoto(photo!));
-        Assert.Equal(0, await site.Db(db => db.DishRatings.CountAsync(r => r.UserId == id)));
+        var left = await site.Db(db => db.Ratings.SingleAsync());
+        Assert.Equal((dish, null, 5), (left.DishId, left.UserId, left.Stars));
+        await site.Db(db => db.Ratings.ExecuteDeleteAsync());
         Assert.Equal(["The email or password is wrong."], (await site.Open().SignIn(email, Password)).Errors);
         Assert.Equal(404, (await admin.Send("/staff", $"/dashboard/users/{id}/delete")).Code);
     }

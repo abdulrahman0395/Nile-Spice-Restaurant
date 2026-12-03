@@ -31,6 +31,13 @@ public sealed class Browser
 
     public async Task<Page> Get(string path) => await Read(await _client.GetAsync(path));
 
+    public async Task<Page> GetFromScript(string path)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add("X-Requested-With", "XMLHttpRequest");
+        return await Read(await _client.SendAsync(request));
+    }
+
     /// <summary>Opens <paramref name="page"/> for its anti-forgery token, then sends the form to <paramref name="action"/>.</summary>
     public async Task<Page> Send(string page, string action, params (string Name, string Value)[] fields) =>
         await SendRaw(action, [.. fields, await Token(page)]);

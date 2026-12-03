@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NileSpice.Application.Menu;
+using NileSpice.Application.Reviews;
 using NileSpice.Domain.Dishes;
 
 namespace NileSpice.Infrastructure.Persistence;
@@ -18,19 +19,19 @@ internal sealed class MenuReader(AppDbContext db) : IMenuReader
         ToItems(await Rows(null).OrderByDescending(r => r.Average).ThenByDescending(r => r.Count).ThenBy(r => r.Dish.Id)
             .Take(count).ToListAsync(cancellationToken));
 
-    public async Task<MenuItem?> FindAsync(int dishId, int? customerId, CancellationToken cancellationToken) =>
-        ToItems(await Rows(customerId).Where(r => r.Dish.Id == dishId).ToListAsync(cancellationToken)).SingleOrDefault();
-
     private IQueryable<Row> Rows(int? customerId) => db.Dishes.AsNoTracking().Select(dish => new Row
     {
         Dish = dish,
-        Average = db.DishRatings.Where(r => r.DishId == dish.Id).Average(r => (double?)r.Stars),
-        Count = db.DishRatings.Count(r => r.DishId == dish.Id),
-        MyStars = db.DishRatings.Where(r => r.DishId == dish.Id && r.UserId == customerId).Select(r => (int?)r.Stars).FirstOrDefault()
+        Average = db.Ratings.Where(r => r.DishId == dish.Id).Average(r => (double?)r.Stars),
+        Count = db.Ratings.Count(r => r.DishId == dish.Id),
+
+        // Ratings from deleted accounts have no customer, so a visitor without an account must not match them.
+        Mine = db.Ratings.Where(r => r.DishId == dish.Id && customerId != null && r.UserId == customerId)
+            .Select(r => new MyRating(r.Stars, r.Comment)).FirstOrDefault()
     });
 
     private static List<MenuItem> ToItems(List<Row> rows) =>
-        [.. rows.Select(r => new MenuItem(DishDto.From(r.Dish), new RatingSummary(r.Average ?? 0, r.Count), r.MyStars))];
+        [.. rows.Select(r => new MenuItem(DishDto.From(r.Dish), new RatingSummary(r.Average ?? 0, r.Count), r.Mine))];
 
     private sealed class Row
     {
@@ -40,6 +41,6 @@ internal sealed class MenuReader(AppDbContext db) : IMenuReader
 
         public int Count { get; init; }
 
-        public int? MyStars { get; init; }
+        public MyRating? Mine { get; init; }
     }
 }
