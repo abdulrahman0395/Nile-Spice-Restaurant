@@ -1,0 +1,5 @@
+﻿@model UserDto
+<div class="profile">
+    <partial name="_Avatar" model="new Avatar(Model.FullName, Model.Photo)" />
+    <partial name="_PersonDetails" model="Model" />
+</div>

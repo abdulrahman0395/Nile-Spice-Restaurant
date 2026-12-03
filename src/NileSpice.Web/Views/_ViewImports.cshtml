@@ -1,0 +1,22 @@
+﻿@using Microsoft.Extensions.Localization
+@using NileSpice.Application.Abstractions
+@using NileSpice.Application.Abstractions.Identity
+@using NileSpice.Application.Accounts
+@using NileSpice.Application.Dashboard
+@using NileSpice.Application.Menu
+@using NileSpice.Application.Staff
+@using NileSpice.Domain.Activities
+@using NileSpice.Domain.Common
+@using NileSpice.Domain.Dishes
+@using NileSpice.Domain.Restaurant
+@using NileSpice.Domain.Site
+@using NileSpice.Domain.Users
+@using NileSpice.Web
+@using NileSpice.Web.Localization
+@using NileSpice.Web.Models
+@using NileSpice.Web.ViewComponents
+@inject IStringLocalizer<UiText> L
+@inject ITextFormat F
+@inject ISiteContent Site
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, NileSpice.Web

@@ -1,0 +1,5 @@
+@model string
+@if (User.IsInRole(Roles.Admin))
+{
+    <a class="edit-here" href="@Model">@L["Edit this part"]</a>
+}

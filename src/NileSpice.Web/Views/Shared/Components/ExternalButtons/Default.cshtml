@@ -1,0 +1,21 @@
+﻿@model ExternalButtonsModel
+@if (Model.Buttons.Count > 0)
+{
+    <div class="external">
+        @foreach (var button in Model.Buttons)
+        {
+            <form asp-controller="ExternalAccount" asp-action="Begin" asp-route-provider="@button.Provider" method="post">
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                <button type="submit" class="btn btn--quiet btn--wide" disabled="@(!button.IsReady)">
+                    <partial name="_ProviderIcon" model="button.Provider" />
+                    @L["Continue with {0}", L[button.Provider].Value]
+                </button>
+            </form>
+        }
+        @if (Model.Buttons.Any(b => !b.IsReady))
+        {
+            <p class="field__hint">@L["This button isn't set up yet. Add its keys to the settings. README.md shows how."]</p>
+        }
+    </div>
+    <p class="or"><span>@L["or"]</span></p>
+}

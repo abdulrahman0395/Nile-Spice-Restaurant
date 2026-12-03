@@ -1,0 +1,27 @@
+﻿@model IPhotoForm
+@{
+    // Uploaded photos have a link too, but nobody needs to see it.
+    var typedLink = Model.Photo is { Length: > 0 } photo && !photo.StartsWith("/photos/");
+    var linkIsWrong = ViewData.ModelState["Photo"]?.Errors.Count > 0;
+}
+<div class="field photo-field" role="group" aria-labelledby="photo-label" data-photo-field="@(Model.NeedsPhoto ? "needed" : "optional")">
+    <span class="photo-field__label" id="photo-label">@(Model.NeedsPhoto ? L["Photo"] : L["Photo (optional)"])</span>
+    <div class="photo-field__row">
+        <span class="photo-field__thumb"><partial name="_Plate" model="Model.Photo" /></span>
+        <input asp-for="PhotoFile" accept="image/jpeg,image/png,image/webp" data-max="@(NileSpice.Application.Abstractions.PhotoErrors.MaxMegabytes * 1024 * 1024)" data-too-big="@L["This photo is bigger than 10 MB. Choose a smaller one."]">
+        <label asp-for="PhotoFile" class="btn btn--quiet btn--small">@L["Choose a photo"]</label>
+        <bdi class="photo-field__file" data-photo-name>@L["Up to 10 MB"]</bdi>
+        <button type="button" class="photo-remove" data-photo-remove hidden>@L["Remove the photo"]</button>
+    </div>
+    <span asp-validation-for="PhotoFile" class="field__error"></span>
+    @if (Model.TakesLink)
+    {
+        <details open="@(typedLink || linkIsWrong)">
+            <summary>@L["Use a link instead"]</summary>
+            <label asp-for="Photo" class="sr-only">@L["Photo link"]</label>
+            <input asp-for="Photo" dir="ltr" data-preview-source>
+            <span class="field__hint">@L["A web address, or a path on this site such as"] <bdi dir="ltr">/img/dishes/koshari.jpg</bdi></span>
+        </details>
+        <span asp-validation-for="Photo" class="field__error"></span>
+    }
+</div>

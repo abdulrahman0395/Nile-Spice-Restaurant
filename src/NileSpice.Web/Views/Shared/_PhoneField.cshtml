@@ -1,0 +1,7 @@
+﻿@model IPhoneForm
+<div class="field">
+    <label asp-for="Phone">@L["Mobile number (optional)"]</label>
+    <input asp-for="Phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr">
+    <span class="field__hint">@L["For example"] <bdi dir="ltr">01012345678</bdi>. @L["From another country, start with + and the country code."]</span>
+    <span asp-validation-for="Phone" class="field__error"></span>
+</div>

@@ -1,0 +1,16 @@
+﻿<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+@{
+    var messages = new
+    {
+        required = L["Fill this in"].Value,
+        number = L["Enter a number"].Value,
+        date = L["This isn't valid"].Value,
+        step = L["This isn't valid"].Value,
+        email = L["Enter a valid email"].Value
+    };
+}
+<script>
+    jQuery.extend(jQuery.validator.messages, @Json.Serialize(messages));
+</script>

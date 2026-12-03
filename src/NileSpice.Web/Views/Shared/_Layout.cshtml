@@ -1,0 +1,158 @@
+﻿@inject ICurrentUser Me
+@inject PhotoCredits Credits
+@{
+    var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Employee);
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var title = ViewData["Title"] as string;
+    var content = Site.Current;
+    var logo = Theme.Logo(content.Look);
+    string? Current(string path) => Context.Request.Path.Equals(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+
+    var uiText = new
+    {
+        language = F.Code,
+        openNow = L["Open now, until {0}"].Value,
+        opensToday = L["Closed now, opens today at {0}"].Value,
+        opensTomorrow = L["Closed now, opens tomorrow at {0}"].Value,
+        opensOn = L["Closed now, opens {0} at {1}"].Value,
+        dishes = F.CountForms("dish")
+    };
+}
+<!DOCTYPE html>
+<html lang="@F.Code" dir="@F.Direction">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(title == null ? L["Nile & Spice, Egyptian restaurant in Cairo"] : $"{title} | {L["Nile & Spice"]}")</title>
+    <meta name="description" content="@L["Egyptian restaurant at 42 Tahrir St, Downtown Cairo. Koshari, molokhia, feteer and more."]">
+    <meta name="theme-color" content="@content.Look.Colors.Main">
+    @if (content.Look.Logo is null)
+    {
+        <link rel="icon" href="@Theme.Icon(content.Look)" type="image/svg+xml">
+        <link rel="alternate icon" href="~/favicon.ico">
+        <link rel="apple-touch-icon" href="~/img/logo/app-icon.png">
+    }
+    else
+    {
+        <link rel="icon" href="@logo">
+        <link rel="apple-touch-icon" href="@logo">
+    }
+    <link rel="preload" href="@Theme.TitleFontFile(content.Look, F.Language == Language.Arabic ? "arabic" : "latin")" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    @if (Theme.Css(content.Look) is { } theme)
+    {
+        <style>@Html.Raw(theme)</style>
+    }
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">@L["Skip to content"]</a>
+
+    <header class="site-header">
+        <div class="wrap site-header__row">
+            <a class="wordmark" href="@(isStaff ? "/staff" : "/")">
+                <img src="@logo" alt="" width="48" height="48">
+                <span>@L["Nile & Spice"]</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+                <span class="nav-toggle__bars" aria-hidden="true"></span>
+                <span class="sr-only">@L["Navigation"]</span>
+            </button>
+            <nav id="site-nav" class="site-nav" aria-label="@L["Navigation"]">
+                <ul>
+                    <li><a href="/menu" aria-current="@Current("/menu")">@(isStaff ? L["Menu"] : L["Our menu"])</a></li>
+                    @if (isStaff)
+                    {
+                        <li><a href="/team" aria-current="@Current("/team")">@L["Team"]</a></li>
+                        @if (User.IsInRole(Roles.Admin))
+                        {
+                            <li><a href="/dashboard" aria-current="@(Context.Request.Path.StartsWithSegments("/dashboard") ? "page" : null)">@L["Dashboard"]</a></li>
+                            <li><a href="/site" aria-current="@(Context.Request.Path.StartsWithSegments("/site") ? "page" : null)">@L["Edit site"]</a></li>
+                        }
+                    }
+                    else
+                    {
+                        @if (content.Story.IsShown)
+                        {
+                            <li><a href="/#story">@L["Our story"]</a></li>
+                        }
+                        @if (content.Visit.IsShown)
+                        {
+                            <li><a href="/#visit">@L["Visit us"]</a></li>
+                        }
+                    }
+                    @if (isSignedIn)
+                    {
+                        <li>
+                            <a class="account-link" href="/account/profile" aria-current="@Current("/account/profile")">
+                                @if (Me.FullName is { Length: > 0 } fullName)
+                                {
+                                    <partial name="_Avatar" model="new Avatar(fullName, Me.Photo)" />
+                                    <bdi class="account-link__name">@PersonName.First(fullName)</bdi>
+                                    <span class="sr-only">@L["Profile"]</span>
+                                }
+                                else
+                                {
+                                    @L["Profile"]
+                                }
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li><a class="btn btn--turmeric btn--small" href="/account/sign-in">@L["Sign in"]</a></li>
+                    }
+                </ul>
+            </nav>
+            <partial name="_LanguageToggle" />
+        </div>
+    </header>
+
+    @if (TempData["Notice"] is string notice)
+    {
+        <div class="notice" role="status">
+            <p>@notice</p>
+            <button type="button" class="notice__close" aria-label="@L["Dismiss"]">&times;</button>
+        </div>
+    }
+    else if (TempData["Problem"] is string problem)
+    {
+        <div class="notice notice--problem" role="alert">
+            <p>@problem</p>
+            <button type="button" class="notice__close" aria-label="@L["Dismiss"]">&times;</button>
+        </div>
+    }
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap site-footer__row">
+            <p class="site-footer__name"><img src="@logo" alt="" width="40" height="40" loading="lazy">&copy; @F.Number(DateTime.Now.Year) @L["Nile & Spice"]</p>
+            <ul>
+                @if (Credits.Current.Length > 0)
+                {
+                    <li><a href="/credits">@L["Photo credits"]</a></li>
+                }
+                @if (L["Design by Abdulrahman Anwar"].Value is { Length: > 0 } designer)
+                {
+                    <li>@if (content.Footer.DesignerLink is { } link) {<a href="@link" rel="nofollow">@designer</a>} else {@designer}</li>
+                }
+            </ul>
+        </div>
+    </footer>
+
+    <dialog id="confirm" class="confirm" aria-labelledby="confirm-title">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="confirm__actions">
+            <button type="button" class="btn btn--quiet" data-close>@L["Cancel"]</button>
+            <button type="button" class="btn btn--danger" data-accept>@L["Delete"]</button>
+        </div>
+    </dialog>
+
+    <script type="application/json" id="ui-text">@Json.Serialize(uiText)</script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

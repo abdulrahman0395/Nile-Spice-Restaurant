@@ -1,0 +1,116 @@
+using System.Text;
+using NileSpice.Domain.Site;
+
+namespace NileSpice.Web;
+
+/// <summary>Turns the admin's colors and letters into styles. What didn't change keeps the hand-picked shades in site.css.</summary>
+public static class Theme
+{
+    private const string DeepMain = "#6b0a30";
+
+    /// <summary>Null when nothing changed.</summary>
+    public static string? Css(LookPart look)
+    {
+        var css = new StringBuilder();
+        AddColors(css, look);
+        AddFonts(css, look);
+        return css.Length > 0 ? $":root{{{css}}}" : null;
+    }
+
+    /// <summary>The file with the letters of the titles, so it loads early.</summary>
+    public static string TitleFontFile(LookPart look, string letters)
+    {
+        var name = look.TitleFont.Replace(" ", "").ToLowerInvariant();
+        return $"/fonts/{name}/{name}-{letters}.woff2";
+    }
+
+    public static string Logo(LookPart look) => look.Logo ?? Picture(look, "/img/logo/mark.svg");
+
+    public static string Icon(LookPart look) => Picture(look, "/favicon.svg");
+
+    /// <summary>The drawn pictures in the admin's colors. What isn't one of the site's colors stays.</summary>
+    public static string Paint(string svg, Palette colors)
+    {
+        var main = Rgb.Parse(colors.Main);
+        return svg
+            .Replace(Palette.Default.Main, "{main}").Replace(DeepMain, "{deep}")
+            .Replace(Palette.Default.Accent, "{accent}").Replace(Palette.Default.Second, "{second}")
+            .Replace("{main}", colors.Main).Replace("{deep}", Deep(main).ToString())
+            .Replace("{accent}", colors.Accent).Replace("{second}", colors.Second);
+    }
+
+    /// <summary>The address changes with the colors, so nobody keeps an old picture.</summary>
+    private static string Picture(LookPart look, string original)
+    {
+        var (colors, first) = (look.Colors, Palette.Default);
+        if ((colors.Main, colors.Accent, colors.Second) == (first.Main, first.Accent, first.Second)) return original;
+
+        var name = Path.GetFileNameWithoutExtension(original);
+        return $"/theme/{name}.svg?v={colors.Main[1..]}{colors.Accent[1..]}{colors.Second[1..]}";
+    }
+
+    private static Rgb Deep(Rgb main) => main.Mix(Rgb.Black, .24);
+
+    private static void AddColors(StringBuilder css, LookPart look)
+    {
+        var colors = look.Colors;
+        var original = Palette.Default;
+        if (colors.Main != original.Main)
+        {
+            var main = Rgb.Parse(colors.Main);
+            Add("karkadeh", main);
+            Add("karkadeh-deep", Deep(main));
+        }
+
+        if (colors.Accent != original.Accent)
+        {
+            var accent = Rgb.Parse(colors.Accent);
+            Add("turmeric", accent);
+            Add("turmeric-light", accent.Mix(Rgb.White, .25));
+            Add("turmeric-deep", accent.Mix(Rgb.Black, .3));
+            Add("star-edge", accent.Mix(Rgb.Black, .5));
+        }
+
+        if (colors.Second != original.Second)
+        {
+            var second = Rgb.Parse(colors.Second);
+            Add("nile", second);
+            Add("nile-deep", second.Mix(Rgb.Black, .26));
+        }
+
+        AddPicture("border", "/img/border.svg");
+        AddPicture("star", "/img/star.svg");
+
+        if (colors.Soft == original.Soft && colors.Ink == original.Ink) return;
+
+        var (soft, ink) = (Rgb.Parse(colors.Soft), Rgb.Parse(colors.Ink));
+        Add("linen", soft);
+        Add("ink", ink);
+        Add("line", soft.Mix(ink, .13));
+        Add("edge", ink.Mix(Rgb.White, .5));
+        Add("muted", colors.FindMuted());
+
+        void Add(string name, Rgb color) => css.Append($"--{name}:{color};");
+
+        void AddPicture(string name, string file)
+        {
+            var picture = Picture(look, file);
+            if (picture != file) css.Append($"--{name}-picture:url(\"{picture}\");");
+        }
+    }
+
+    private static void AddFonts(StringBuilder css, LookPart look)
+    {
+        if (look.TitleFont != LookPart.Default.TitleFont && LookPart.TitleFonts.Contains(look.TitleFont))
+        {
+            // These two come in many weights, and their light one is too thin for a title.
+            var weight = look.TitleFont is "Cairo" or "El Messiri" ? 700 : 400;
+            css.Append($"--display:\"{look.TitleFont}\",Georgia,serif;--display-weight:{weight};");
+        }
+
+        if (look.TextFont != LookPart.Default.TextFont && LookPart.TextFonts.Contains(look.TextFont))
+        {
+            css.Append($"--body:\"{look.TextFont}\",\"Segoe UI\",sans-serif;");
+        }
+    }
+}

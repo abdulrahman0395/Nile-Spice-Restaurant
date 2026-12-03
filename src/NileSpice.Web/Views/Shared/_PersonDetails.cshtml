@@ -1,0 +1,13 @@
+﻿@model UserDto
+<dl>
+    <div><dt>@L["Name"]</dt><dd><bdi>@Model.FullName</bdi></dd></div>
+    <div><dt>@L["Email"]</dt><dd><bdi>@Model.Email</bdi></dd></div>
+    @if (Model.Phone is { } phone)
+    {
+        <div><dt>@L["Mobile number"]</dt><dd><a class="link" href="tel:@phone"><bdi dir="ltr">@PhoneNumber.Format(phone)</bdi></a></dd></div>
+    }
+    @if (Model.BirthDate is { } birthDate)
+    {
+        <div><dt>@L["Date of birth"]</dt><dd>@F.Date(birthDate)</dd></div>
+    }
+</dl>

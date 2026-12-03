@@ -1,0 +1,12 @@
+﻿@model PersonForm
+<partial name="_FormErrors" />
+<div class="field">
+    <label asp-for="FullName">@L["Full name"]</label>
+    <input asp-for="FullName" autocomplete="off">
+    <span asp-validation-for="FullName" class="field__error"></span>
+</div>
+<div class="field">
+    <label asp-for="Email">@L["Email"]</label>
+    <input asp-for="Email" autocomplete="off" dir="ltr">
+    <span asp-validation-for="Email" class="field__error"></span>
+</div>

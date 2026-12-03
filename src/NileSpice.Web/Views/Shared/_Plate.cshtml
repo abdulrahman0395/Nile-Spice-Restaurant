@@ -1,0 +1,10 @@
+﻿@model string
+@* A round photo. If the link is empty or broken, the star behind it shows instead. *@
+<span class="plate">
+    <span class="plate__face">
+        @if (!string.IsNullOrWhiteSpace(Model))
+        {
+            <img src="@Model" alt="" loading="lazy" data-photo>
+        }
+    </span>
+</span>

@@ -1,0 +1,19 @@
+﻿@model PagerModel
+@{
+    string Link(int page) => Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(
+        Model.Path, Model.Query.Where(p => !string.IsNullOrEmpty(p.Value)).Append(KeyValuePair.Create("page", (string?)page.ToString())));
+}
+@if (Model.PageCount > 1)
+{
+    <nav class="pager" aria-label="@L["Pages"]">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn--quiet btn--small" rel="prev" href="@Link(Model.Page - 1)">@L["Previous"]</a>
+        }
+        <span>@L["Page {0} of {1}", F.Number(Model.Page), F.Number(Model.PageCount)]</span>
+        @if (Model.Page < Model.PageCount)
+        {
+            <a class="btn btn--quiet btn--small" rel="next" href="@Link(Model.Page + 1)">@L["Next"]</a>
+        }
+    </nav>
+}

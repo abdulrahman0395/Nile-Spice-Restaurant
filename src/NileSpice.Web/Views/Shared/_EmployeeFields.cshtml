@@ -1,0 +1,9 @@
+﻿@model EmployeeForm
+<partial name="_PersonFields" model="Model" />
+<div class="field">
+    <label asp-for="BirthDate">@L["Date of birth"]</label>
+    <input asp-for="BirthDate" type="date">
+    <span asp-validation-for="BirthDate" class="field__error"></span>
+</div>
+<partial name="_PhoneField" model="Model" />
+<partial name="_PhotoField" model="Model" />

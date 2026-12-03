@@ -1,0 +1,16 @@
+﻿@model int
+@{
+    var (heading, text) = Model switch
+    {
+        404 => (L["Page not found"], L["This page doesn't exist, or it was deleted."]),
+        403 => (L["You can't open this page"], L["Your account doesn't have permission to see it."]),
+        400 => (L["That didn't work"], L["The page was open too long or something was missing. Go back and try again."]),
+        _ => (L["This page didn't load"], L["Something broke on our side. Go back and try again. If it keeps happening, call us."])
+    };
+    ViewData["Title"] = heading.Value;
+}
+<div class="wrap page page--narrow">
+    <h1>@heading</h1>
+    <p>@text</p>
+    <p><a class="btn btn--primary" href="/">@L["Go to the home page"]</a></p>
+</div>

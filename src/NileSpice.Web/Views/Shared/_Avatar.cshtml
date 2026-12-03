@@ -1,0 +1,8 @@
+﻿@model Avatar
+<span class="avatar">
+    <span aria-hidden="true">@Model.Name.Trim().FirstOrDefault()</span>
+    @if (!string.IsNullOrWhiteSpace(Model.Photo))
+    {
+        <img src="@Model.Photo" alt="" data-photo referrerpolicy="no-referrer">
+    }
+</span>

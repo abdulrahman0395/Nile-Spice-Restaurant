@@ -1,0 +1,15 @@
+﻿@using Microsoft.AspNetCore.Diagnostics
+@{
+    var original = Context.Features.Get<IStatusCodeReExecuteFeature>();
+    // After a failed form the address may not work as a normal page, so go home instead.
+    var isFailedForm = original is not null && !HttpMethods.IsGet(Context.Request.Method);
+    var here = isFailedForm ? "/" : original is null
+        ? Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString
+        : original.OriginalPathBase + original.OriginalPath + original.OriginalQueryString;
+    var isArabic = F.Language == Language.Arabic;
+}
+<form class="language" action="/language" method="post" asp-antiforgery="true" role="group" aria-label="@L["Language"]">
+    <input type="hidden" name="returnUrl" value="@here">
+    <button type="submit" name="language" value="en" lang="en" aria-label="English" aria-pressed="@(isArabic ? "false" : "true")">EN</button>
+    <button type="submit" name="language" value="ar" lang="ar" aria-label="العربية" aria-pressed="@(isArabic ? "true" : "false")">ع</button>
+</form>
