@@ -1,0 +1,81 @@
+using NileSpice.Domain.Common;
+
+namespace NileSpice.Application.Abstractions.Identity;
+
+/// <summary>Adapter over the Identity library, so the rest of the app never touches it directly.</summary>
+public interface IUserAccounts
+{
+    Task<UserDto?> FindAsync(int id, CancellationToken cancellationToken);
+
+    Task<UserDto?> FindInRoleAsync(int id, string role, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<UserDto>> ListInRoleAsync(string role, CancellationToken cancellationToken);
+
+    Task<int> CountInRoleAsync(string role, CancellationToken cancellationToken);
+
+    /// <summary>Creates the account. Without a password, the person signs in through Google only.</summary>
+    Task<Result<int>> CreateAsync(NewUser user, string? password, CancellationToken cancellationToken);
+
+    Task<Result> UpdateAsync(int id, UserChanges changes, CancellationToken cancellationToken);
+
+    Task<Result> SetPhotoAsync(int id, string? photo, CancellationToken cancellationToken);
+
+    Task<Result> SetPhoneAsync(int id, string? phone, CancellationToken cancellationToken);
+
+    /// <summary>Whether the person has the role now, and no admin locked the account.</summary>
+    Task<bool> IsActiveInRoleAsync(int id, string role, CancellationToken cancellationToken);
+
+    /// <summary>Replaces every role the person had, and ends their sessions.</summary>
+    Task<Result> SetRoleAsync(int id, string role, CancellationToken cancellationToken);
+
+    /// <summary>Locks the account until an admin opens it, and ends its sessions. Or opens it.</summary>
+    Task<Result> SetLockedAsync(int id, bool locked, CancellationToken cancellationToken);
+
+    Task<Result> DeleteAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>Changes the password, or sets the first one when the account has none.</summary>
+    Task<Result> ChangePasswordAsync(int id, string? currentPassword, string newPassword, CancellationToken cancellationToken);
+
+    /// <summary>Replaces the password without knowing the old one. For admins.</summary>
+    Task<Result> ReplacePasswordAsync(int id, string newPassword, CancellationToken cancellationToken);
+}
+
+public interface ISignInService
+{
+    Task<SignInOutcome> SignInAsync(string email, string password, bool remember, CancellationToken cancellationToken);
+
+    Task SignInAsync(int userId, CancellationToken cancellationToken);
+
+    /// <summary>Renews the cookie after the account changed, so the person stays signed in.</summary>
+    Task RefreshAsync(int userId, CancellationToken cancellationToken);
+
+    Task SignOutAsync(CancellationToken cancellationToken);
+}
+
+public interface IPasswordRecovery
+{
+    /// <summary>Null when no account uses this email.</summary>
+    Task<(UserDto User, string Token)?> CreateTokenAsync(string email, CancellationToken cancellationToken);
+
+    Task<Result> ResetAsync(string email, string token, string newPassword, CancellationToken cancellationToken);
+}
+
+public interface IExternalLogins
+{
+    IReadOnlyList<ExternalProvider> Providers { get; }
+
+    /// <summary>The person waiting to finish signing in, or null.</summary>
+    Task<ExternalProfile?> GetPendingAsync(CancellationToken cancellationToken);
+
+    Task<ExternalSignIn> SignInAsync(CancellationToken cancellationToken);
+
+    /// <summary>Creates an account and attaches the pending login to it, as one step.</summary>
+    Task<Result<int>> CreateAccountAsync(NewUser user, CancellationToken cancellationToken);
+
+    /// <summary>Attaches the pending login to an account the person is already signed in to.</summary>
+    Task<Result<string>> ConnectAsync(int userId, CancellationToken cancellationToken);
+
+    Task<Result> DisconnectAsync(int userId, string provider, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<string>> ListConnectedAsync(int userId, CancellationToken cancellationToken);
+}

@@ -1,0 +1,24 @@
+using NileSpice.Domain.Activities;
+using NileSpice.Domain.Common;
+
+namespace NileSpice.Application.Abstractions;
+
+/// <summary>What someone did. With only an email or only a user id, the log finds the other one.</summary>
+public sealed record TrackedAction(ActivityKind Kind, int? UserId = null, string? Email = null, string? Method = null, string? Subject = null);
+
+public interface IActivityLog
+{
+    /// <summary>Never throws: a problem with the history must not stop people from using the site.</summary>
+    Task RecordAsync(TrackedAction action, Result result);
+}
+
+/// <summary>A request that belongs in the activity history.</summary>
+public interface ITracked
+{
+    TrackedAction Describe(Result result);
+}
+
+public static class SignInMethods
+{
+    public const string Password = "Password";
+}
