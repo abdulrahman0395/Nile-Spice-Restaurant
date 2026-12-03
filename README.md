@@ -1,65 +1,209 @@
-# Nile & Spice - Restaurant Website
+# Nile & Spice
 
-## Overview
-Nile & Spice is a fully functional restaurant website designed to provide a seamless experience for both customers and administrators. It offers an elegant and user-friendly interface where customers can explore Egyptian and oriental dishes, while administrators can efficiently manage menu items and employee records. The platform is built using **ASP.NET Core MVC** with a **Microsoft SQL Server** database, ensuring reliability and performance.
+A website for an Egyptian restaurant, in English and Egyptian Arabic. Guests read the menu, and customers rate the dishes. Employees see the team. Admins edit the whole site, the menu and the accounts without code, and see who signs in.
 
-## Features
+Built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server.
 
-### 1. Admin Panel
-- Add, edit, and remove menu items.
-- Manage employee accounts (add, edit, remove employees).
-- Secure login system to restrict admin access.
+## What people can do
 
-### 2. Customer Interface
-- View the top three best-selling menu items.
-- Explore the full menu with descriptions and prices.
-- Read restaurant details and background information.
+| Who | What they can do |
+| --- | --- |
+| Visitor | Read the home page and menu, search and sort dishes, switch language, create an account |
+| Customer | Everything above, plus a profile with a photo and mobile number, and give each dish 1 to 5 stars |
+| Employee | Their own profile, the staff home page and the team |
+| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't rate dishes |
 
-### 3. User Authentication
-- Secure login system to differentiate between Admins, Employees, and Customers.
-- Personalized access based on user roles.
+People sign in with an email and password, or with Google. Forgotten passwords are reset by email.
 
-## Installation
+### Editing the site
 
-1. **Clone the Repository:**
-   ```sh
-   git clone https://github.com/your-username/nile-and-spice.git
-   cd nile-and-spice
-   ```
-2. **Build the Project:**
-   - Open the solution in **Visual Studio**.
-   - Restore NuGet packages.
-   - Build the project.
+Sign in as an admin and open Edit site in the top bar (`/site`), or press "Edit this part" on the home page. Changes show to guests as soon as they are saved.
 
-3. **Set Up the Database:**
-   - Ensure **Microsoft SQL Server** is installed and running.
-   - Update the connection string in `appsettings.json`.
-   - Run Entity Framework migrations:
-     ```sh
-     dotnet ef database update
-     ```
+| Page | What can change |
+| --- | --- |
+| Welcome | Big word, title, opening line, buttons, and a photo instead of the drawn pattern |
+| Dishes on the home page | How many show (1 to 12), their titles, or hide them |
+| Our story | Title, text and photo, or hide it |
+| Opening hours | Opening and closing time of each day, and closed days |
+| Address and phones | Address, map link and up to 4 phone numbers, or hide them |
+| Name, logo and colors | Restaurant name, logo, 5 colors, letters and currency |
+| Bottom of the pages | Photo credits, and the designer's name and link |
+| Emails | The words of the password reset email |
+| All other words | Every other text and message on the site, in both languages |
 
-4. **Run the Application:**
-   ```sh
-   dotnet run
-   ```
+Each part has a button that puts it back the way it was at first. The site refuses colors that would make text hard to read, and opening hours that overlap. Some texts keep parts in curly brackets, such as `{0}`, where the page puts a name or a number.
 
-## Technologies Used
-- **Frontend:** HTML, CSS, JavaScript, Razor Views
-- **Backend:** ASP.NET Core MVC
-- **Database:** Microsoft SQL Server
-- **Authentication:** Identity-based authentication
+The photos the site came with may only be used if their makers are named. Keep them in the photo credits for as long as those photos are used.
 
-## Demo Video
-If you’d like to see the website in action, check out this demo video:
-[Watch the Demo Video](https://drive.google.com/file/d/1tgqR_lEjobYCgfCrgAqpBIPNL-c1FABL/view?usp=sharing)
+### Accounts
+
+An admin can't lock, delete or change the role of their own account, so one admin always stays. Their own password changes only from their profile, where the current one is needed. Locking, deleting or changing a role ends the person's open sessions within a minute. Only an admin can end a lock an admin made. A new password does not.
+
+### Photos
+
+Dishes, employees and customers can have a photo from a phone or computer: JPG, PNG or WebP, up to 10 MB. People change their own photo by pressing it on their profile. Only admins can use a link instead. The site makes a smaller WebP copy and keeps only that copy, so hidden details such as where the photo was taken are gone. A photo is deleted when nothing uses it any more.
+
+Photos are kept in `src/NileSpice.Web/App_Data/photos`, not in the database. Back up both. To move the folder, set `Photos:Folder`.
+
+### Mobile numbers
+
+They are optional, and nothing uses them yet. Egyptian mobile numbers can be typed in any common way. Numbers from other countries start with + and the country code. All are saved in one form, such as `+201012345678`. Only the person and admins see a number. The site doesn't check who owns it, and never writes it to the logs or the activity history.
+
+## Run it on your computer
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and SQL Server LocalDB, which comes with Visual Studio.
+
+```sh
+dotnet run --project src/NileSpice.Web --launch-profile http
+```
+
+Open http://localhost:5154. The first run creates the database and fills it with sample dishes, a sample team and a customer. Sign in as the customer with `customer@nilespice.test` and the password `Guest123!`.
+
+Your copy has no admin until you make one. Pick your own email and password, then restart the site:
+
+```sh
+dotnet user-secrets set "FirstAdmin:Email" "your email" --project src/NileSpice.Web
+dotnet user-secrets set "FirstAdmin:Password" "your password" --project src/NileSpice.Web
+```
+
+They stay on your computer and are never part of the code. Once there is an admin, these settings do nothing, so you can remove the password. To see the employee pages, open Dashboard, then Users, and give one of the sample employees a new password.
+
+In Visual Studio, open `NileSpice.sln` and press F5.
+
+To use a different SQL Server, change `ConnectionStrings:NileSpice` in `src/NileSpice.Web/appsettings.json`.
+
+## Turn on Google sign-in
+
+You don't need a domain. Google allows localhost.
+
+The button works once its two keys are in the settings. Until then it is grey on your computer and hidden on a live site.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an OAuth client ID of type "Web application".
+2. Under "Authorized redirect URIs", add `http://localhost:5154/signin-google`. To also run the site over https, add `https://localhost:7154/signin-google`.
+3. Save the two keys Google gives you:
+
+```sh
+dotnet user-secrets set "Authentication:Google:ClientId" "your id" --project src/NileSpice.Web
+dotnet user-secrets set "Authentication:Google:ClientSecret" "your secret" --project src/NileSpice.Web
+```
+
+4. Restart the site.
+
+The keys stay on your computer and are never part of the code. Each person who runs the project adds their own.
+
+If someone's Google email already has an account here, the site does not join the two by itself. They sign in with their password, then connect Google from their profile. This stops someone from getting into an account just by using its email.
+
+A new Google account always uses the email Google confirmed. Nobody can type a different one. The first time someone resets their password by email, Google is disconnected if the email was never confirmed before. They can connect it again from their profile.
+
+## Dashboard and logs
+
+Sign in as an admin and open Dashboard in the top bar (`/dashboard`).
+
+| Page | What it shows |
+| --- | --- |
+| Overview | Number of users, how many use Google, who registered today and in the last 7 days, sign-ins and failed sign-ins today, locked accounts, the latest registrations, and charts of registrations and sign-ins in the last 14 days |
+| Users | Every account, when it was made, when it was last used, and whether it uses a password or Google. Accounts are added, edited, locked and deleted here |
+| Activity | Every sign-in, sign-out, sign-up, password change, profile change, dish change, course change, account change, site change and blocked page: who, when, from where, and if it worked |
+
+Google itself only shows totals for the whole project, so this list is kept in the site's own database. Accounts and sign-ins from before the dashboard was added have no dates.
+
+The site also writes a text log with [Serilog](https://serilog.net), one file per day, in `src/NileSpice.Web/App_Data/logs`.
+
+| | Activity page | Log files |
+| --- | --- | --- |
+| Where | Database table `Activities` | `App_Data/logs` |
+| Kept for | 365 days (`Activity:KeepDays`, 0 means forever) | 30 days (`Logs:KeepDays`) |
+| Has emails | Yes | No, only user numbers |
+| Has IP addresses | Yes | Yes |
+| Has passwords or reset links | No | No |
+
+To move the log files, set `Logs:Folder`.
+
+## Put it online
+
+Set these as environment variables on the server. Write `__` instead of `:` (for example `Site__PublicUrl`).
+
+| Setting | What it is for |
+| --- | --- |
+| `ConnectionStrings:NileSpice` | The database |
+| `Site:PublicUrl` | The site's address, used in emails. The site won't start without it. |
+| `AllowedHosts` | The site's domain name |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Set to `true` if the site sits behind a proxy such as nginx. Google sign-in needs it there. The proxy also has to pass the site's domain name on. |
+| `FirstAdmin:Email`, `FirstAdmin:Password` | Creates the first admin if there isn't one. Remove the password after the first start. |
+| `Email:Host`, `Port`, `User`, `Password`, `FromAddress` | The mail server for password reset emails. The sender's name is the restaurant's name. |
+| `Photos:Folder` | Where uploaded photos are kept. Choose a folder that stays when you put a new version online. The site needs to be able to write there. |
+| `Logs:Folder`, `Logs:KeepDays`, `Activity:KeepDays` | Where the log files go, and how many days logs and activity are kept. All have defaults. |
+| `Authentication:...` | The Google keys. Also add `https://your-site/signin-google` in the Google Cloud console. |
+
+Update the database before starting a new version:
+
+```sh
+dotnet tool restore
+dotnet ef database update --project src/NileSpice.Infrastructure --startup-project src/NileSpice.Web
+```
+
+Sample dishes and accounts are only created on a developer's computer, never on a live site.
+
+### Moving from the old version
+
+Back up the database first. The update keeps all dishes and users. Old dish ratings are removed, because an admin typed them in. Dishes that are not samples start as main dishes, and an admin can move them.
+
+The old site stored passwords as plain text. The first start after the update turns them into secure hashes, so start the site right after updating. Everyone keeps their password.
+
+If two old accounts share an email, the older account keeps it. The other gets `#` and its id added (for example `name@mail.com#12`).
+
+## Password reset emails during development
+
+No mail server is needed. Emails are saved in `src/NileSpice.Web/App_Data/mail`. Open the newest file and click the link.
+
+## How the code is organized
+
+The project follows clean architecture. Each part may only use the parts above it in this table, except that Web also uses Infrastructure to start everything up.
+
+| Project | What is inside |
+| --- | --- |
+| `src/NileSpice.Domain` | The rules of the restaurant: dishes, courses, prices, phone numbers, opening hours, what counts as an activity |
+| `src/NileSpice.Application` | Everything people can do, one small class per action |
+| `src/NileSpice.Infrastructure` | The database, Identity accounts, Google, email, photo files, the activity history |
+| `src/NileSpice.Web` | Pages, forms, both languages and the log files |
+| `tests` | Automatic tests |
+
+| Design pattern | Where | Why |
+| --- | --- | --- |
+| CQRS | `Application` | Actions that change data are separate from ones that only read |
+| Mediator | `Sender` | Controllers send a request without knowing who handles it |
+| Chain of responsibility | `Application/Messaging` | Every request is logged, checked for permission, checked for mistakes, then added to the activity history |
+| Repository, Unit of work | `DishRepository`, `CourseRepository`, `DishRatingRepository`, `AppDbContext` | Rules don't depend on the database |
+| Adapter | `UserAccounts`, `ExternalLogins`, `PhotoStore` | The rest of the app never touches Identity or photo files directly |
+| Decorator | `EditableLocalizer` | Texts an admin changed go on top of the ones the site came with |
+| Strategy | `TextFormat`, `IEmailSender` | Swap how text is written or email is sent |
+| Factory | `Dish.Create`, `Course.Create`, `TextFormatFactory` | An invalid dish or course can't exist; the right language is picked in one place |
+| Value object | `LocalizedText` | English and Arabic text always travel together |
+| Result | `Result` | Expected problems are returned, not thrown |
+| Options | `SiteOptions`, `EmailOptions`, `ActivityOptions`, `PhotoOptions` | Settings are typed and checked |
+
+### Changing text
+
+Admins change any text on the site itself. Their changes are kept in the database (tables `SiteParts` and `SiteWords`), and the texts below are what the site comes with.
+
+English text is written in the pages as `@L["Our menu"]`. The Arabic is in `src/NileSpice.Web/Localization/UiText.ar.resx`. It is written in Egyptian dialect. A test fails if a text has no Arabic, or uses common formal words.
+
+## Tests
+
+```sh
+dotnet test
+```
+
+The tests create their own temporary databases and delete them afterwards.
+
+## Demo video
+
+[Watch the demo video](https://drive.google.com/file/d/1tgqR_lEjobYCgfCrgAqpBIPNL-c1FABL/view?usp=sharing). It shows the first version, before the new design.
 
 ## Contributing
-Pull requests are welcome. For major changes, please open an issue first to discuss the changes.
+
+Pull requests are welcome. For major changes, please open an issue first.
 
 ## License
-This project is licensed under the MIT License - see the LICENSE file for details.
 
----
-
-Feel free to customize it based on your needs! 🚀
+MIT License.
