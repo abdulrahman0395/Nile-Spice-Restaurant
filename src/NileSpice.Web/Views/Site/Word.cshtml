@@ -1,0 +1,46 @@
+@model WordForm
+@{
+    ViewData["Title"] = L["Edit a text"].Value;
+    var languages = new[]
+    {
+        ("English", "en", "ltr", L["In English"], Model.English, Model.Original.English),
+        ("Arabic", "ar", "rtl", L["In Arabic"], Model.Arabic, Model.Original.Arabic)
+    };
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site/words">@L["Back to all words"]</a>
+    <h1>@L["Edit a text"]</h1>
+    <form class="form" action="/site/words/edit" method="post" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <input type="hidden" name="Area" value="@Model.Original.Area">
+        <input type="hidden" name="Key" value="@Model.Original.Key">
+        @foreach (var (name, lang, direction, label, value, original) in languages.Where(l => l.Item6 is not null))
+        {
+            <div class="field">
+                <label for="word-@lang">@label</label>
+                <textarea id="word-@lang" name="@name" rows="3" lang="@lang" dir="@direction" class="@(ViewData.ModelState[name]?.Errors.Count > 0 ? "input-validation-error" : null)">@value</textarea>
+                @if (value != original)
+                {
+                    <span class="field__hint">@L["At first:"] <bdi lang="@lang">@original</bdi></span>
+                }
+                @Html.ValidationMessage(name, null, new { @class = "field__error" })
+            </div>
+        }
+        @if (Model.Original is { English: var en, Arabic: var ar } && $"{en}{ar}".Contains('{'))
+        {
+            <p class="muted">@L["The page puts something in place of the parts in curly brackets, such as a name or a number. Keep them."]</p>
+        }
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">@L["Save changes"]</button>
+            <a class="btn btn--quiet" href="/site/words">@L["Cancel"]</a>
+        </div>
+    </form>
+    @if (Model.IsChanged)
+    {
+        <form class="put-back" action="/site/words/reset" method="post" asp-antiforgery="true">
+            <input type="hidden" name="Area" value="@Model.Original.Area">
+            <input type="hidden" name="Key" value="@Model.Original.Key">
+            <button type="submit" class="btn btn--quiet-danger btn--small">@L["Put the first text back"]</button>
+        </form>
+    }
+</div>

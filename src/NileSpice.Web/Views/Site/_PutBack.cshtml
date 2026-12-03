@@ -1,0 +1,6 @@
+@model PartForm
+<form class="put-back" action="/site/reset" method="post" data-confirm="@L["Put this part back to how it was at first?"]" data-confirm-text="@L["What you changed here will be gone. You can't undo this."]" data-confirm-button="@L["Put it back"]">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="part" value="@Model.Part">
+    <button type="submit" class="btn btn--quiet-danger btn--small">@L["Put this part back to how it was at first"]</button>
+</form>

@@ -1,0 +1,35 @@
+@using System.Globalization
+@model HoursForm
+@{
+    ViewData["Title"] = L["Opening hours"].Value;
+    string? Wrong(string name) => ViewData.ModelState[name]?.Errors.Count > 0 ? "input-validation-error" : null;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Opening hours"]</h1>
+    <p class="muted">@L["To close after midnight, choose a closing time such as 2:00 AM. Times are in Cairo time."]</p>
+    <form class="form" action="/site/hours" method="post" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        @for (var i = 0; i < Model.Days.Count; i++)
+        {
+            var day = Model.Days[i];
+            <fieldset class="day">
+                <legend>@F.Day(OpeningWeek.Order[i])</legend>
+                <label class="check"><input type="checkbox" name="Days[@i].IsOpen" value="true" checked="@day.IsOpen"> @L["Open"]</label>
+                <input type="hidden" name="Days[@i].IsOpen" value="false">
+                @foreach (var (field, label, time) in new[] { ("From", L["Opens at"], day.From), ("To", L["Closes at"], day.To) })
+                {
+                    var name = $"Days[{i}].{field}";
+                    <div class="field">
+                        <label for="day-@i-@field">@label</label>
+                        <input id="day-@i-@field" name="@name" type="time" value="@time?.ToString("HH:mm", CultureInfo.InvariantCulture)" class="@Wrong(name)">
+                        @Html.ValidationMessage(name, null, new { @class = "field__error" })
+                    </div>
+                }
+            </fieldset>
+        }
+        <partial name="_WordFields" />
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>

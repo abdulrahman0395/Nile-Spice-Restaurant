@@ -1,0 +1,15 @@
+@model EmailsForm
+@{
+    ViewData["Title"] = L["Emails"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Emails"]</h1>
+    <p class="muted">@L["The email people get when they forget their password."]</p>
+    <form class="form" action="/site/emails" method="post" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <partial name="_WordFields" />
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>

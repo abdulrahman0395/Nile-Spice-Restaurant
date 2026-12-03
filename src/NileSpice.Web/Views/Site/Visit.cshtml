@@ -1,0 +1,39 @@
+@model VisitForm
+@{
+    ViewData["Title"] = L["Address and phones"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Address and phones"]</h1>
+    <p class="muted">@L["The address is also in the opening line and in the description for search engines. Change it there too."]</p>
+    <form class="form" action="/site/visit" method="post" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <label class="check"><input asp-for="IsShown"> @L["Show the opening hours, address and phones on the home page"]</label>
+        <fieldset class="word">
+            <legend>@L["Phone numbers"]</legend>
+            <p class="field__hint">@L["Guests see a number the way you write it. The first one is also on the call button at the top."]</p>
+            <div class="field-pair">
+                @for (var i = 0; i < Math.Max(VisitPart.MaxPhones, Model.Phones.Count); i++)
+                {
+                    var name = $"Phones[{i}]";
+                    var phone = i < Model.Phones.Count ? Model.Phones[i] : null;
+                    <div class="field">
+                        <label for="phone-@i">@L["Phone {0}", F.Number(i + 1)]</label>
+                        <input id="phone-@i" name="@name" type="tel" dir="ltr" value="@phone" class="@(ViewData.ModelState[name]?.Errors.Count > 0 ? "input-validation-error" : null)">
+                        @Html.ValidationMessage(name, null, new { @class = "field__error" })
+                    </div>
+                }
+            </div>
+            @Html.ValidationMessage("Phones", null, new { @class = "field__error" })
+        </fieldset>
+        <div class="field">
+            <label asp-for="MapLink">@L["Google Maps link (optional)"]</label>
+            <input asp-for="MapLink" type="url" dir="ltr">
+            <span class="field__hint">@L["Open the place in Google Maps, press Share, then copy the link here."]</span>
+            <span asp-validation-for="MapLink" class="field__error"></span>
+        </div>
+        <partial name="_WordFields" />
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>

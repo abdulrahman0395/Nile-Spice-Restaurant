@@ -1,0 +1,56 @@
+@model WordsPage
+@{
+    ViewData["Title"] = L["All words"].Value;
+    var pager = new PagerModel(Model.List.Page, Model.List.PageCount, "/site/words", new() { ["q"] = Model.Search, ["changed"] = Model.OnlyChanged ? "true" : null });
+}
+<div class="wrap page">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["All words"]</h1>
+
+    <form class="filters filters--form" method="get" action="/site/words">
+        <div class="field field--wide">
+            <label for="q">@L["Find a text, in English or Arabic"]</label>
+            <input id="q" name="q" type="search" value="@Model.Search" maxlength="100">
+        </div>
+        <label class="check"><input type="checkbox" name="changed" value="true" checked="@Model.OnlyChanged"> @L["Only the ones you changed"]</label>
+        <button class="btn btn--primary" type="submit">@L["Show"]</button>
+        <a class="btn btn--quiet" href="/site/words">@L["Clear"]</a>
+    </form>
+    <p class="muted list-count" role="status">@F.Count("text", Model.List.Total)</p>
+
+    @if (Model.List.Items.Count == 0)
+    {
+        <p class="empty">@L["Nothing matches. Change the filters."]</p>
+    }
+    else
+    {
+        <table class="log log--words">
+            <thead>
+                <tr>
+                    <th scope="col">@L["In English"]</th>
+                    <th scope="col">@L["In Arabic"]</th>
+                    <th scope="col"><span class="sr-only">@L["Edit"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var word in Model.List.Items)
+                {
+                    <tr>
+                        <td data-label="@L["In English"]"><bdi lang="en">@(word.English ?? "-")</bdi></td>
+                        <td data-label="@L["In Arabic"]">
+                            <div>
+                                <bdi lang="ar">@(word.Arabic ?? "-")</bdi>
+                                @if (word.IsChanged)
+                                {
+                                    <small>@L["Changed"]</small>
+                                }
+                            </div>
+                        </td>
+                        <td><a class="btn btn--quiet btn--small" href="/site/words/edit?area=@word.Original.Area&amp;key=@Uri.EscapeDataString(word.Original.Key)">@L["Edit"]<bdi class="sr-only"> @(word.English ?? word.Arabic)</bdi></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <partial name="_Pager" model="pager" />
+    }
+</div>

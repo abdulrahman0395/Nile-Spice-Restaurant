@@ -1,0 +1,24 @@
+@model DishesForm
+@{
+    ViewData["Title"] = L["Dishes on the home page"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Dishes on the home page"]</h1>
+    <p class="muted">@L["The dishes with the best ratings show here by themselves."]</p>
+    <form class="form" action="/site/dishes" method="post" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <label class="check"><input asp-for="IsShown"> @L["Show this part on the home page"]</label>
+        <div class="field">
+            <label asp-for="Count">@L["How many dishes"]</label>
+            <input asp-for="Count" type="number" step="1">
+            <span asp-validation-for="Count" class="field__error"></span>
+        </div>
+        <partial name="_WordFields" />
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

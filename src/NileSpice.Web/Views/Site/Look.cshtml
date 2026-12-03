@@ -1,0 +1,61 @@
+@model LookForm
+@{
+    ViewData["Title"] = L["Name, logo and colors"].Value;
+    (string Name, string Label, string Variable, string Value)[] colors =
+    [
+        ("Main", L["Main color: top bar, buttons and prices"], "--karkadeh", Model.Main),
+        ("Accent", L["Bright color: big word and highlights"], "--turmeric", Model.Accent),
+        ("Second", L["Second color: links and the story"], "--nile", Model.Second),
+        ("Soft", L["Quiet background"], "--linen", Model.Soft),
+        ("Ink", L["Text color"], "--ink", Model.Ink)
+    ];
+    (string Name, string Label, string Variable, string Value, IReadOnlyList<string> Choices)[] fonts =
+    [
+        ("TitleFont", L["Letters of the titles"], "--display", Model.TitleFont, LookPart.TitleFonts),
+        ("TextFont", L["Letters of the text"], "--body", Model.TextFont, LookPart.TextFonts)
+    ];
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Name, logo and colors"]</h1>
+    <form class="form" action="/site/look" method="post" enctype="multipart/form-data" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <partial name="_WordFields" />
+
+        <h2>@L["Logo"]</h2>
+        <div style="--star-picture: url('@Theme.Logo(Site.Current.Look with { Logo = null })')">
+            <partial name="_PhotoField" />
+        </div>
+        <p class="field__hint">@L["Without a photo, the drawn logo shows. A square PNG with no background looks best."]</p>
+
+        <h2>@L["Colors"]</h2>
+        <p class="muted">@L["This page shows the colors as you choose them. Guests see them after you save."]</p>
+        @foreach (var (name, label, variable, value) in colors)
+        {
+            <div class="field color">
+                <input id="color-@name" name="@name" type="color" value="@value" data-live-style="@variable">
+                <label for="color-@name">@label</label>
+                @Html.ValidationMessage(name, null, new { @class = "field__error" })
+            </div>
+        }
+
+        <h2>@L["Letters"]</h2>
+        <div class="field-pair">
+            @foreach (var (name, label, variable, value, choices) in fonts)
+            {
+                <div class="field">
+                    <label for="font-@name">@label</label>
+                    <select id="font-@name" name="@name" data-live-style="@variable">
+                        @foreach (var choice in choices)
+                        {
+                            <option value="@choice" selected="@(choice == value)" lang="en">@choice</option>
+                        }
+                    </select>
+                    @Html.ValidationMessage(name, null, new { @class = "field__error" })
+                </div>
+            }
+        </div>
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>

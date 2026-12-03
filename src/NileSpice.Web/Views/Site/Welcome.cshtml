@@ -1,0 +1,16 @@
+@model WelcomeForm
+@{
+    ViewData["Title"] = L["Welcome"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Welcome"]</h1>
+    <form class="form" action="/site/welcome" method="post" enctype="multipart/form-data" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <partial name="_WordFields" />
+        <partial name="_PhotoField" />
+        <p class="field__hint">@L["Without a photo, the stitched pattern shows. Choose one that looks good in a circle."]</p>
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>

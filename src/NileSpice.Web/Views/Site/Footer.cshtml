@@ -1,0 +1,25 @@
+@model FooterForm
+@{
+    ViewData["Title"] = L["Bottom of the pages"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Bottom of the pages"]</h1>
+    <form class="form" action="/site/footer" method="post" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <partial name="_WordFields" />
+        <div class="field">
+            <label asp-for="DesignerLink">@L["Designer's link (optional)"]</label>
+            <input asp-for="DesignerLink" type="url" dir="ltr">
+            <span asp-validation-for="DesignerLink" class="field__error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Credits">@L["Who took the photos"]</label>
+            <textarea asp-for="Credits" rows="16" dir="ltr" lang="en"></textarea>
+            <span class="field__hint">@L["The photos that came with the site are free to use only if you name who took them. Keep their names while you use them."]</span>
+            <span asp-validation-for="Credits" class="field__error"></span>
+        </div>
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>

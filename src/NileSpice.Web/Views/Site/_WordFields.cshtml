@@ -1,0 +1,40 @@
+@model PartForm
+@{
+    var words = PartWords.Of(Model.Part);
+}
+@for (var i = 0; i < words.Count; i++)
+{
+    var word = words[i];
+    <fieldset class="word">
+        <legend>@word.Label(L) @if (word.CanBeEmpty) { <span class="muted">@L["(empty it to hide it)"]</span> }</legend>
+        <input type="hidden" name="Words[@i].Key" value="@Model.Words[i].Key">
+        <div class="field-pair">
+            @foreach (var (language, lang, direction, label, value) in new[]
+            {
+                ("English", "en", "ltr", L["In English"], Model.Words[i].English),
+                ("Arabic", "ar", "rtl", L["In Arabic"], Model.Words[i].Arabic)
+            })
+            {
+                var name = $"Words[{i}].{language}";
+                var id = $"word-{i}-{lang}";
+                var wrong = ViewData.ModelState[name]?.Errors.Count > 0 ? "input-validation-error" : null;
+                <div class="field">
+                    <label for="@id">@label</label>
+                    @if (word.IsLong)
+                    {
+                        <textarea id="@id" name="@name" rows="4" lang="@lang" dir="@direction" class="@wrong">@value</textarea>
+                    }
+                    else
+                    {
+                        <input id="@id" name="@name" value="@value" lang="@lang" dir="@direction" class="@wrong">
+                    }
+                    @Html.ValidationMessage(name, null, new { @class = "field__error" })
+                </div>
+            }
+        </div>
+    </fieldset>
+}
+@if (Model.Words.Any(word => word.Key.Contains('{')))
+{
+    <p class="muted">@L["The page puts something in place of the parts in curly brackets, such as a name or a number. Keep them."]</p>
+}
