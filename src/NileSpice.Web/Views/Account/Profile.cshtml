@@ -1,0 +1,51 @@
+﻿@model ProfileDto
+@inject Microsoft.Extensions.Hosting.IHostEnvironment Environment
+@{
+    ViewData["Title"] = L["Your profile"].Value;
+    var providers = Model.Providers.Where(p => p.IsReady || p.IsConnected || Environment.IsDevelopment()).ToList();
+}
+<div class="wrap page page--narrow">
+    <h1>@L["Your profile"]</h1>
+    <div class="profile">
+        <partial name="_OwnPhoto" model="Model.User" />
+        <partial name="_PersonDetails" model="Model.User" />
+    </div>
+    <p class="profile-edit"><a class="btn btn--quiet" href="/account/phone">@(Model.User.Phone is null ? L["Add your mobile number"] : L["Change your mobile number"])</a></p>
+
+    <section class="methods" aria-labelledby="methods-title">
+        <h2 id="methods-title">@L["Ways to sign in"]</h2>
+        <ul>
+            <li class="method">
+                <span class="method__name">@L["Password"]</span>
+                <a class="btn btn--quiet btn--small" href="/account/password">@(Model.User.HasPassword ? L["Change"] : L["Add"])<span class="sr-only"> @L["Password"]</span></a>
+            </li>
+            @foreach (var provider in providers)
+            {
+                var providerName = L[provider.Name].Value;
+                <li class="method">
+                    <span class="method__name"><partial name="_ProviderIcon" model="provider.Name" /> @providerName</span>
+                    @if (provider.IsConnected)
+                    {
+                        <form asp-controller="ExternalAccount" asp-action="Disconnect" asp-route-provider="@provider.Name" method="post">
+                            <button type="submit" class="btn btn--quiet btn--small">@L["Disconnect"]<span class="sr-only"> @providerName</span></button>
+                        </form>
+                    }
+                    else if (provider.IsReady)
+                    {
+                        <form asp-controller="ExternalAccount" asp-action="BeginConnect" asp-route-provider="@provider.Name" method="post">
+                            <button type="submit" class="btn btn--quiet btn--small">@L["Connect"]<span class="sr-only"> @providerName</span></button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="muted">@L["Not set up yet"]</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <form asp-action="SignOutNow" method="post">
+        <button type="submit" class="btn btn--quiet">@L["Sign out"]</button>
+    </form>
+</div>

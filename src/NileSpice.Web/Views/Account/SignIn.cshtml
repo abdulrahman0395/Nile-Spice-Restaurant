@@ -1,0 +1,36 @@
+﻿@model SignInForm
+@{
+    ViewData["Title"] = L["Sign in"].Value;
+}
+<div class="door">
+    <div class="door__panel">
+        <h1>@L["Sign in"]</h1>
+        @await Component.InvokeAsync("ExternalButtons", new { returnUrl = Model.ReturnUrl })
+        <form class="form" asp-action="SignIn" method="post">
+            <partial name="_FormErrors" />
+            <input type="hidden" asp-for="ReturnUrl">
+            <div class="field">
+                <label asp-for="Email">@L["Email"]</label>
+                <input asp-for="Email" autocomplete="email" dir="ltr">
+                <span asp-validation-for="Email" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password">@L["Password"]</label>
+                <span class="password">
+                    <input asp-for="Password" autocomplete="current-password" dir="ltr">
+                    <partial name="_ShowPassword" />
+                </span>
+                <span asp-validation-for="Password" class="field__error"></span>
+            </div>
+            <div class="form__line">
+                <label class="check"><input asp-for="Remember" type="checkbox"> @L["Keep me signed in"]</label>
+                <a class="link" href="/account/forgot-password">@L["Forgot your password?"]</a>
+            </div>
+            <button type="submit" class="btn btn--primary btn--wide">@L["Sign in"]</button>
+        </form>
+        <p>@L["New here?"] <a class="link" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">@L["Create an account"]</a></p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

@@ -1,0 +1,36 @@
+﻿@model UserDto
+@{
+    string? Problem(string field) => ViewData.ModelState[field]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+<div class="own-photo">
+    <form class="own-photo__form" asp-action="UploadPhoto" method="post" enctype="multipart/form-data" data-own-photo>
+        <input type="file" id="PhotoFile" name="PhotoFile" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-problem" data-max="@(NileSpice.Application.Abstractions.PhotoErrors.MaxMegabytes * 1024 * 1024)" data-too-big="@L["This photo is bigger than 10 MB. Choose a smaller one."]">
+        <label for="PhotoFile">
+            <span class="own-photo__face">
+                <partial name="_Avatar" model="new Avatar(Model.FullName, Model.Photo)" />
+                <svg class="own-photo__camera" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v8A2.5 2.5 0 0 0 5 19.5h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5z" /><circle cx="12" cy="12.7" r="3.6" /></svg>
+            </span>
+            <span class="own-photo__text" data-busy="@L["Saving..."]">@(string.IsNullOrEmpty(Model.Photo) ? L["Add a photo"] : L["Change photo"])</span>
+        </label>
+        <button type="submit" class="btn btn--quiet btn--small own-photo__save">@L["Save photo"]</button>
+    </form>
+    @if (Model.IsOwnPhoto())
+    {
+        <form asp-action="DeletePhoto" method="post" data-confirm="@L["Delete your photo?"]" data-confirm-text="@L["Your first letter will show instead."]">
+            <button type="submit" class="photo-remove">@L["Delete photo"]</button>
+        </form>
+    }
+    <p class="field__error" id="photo-problem" role="alert">@Problem("PhotoFile")</p>
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <details class="own-photo__link" open="@(Problem("Photo") is not null)">
+            <summary>@L["Use a link instead"]</summary>
+            <form class="field" asp-action="UsePhotoLink" method="post">
+                <label for="Photo" class="sr-only">@L["Photo link"]</label>
+                <input id="Photo" name="Photo" dir="ltr" aria-describedby="link-problem" value="@ViewData.ModelState["Photo"]?.AttemptedValue">
+                <span class="field__error" id="link-problem">@Problem("Photo")</span>
+                <button type="submit" class="btn btn--quiet btn--small">@L["Save link"]</button>
+            </form>
+        </details>
+    }
+</div>

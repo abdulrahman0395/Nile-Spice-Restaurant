@@ -1,0 +1,35 @@
+﻿@model CompleteSignUpForm
+@{
+    ViewData["Title"] = L["Almost done"].Value;
+}
+<div class="door">
+    <div class="door__panel">
+        <h1>@L["Almost done"]</h1>
+        <form class="form" asp-action="Complete" method="post">
+            <partial name="_FormErrors" />
+            <p>@L["You signed in with {0}. Check these details to create your account.", L[Model.Provider].Value]</p>
+            <input type="hidden" asp-for="ReturnUrl">
+            <div class="field">
+                <label asp-for="FullName">@L["Full name"]</label>
+                <input asp-for="FullName" autocomplete="name">
+                <span asp-validation-for="FullName" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Email">@L["Email"]</label>
+                <input asp-for="Email" readonly dir="ltr">
+                <span asp-validation-for="Email" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="BirthDate">@L["Date of birth"]</label>
+                <input asp-for="BirthDate" type="date" autocomplete="bday">
+                <span asp-validation-for="BirthDate" class="field__error"></span>
+            </div>
+            <partial name="_PhoneField" model="Model" />
+            <button type="submit" class="btn btn--primary btn--wide">@L["Create account"]</button>
+        </form>
+        <p><a class="link" href="/account/sign-in">@L["Back to sign in"]</a></p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

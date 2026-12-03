@@ -1,0 +1,57 @@
+﻿@model RegisterForm
+@{
+    ViewData["Title"] = L["Create an account"].Value;
+}
+<div class="door">
+    <div class="door__panel door__panel--wide">
+        <h1>@L["Create an account"]</h1>
+        @await Component.InvokeAsync("ExternalButtons", new { returnUrl = Model.ReturnUrl })
+        <form class="form" asp-action="Register" method="post" enctype="multipart/form-data">
+            <partial name="_FormErrors" />
+            <input type="hidden" asp-for="ReturnUrl">
+            <div class="field-pair">
+                <div class="field">
+                    <label asp-for="FullName">@L["Full name"]</label>
+                    <input asp-for="FullName" autocomplete="name">
+                    <span asp-validation-for="FullName" class="field__error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="BirthDate">@L["Date of birth"]</label>
+                    <input asp-for="BirthDate" type="date" autocomplete="bday">
+                    <span asp-validation-for="BirthDate" class="field__error"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label asp-for="Email">@L["Email"]</label>
+                <input asp-for="Email" autocomplete="email" dir="ltr">
+                <span asp-validation-for="Email" class="field__error"></span>
+            </div>
+            <div class="field-pair">
+                <div class="field">
+                    <label asp-for="Password">@L["Password"]</label>
+                    <span class="password">
+                        <input asp-for="Password" autocomplete="new-password" dir="ltr">
+                        <partial name="_ShowPassword" />
+                    </span>
+                    <span class="field__hint">@L["At least 8 characters"]</span>
+                    <span asp-validation-for="Password" class="field__error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="ConfirmPassword">@L["Password again"]</label>
+                    <span class="password">
+                        <input asp-for="ConfirmPassword" autocomplete="new-password" dir="ltr">
+                        <partial name="_ShowPassword" />
+                    </span>
+                    <span asp-validation-for="ConfirmPassword" class="field__error"></span>
+                </div>
+            </div>
+            <partial name="_PhoneField" model="Model" />
+            <partial name="_PhotoField" model="Model" />
+            <button type="submit" class="btn btn--primary btn--wide">@L["Create account"]</button>
+        </form>
+        <p>@L["Already have an account?"] <a class="link" asp-action="SignIn" asp-route-returnUrl="@Model.ReturnUrl">@L["Sign in"]</a></p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}
