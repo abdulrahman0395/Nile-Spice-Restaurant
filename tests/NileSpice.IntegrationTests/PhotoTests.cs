@@ -63,6 +63,38 @@ public class PhotoTests(Site site)
         });
     }
 
+    [Fact]
+    public async Task A_dish_can_lose_its_photo_and_get_one_again()
+    {
+        var before = site.CountPhotos();
+        var admin = await site.OpenAsAdmin();
+
+        // Pressing the plate chooses a photo, like the one on the profile.
+        var empty = (await admin.Get("/menu/add")).Html.QuerySelector("[data-photo-field=optional]")!;
+        Assert.NotNull(empty.QuerySelector("label[for=PhotoFile] .plate"));
+        Assert.Null(empty.QuerySelector("img"));
+        Assert.Equal("Add a photo", empty.QuerySelector("[data-photo-text]")!.TextContent);
+
+        Assert.Equal("/menu", (await admin.SendPhoto("/menu/add", Photo, Dish("Bare"))).Location);
+        var dish = await site.Db(db => db.Dishes.SingleAsync(d => d.Name.English == "Bare"));
+        var full = (await admin.Get($"/menu/{dish.Id}/edit")).Html.QuerySelector("[data-photo-field=optional]")!;
+        Assert.Equal(dish.Photo, full.QuerySelector("label[for=PhotoFile] img")!.GetAttribute("src"));
+        Assert.Equal("Change photo", full.QuerySelector("[data-photo-text]")!.TextContent);
+
+        // Removing it empties the box, so the form comes without a photo.
+        Assert.Equal("/menu", (await admin.SendPhoto($"/menu/{dish.Id}/edit", null, Dish("Bare", " "))).Location);
+        Assert.Equal("", await site.Db(db => db.Dishes.Where(d => d.Id == dish.Id).Select(d => d.Photo).SingleAsync()));
+        Assert.False(site.HasPhoto(dish.Photo));
+        var row = (await site.Open().Get("/menu")).Html.QuerySelector($"#dish-{dish.Id}")!;
+        Assert.NotNull(row.QuerySelector(".plate"));
+        Assert.Null(row.QuerySelector("img"));
+
+        await admin.SendPhoto($"/menu/{dish.Id}/edit", Photo, Dish("Bare"));
+        Assert.Equal(before + 1, site.CountPhotos());
+        await admin.Press("/menu", "Delete Bare");
+        Assert.Equal(before, site.CountPhotos());
+    }
+
     [Theory]
     [InlineData("", NotAPhoto)]
     [InlineData("<script>alert(1)</script>", NotAPhoto)]
@@ -108,10 +140,10 @@ public class PhotoTests(Site site)
     }
 
     [Fact]
-    public async Task A_dish_needs_a_photo_but_people_do_not()
+    public async Task Dishes_and_people_do_not_need_a_photo()
     {
-        var admin = await site.OpenAsAdmin();
-        Assert.Equal(["Add a photo"], (await admin.SendPhoto("/menu/add", null, Dish("Bad"))).Errors);
+        Assert.Equal("/menu", (await (await site.OpenAsAdmin()).SendPhoto("/menu/add", null, Dish("Plain"))).Location);
+        Assert.Equal(1, await site.RemoveDish("Plain"));
 
         var email = NewEmail();
         Assert.NotNull((await site.Open().SendPhoto("/account/register", null, [.. Person(email), .. Password])).Location);

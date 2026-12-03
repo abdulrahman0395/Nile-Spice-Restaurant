@@ -193,15 +193,17 @@
         const problem = $('[data-valmsg-for="PhotoFile"]', photoField);
         const remove = $('[data-photo-remove]', photoField);
         const needed = photoField.dataset.photoField === 'needed';
-        const face = $('[data-preview] .plate__face') || $('.plate__face', photoField);
+        const words = $('[data-photo-text]', photoField);
+        const face = $('.plate__face', photoField);
         const hint = fileName.textContent;
         let timer;
         let chosen = '';
         const show = () => {
             face.replaceChildren();
             const link = chosen || !source ? chosen : source.value.trim();
-            // A dish always has a photo, so only the one just chosen can be taken back
+            // Where a photo is needed, only the one just chosen can be taken back
             remove.hidden = needed ? !chosen : !link;
+            if (words) words.textContent = link ? words.dataset.change : words.dataset.add;
             if (!link) return;
             const img = new Image();
             img.alt = '';

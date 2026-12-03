@@ -28,7 +28,6 @@ public class DomainTests
         { Details(ingredients: new string('a', 501)), "dish.ingredients.too-long" },
         { Details(price: -1), "dish.price.range" },
         { Details(price: 100_001), "dish.price.range" },
-        { Details(photo: " "), "photo.required" },
         { Details(photo: "javascript:alert(1)"), "photo.invalid" }
     };
 
@@ -36,6 +35,9 @@ public class DomainTests
     [MemberData(nameof(BadDishes), DisableDiscoveryEnumeration = true)]
     public void A_bad_dish_is_refused(DishDetails details, string code) =>
         Assert.Equal([code], Dish.Create(details).Errors.Select(e => e.Code));
+
+    [Fact]
+    public void A_dish_can_have_no_photo() => Assert.Equal("", Dish.Create(Details(photo: " ")).Value.Photo);
 
     public static TheoryData<LocalizedText, string?> CourseNames => new()
     {

@@ -24,6 +24,7 @@ public sealed class Dish
 
     public int CourseId { get; private set; }
 
+    /// <summary>Empty when the dish has no photo.</summary>
     public string Photo { get; private set; } = null!;
 
     /// <summary>Factory method: the only way to make a dish, so an invalid one can't exist.</summary>
@@ -54,8 +55,7 @@ public sealed class Dish
         if (details.Ingredients.English.Length == 0) yield return DishErrors.IngredientsRequired;
         if (IsTooLong(details.Ingredients, MaxIngredientsLength)) yield return DishErrors.IngredientsTooLong;
         if (details.Price is < 0 or > MaxPrice) yield return DishErrors.PriceOutOfRange;
-        if (string.IsNullOrWhiteSpace(details.Photo)) yield return DishErrors.PhotoRequired;
-        else if (!PhotoLink.IsValid(details.Photo)) yield return DishErrors.PhotoInvalid;
+        if (!string.IsNullOrWhiteSpace(details.Photo) && !PhotoLink.IsValid(details.Photo)) yield return DishErrors.PhotoInvalid;
     }
 
     private static bool IsTooLong(LocalizedText text, int max) => text.English.Length > max || text.Arabic?.Length > max;

@@ -1,5 +1,6 @@
 ﻿@model DishForm
 <div class="form-grid">
+    <partial name="_DishPhoto" model="Model" />
     <div class="form">
         <partial name="_FormErrors" />
         <div class="field-pair">
@@ -46,14 +47,9 @@
                 <span asp-validation-for="CourseId" class="field__error"></span>
             </div>
         </div>
-        <partial name="_PhotoField" model="Model" />
         <div class="form__actions">
             <button type="submit" class="btn btn--primary">@ViewData["Submit"]</button>
             <a class="btn btn--quiet" href="/menu">@L["Cancel"]</a>
         </div>
     </div>
-    <aside class="preview" data-preview>
-        <span class="plate"><span class="plate__face"></span></span>
-        <p class="muted">@L["Photo preview"]</p>
-    </aside>
 </div>

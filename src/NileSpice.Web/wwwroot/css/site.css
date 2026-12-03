@@ -289,7 +289,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .photo-field__label { font-weight: 600; }
 .photo-field__row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .photo-field__thumb { width: 5rem; flex: none; }
-.form-grid .photo-field__thumb { display: none; }
 .photo-field__file { color: var(--muted); font-size: var(--step--1); overflow-wrap: anywhere; }
 /* The browser's own button can't be translated, so the label next to it is the button. */
 .photo-field input[type="file"] { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; }
@@ -299,7 +298,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .profile-edit { margin-bottom: 2rem; }
 .own-photo { display: grid; justify-items: center; width: 11rem; text-align: center; }
 .own-photo__form { position: relative; display: grid; justify-items: center; gap: .5rem; }
-.own-photo__form input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.own-photo__form input, .own-photo--dish > input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .own-photo label { display: grid; justify-items: center; gap: .6rem; cursor: pointer; }
 .own-photo__face { position: relative; border-radius: 50%; }
 .own-photo__face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgb(42 11 27 / .35); opacity: 0; transition: opacity .15s; }
@@ -309,6 +308,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .own-photo label:hover .own-photo__text { text-decoration-style: solid; }
 .own-photo input:focus-visible + label .own-photo__face { outline: 3px solid var(--nile); outline-offset: 3px; }
 .js .own-photo__save { display: none; }
+.own-photo--dish { position: relative; grid-area: 1 / 2; gap: .25rem; width: 100%; }
+.own-photo--dish > label { width: 100%; }
+.own-photo--dish .own-photo__face { width: min(100%, 15rem); }
+.own-photo--dish .own-photo__face::after { inset: 8px; }
+.own-photo--dish .own-photo__camera { inset-inline-end: 1rem; bottom: 1rem; border-color: var(--white); }
+.own-photo--dish .own-photo__link { text-align: start; }
+.own-photo--dish .own-photo__link summary { margin-inline: auto; width: fit-content; }
 .photo-remove { min-height: 2.75rem; padding: 0 .75rem; border: 0; background: none; color: var(--danger); font-size: var(--step--1); font-weight: 600; cursor: pointer; }
 .photo-remove:hover { text-decoration: underline; text-underline-offset: .2em; }
 .own-photo > .field__error:empty { display: none; }
@@ -335,8 +341,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn--icon { min-width: 2.75rem; padding-inline: .5rem; font-size: 1.25rem; }
 .page__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .form__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
-.preview { text-align: center; }
-.preview .plate { margin-bottom: .75rem; }
 
 .door { min-height: calc(100svh - 4.25rem - 5rem); display: grid; place-items: center; padding: clamp(2rem, 6vw, 4.5rem) 1.25rem; background: var(--linen); border-top: 44px solid transparent; background-image: var(--border-picture), linear-gradient(var(--linen), var(--linen)); background-size: 80px 44px, auto; background-repeat: repeat-x, repeat; background-position: center top, 0 0; background-origin: border-box, border-box; }
 .door__panel { width: min(100%, 27rem); padding: clamp(1.5rem, 5vw, 3rem); background: var(--white); border-radius: 12px; }
@@ -490,7 +494,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
     .visit { grid-template-columns: 1fr 1fr; }
     .visit > :first-child { grid-column: 1 / -1; }
     .form-grid { grid-template-columns: 1fr; }
-    .preview { order: -1; width: 11rem; }
+    .own-photo--dish { grid-area: auto; }
+    .own-photo--dish .own-photo__face { width: 11rem; }
+    .own-photo--dish .own-photo__camera { inset-inline-end: .25rem; bottom: .25rem; }
     .person { grid-template-columns: auto minmax(0, 1fr) auto; }
     .person .row-actions { grid-column: 2 / -1; }
 }

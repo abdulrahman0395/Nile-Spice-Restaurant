@@ -38,7 +38,6 @@ public class MenuTests(Site site)
 
         Assert.Equal(["Enter a price from 0 to 100000"], (await admin.Send("/menu/add", Dish("Bad", price: "-1"))).Errors);
         Assert.Equal(["Choose a course"], (await admin.Send("/menu/add", Dish("Bad", course: ""))).Errors);
-        Assert.Equal(["Add a photo"], (await admin.Send("/menu/add", Dish("Bad", photo: ""))).Errors);
         Assert.Equal(["This isn't valid"], (await admin.Send("/menu/add", Dish("Bad", course: "Soup"))).Errors);
         Assert.Equal(["Choose a course"], (await admin.Send("/menu/add", Dish("Bad", course: "99"))).Errors);
         Assert.StartsWith("Enter a web address", Assert.Single((await admin.Send("/menu/add", Dish("Bad", photo: "javascript:x"))).Errors));

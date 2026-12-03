@@ -1,0 +1,26 @@
+@model DishForm
+@{
+    var linkIsWrong = ViewData.ModelState["Photo"]?.Errors.Count > 0;
+}
+<div class="own-photo own-photo--dish" role="group" aria-label="@L["Photo (optional)"]" data-photo-field="optional">
+    <input asp-for="PhotoFile" accept="image/jpeg,image/png,image/webp" data-max="@(NileSpice.Application.Abstractions.PhotoErrors.MaxMegabytes * 1024 * 1024)" data-too-big="@L["This photo is bigger than 10 MB. Choose a smaller one."]">
+    <label asp-for="PhotoFile">
+        <span class="own-photo__face">
+            <partial name="_Plate" model="Model.Photo" />
+            <partial name="_Camera" />
+        </span>
+        <span class="own-photo__text" data-photo-text data-add="@L["Add a photo"]" data-change="@L["Change photo"]">@(string.IsNullOrEmpty(Model.Photo) ? L["Add a photo"] : L["Change photo"])</span>
+    </label>
+    <bdi class="photo-field__file" data-photo-name>@L["Up to 10 MB"]</bdi>
+    <button type="button" class="photo-remove" data-photo-remove hidden>@L["Remove the photo"]</button>
+    <span asp-validation-for="PhotoFile" class="field__error"></span>
+    <details class="own-photo__link" open="@linkIsWrong">
+        <summary>@L["Use a link instead"]</summary>
+        <div class="field">
+            <label asp-for="Photo" class="sr-only">@L["Photo link"]</label>
+            <input asp-for="Photo" dir="ltr" data-preview-source>
+            <span class="field__hint">@L["A web address, or a path on this site such as"] <bdi dir="ltr">/img/dishes/koshari.jpg</bdi></span>
+        </div>
+    </details>
+    <span asp-validation-for="Photo" class="field__error"></span>
+</div>

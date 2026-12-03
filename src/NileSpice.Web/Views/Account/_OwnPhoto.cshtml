@@ -8,7 +8,7 @@
         <label for="PhotoFile">
             <span class="own-photo__face">
                 <partial name="_Avatar" model="new Avatar(Model.FullName, Model.Photo)" />
-                <svg class="own-photo__camera" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v8A2.5 2.5 0 0 0 5 19.5h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5z" /><circle cx="12" cy="12.7" r="3.6" /></svg>
+                <partial name="_Camera" />
             </span>
             <span class="own-photo__text" data-busy="@L["Saving..."]">@(string.IsNullOrEmpty(Model.Photo) ? L["Add a photo"] : L["Change photo"])</span>
         </label>

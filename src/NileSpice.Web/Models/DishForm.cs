@@ -36,8 +36,6 @@ public sealed class DishForm : IPhotoForm
 
     public bool TakesLink => true;
 
-    public bool NeedsPhoto => true;
-
     /// <summary>What to choose from.</summary>
     [BindNever]
     [ValidateNever]

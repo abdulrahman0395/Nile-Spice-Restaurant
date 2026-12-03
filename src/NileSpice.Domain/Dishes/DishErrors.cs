@@ -11,7 +11,6 @@ public static class DishErrors
     public static readonly Error PriceOutOfRange = new("dish.price.range", "Price");
     public static readonly Error CourseInvalid = new("dish.course.invalid", "CourseId");
     public static readonly Error RatingOutOfRange = new("dish.rating.range", "Stars");
-    public static readonly Error PhotoRequired = new("photo.required", "Photo");
     public static readonly Error PhotoInvalid = new("photo.invalid", "Photo");
     public static readonly Error NotFound = Error.NotFound("dish.not-found");
 }
