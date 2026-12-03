@@ -1,0 +1,49 @@
+﻿@model IReadOnlyList<UserDto>
+@{
+    ViewData["Title"] = L["Team"].Value;
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="wrap page">
+    <div class="page__head">
+        <h1>@L["Team"]</h1>
+        @if (isAdmin)
+        {
+            <a class="btn btn--primary" href="/team/add">@L["Add an employee"]</a>
+        }
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="empty">@(isAdmin ? L["No employees yet. Add the first one to give them an account."] : L["No employees yet."])</p>
+    }
+    else
+    {
+        <ul class="people">
+            @foreach (var person in Model)
+            {
+                <li class="person">
+                    <partial name="_Avatar" model="new Avatar(person.FullName, person.Photo)" />
+                    <div class="person__who">
+                        <h2><bdi>@person.FullName</bdi></h2>
+                        <a class="link" href="mailto:@person.Email"><bdi>@person.Email</bdi></a>
+                    </div>
+                    <p class="person__born">
+                        @if (person.BirthDate is { } birthDate)
+                        {
+                            <span class="muted">@L["Born"]</span> @F.Date(birthDate)
+                        }
+                    </p>
+                    @if (isAdmin)
+                    {
+                        <span class="row-actions">
+                            <a class="btn btn--quiet btn--small" asp-action="Details" asp-route-id="@person.Id">@L["View"]<span class="sr-only"> @person.FullName</span></a>
+                            <a class="btn btn--quiet btn--small" asp-action="Edit" asp-route-id="@person.Id">@L["Edit"]<span class="sr-only"> @person.FullName</span></a>
+                            <form asp-action="Delete" asp-route-id="@person.Id" method="post" data-confirm="@L["Delete {0}?", person.FullName]" data-confirm-text="@L["Their account will be removed. You can't undo this."]">
+                                <button class="btn btn--quiet-danger btn--small" type="submit">@L["Delete"]<span class="sr-only"> @person.FullName</span></button>
+                            </form>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

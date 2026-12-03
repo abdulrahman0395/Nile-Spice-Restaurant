@@ -1,0 +1,27 @@
+﻿@model EditEmployeeForm
+@{
+    ViewData["Title"] = L["Edit employee"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/team">@L["Back to team"]</a>
+    <h1>@L["Edit employee"]</h1>
+    <form class="form" asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" enctype="multipart/form-data">
+        <partial name="_EmployeeFields" model="Model" />
+        <div class="field">
+            <label asp-for="NewPassword">@L["New password (optional)"]</label>
+            <span class="password">
+                <input asp-for="NewPassword" autocomplete="new-password" dir="ltr">
+                <partial name="_ShowPassword" />
+            </span>
+            <span class="field__hint">@L["Leave empty to keep the current one. At least 8 characters."]</span>
+            <span asp-validation-for="NewPassword" class="field__error"></span>
+        </div>
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">@L["Save changes"]</button>
+            <a class="btn btn--quiet" href="/team">@L["Cancel"]</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

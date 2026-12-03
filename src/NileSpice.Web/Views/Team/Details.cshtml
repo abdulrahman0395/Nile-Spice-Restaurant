@@ -1,0 +1,10 @@
+﻿@model UserDto
+@{
+    ViewData["Title"] = Model.FullName;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/team">@L["Back to team"]</a>
+    <h1><bdi>@Model.FullName</bdi></h1>
+    <partial name="_PersonCard" model="Model" />
+    <a class="btn btn--primary" asp-action="Edit" asp-route-id="@Model.Id">@L["Edit details"]</a>
+</div>

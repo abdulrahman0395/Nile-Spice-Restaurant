@@ -1,0 +1,92 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using NileSpice.Application.Abstractions.Messaging;
+using NileSpice.Application.Team;
+using NileSpice.Web.Identity;
+using NileSpice.Web.Localization;
+using NileSpice.Web.Models;
+
+namespace NileSpice.Web.Controllers;
+
+[Route("team")]
+[Authorize(Policy = Policies.Staff)]
+public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors)
+    : AppController(sender, text, errors)
+{
+    [HttpGet("")]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        var team = await Sender.Send(new GetTeamQuery(), cancellationToken);
+        return team.IsSuccess ? View(team.Value) : Forbid();
+    }
+
+    [HttpGet("{id:int}")]
+    [Authorize(Policy = Policies.Admin)]
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    {
+        var employee = await Sender.Send(new GetEmployeeQuery(id), cancellationToken);
+        return employee.IsSuccess ? View(employee.Value) : Refusal(employee) ?? BadRequest();
+    }
+
+    [HttpGet("add")]
+    [Authorize(Policy = Policies.Admin)]
+    public IActionResult Add() => View(new AddEmployeeForm());
+
+    [HttpPost("add")]
+    [Authorize(Policy = Policies.Admin)]
+    public async Task<IActionResult> Add(AddEmployeeForm form, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid) return View(form);
+
+        var result = await Sender.Send(
+            new AddEmployeeCommand(form.FullName, form.Email, form.BirthDate, form.Password, form.Photo, form.Phone, form.Upload()), cancellationToken);
+        if (result.IsFailure)
+        {
+            if (Refusal(result) is { } refusal) return refusal;
+            AddErrors(result);
+            return View(form);
+        }
+
+        Notify(Text["{0} added to the team.", form.FullName]);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet("{id:int}/edit")]
+    [Authorize(Policy = Policies.Admin)]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var employee = await Sender.Send(new GetEmployeeQuery(id), cancellationToken);
+        return employee.IsSuccess ? View(EditEmployeeForm.From(employee.Value)) : Refusal(employee) ?? BadRequest();
+    }
+
+    [HttpPost("{id:int}/edit")]
+    [Authorize(Policy = Policies.Admin)]
+    public async Task<IActionResult> Edit(int id, EditEmployeeForm form, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid) return View(form);
+
+        var result = await Sender.Send(
+            new EditEmployeeCommand(id, form.FullName, form.Email, form.BirthDate, form.Photo, form.NewPassword, form.Phone, form.Upload()), cancellationToken);
+        if (result.IsFailure)
+        {
+            if (Refusal(result) is { } refusal) return refusal;
+            AddErrors(result, ("Password", nameof(form.NewPassword)));
+            return View(form);
+        }
+
+        Notify(Text["{0}: details saved.", form.FullName]);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("{id:int}/delete")]
+    [Authorize(Policy = Policies.Admin)]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var result = await Sender.Send(new DeleteEmployeeCommand(id), cancellationToken);
+        if (result.IsFailure) return Refusal(result) ?? BadRequest();
+
+        Notify(Text["{0} removed from the team.", result.Value]);
+        return RedirectToAction(nameof(Index));
+    }
+}

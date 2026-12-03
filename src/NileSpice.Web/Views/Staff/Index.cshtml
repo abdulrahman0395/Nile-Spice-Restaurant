@@ -1,0 +1,70 @@
+﻿@model StaffSummary
+@{
+    ViewData["Title"] = L["Staff home"].Value;
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="wrap page">
+    <h1>@L["Welcome, {0}", Model.Name]</h1>
+    <div class="desk">
+        <section class="desk__tile desk__tile--nile">
+            <h2>@L["Menu"]</h2>
+            <p>@F.Count("dish", Model.DishCount)</p>
+            <div class="desk__actions">
+                <a class="btn btn--white" href="/menu">@L["Open menu"]</a>
+                @if (isAdmin)
+                {
+                    <a class="btn btn--outline" href="/menu/add">@L["Add a dish"]</a>
+                }
+            </div>
+        </section>
+        <section class="desk__tile desk__tile--karkadeh">
+            <h2>@L["Team"]</h2>
+            <p>@F.Count("person", Model.TeamCount)</p>
+            <div class="desk__actions">
+                <a class="btn btn--white" href="/team">@L["Open team"]</a>
+                @if (isAdmin)
+                {
+                    <a class="btn btn--outline" href="/team/add">@L["Add an employee"]</a>
+                }
+            </div>
+        </section>
+        @if (isAdmin)
+        {
+            <section class="desk__tile desk__tile--turmeric">
+                <h2>@L["Dashboard"]</h2>
+                <p>@L["See who signed up, who signed in, and what changed."]</p>
+                <div class="desk__actions">
+                    <a class="btn btn--white" href="/dashboard">@L["Open dashboard"]</a>
+                </div>
+            </section>
+            <section class="desk__tile desk__tile--dark">
+                <h2>@L["Edit the site"]</h2>
+                <p>@L["Story, opening hours, address, logo, colors and every word."]</p>
+                <div class="desk__actions">
+                    <a class="btn btn--white" href="/site">@L["Start editing"]</a>
+                    <a class="btn btn--outline" href="/">@L["See the home page"]</a>
+                </div>
+            </section>
+        }
+    </div>
+    <section aria-labelledby="top-title">
+        <h2 id="top-title">@(Model.TopDishes.All(item => item.Rating.Count > 0) ? L["Top-rated dishes"] : L["From our menu"])</h2>
+        @if (Site.Current.Dishes.IsShown)
+        {
+            <p class="muted">@L["Guests see these on the home page."]</p>
+        }
+        <ul class="menu-list">
+            @foreach (var item in Model.TopDishes)
+            {
+                <li class="menu-row">
+                    <partial name="_Plate" model="item.Dish.Photo" />
+                    <div class="menu-row__text">
+                        <div class="menu-row__line"><h3>@item.Dish.Name.In(F.Language)</h3><span class="price">@F.Price(item.Dish.Price)</span></div>
+                        <p>@item.Dish.Ingredients.In(F.Language)</p>
+                        <partial name="_Rating" model="item.Rating" />
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+</div>
