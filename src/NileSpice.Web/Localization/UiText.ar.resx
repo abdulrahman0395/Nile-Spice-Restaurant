@@ -317,6 +317,7 @@
   <data name="Deleting an employee" xml:space="preserve"><value>مسح موظف</value></data>
   <data name="Blocked page" xml:space="preserve"><value>صفحة ممنوعة</value></data>
   <data name="اتفضلوا" xml:space="preserve"><value>اتفضلوا</value></data>
+  <data name="Close" xml:space="preserve"><value>اقفل</value></data>
   <data name="Closed" xml:space="preserve"><value>قافلين</value></data>
   <data name="Closed now, opens {0} at {1}" xml:space="preserve"><value>قافلين دلوقتي، هنفتح يوم {0} الساعة {1}</value></data>
   <data name="{0} LE" xml:space="preserve"><value>{0} ج.م</value></data>

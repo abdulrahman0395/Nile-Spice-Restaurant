@@ -59,6 +59,19 @@ public class MenuTests(Site site)
         Assert.Equal(11, html.QuerySelectorAll("[data-menu] .menu-row").Length);
     }
 
+    [Theory]
+    [InlineData("en", "Close")]
+    [InlineData("ar", "اقفل")]
+    public async Task The_menu_has_one_closed_card_for_a_bigger_look_at_a_dish(string language, string close)
+    {
+        var menu = (await site.Open(language).Get("/menu")).Html;
+
+        var card = Assert.Single(menu.QuerySelectorAll("[data-menu] dialog[data-dish-card]"));
+        Assert.False(card.HasAttribute("open"));
+        Assert.Empty(card.QuerySelector("[data-card-body]")!.Children);
+        Assert.Equal(close, card.QuerySelector("button[data-card-close]")!.GetAttribute("aria-label"));
+    }
+
     [Fact]
     public async Task A_dish_can_move_to_another_course()
     {

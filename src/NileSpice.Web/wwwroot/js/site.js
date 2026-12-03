@@ -139,6 +139,46 @@
             $('[data-count]').textContent = fill(ui.dishes[plural.select(shown)], number.format(shown));
             $('[data-no-match]').hidden = shown > 0;
         };
+        // Pressing a dish opens it as a card with a big photo. The card holds a copy of what the row shows.
+        const card = $('[data-dish-card]', menu);
+        const cardBody = $('[data-card-body]', card);
+        let opened = null;
+        const openCard = row => {
+            opened = row;
+            cardBody.replaceChildren(...[...row.children].map(part => part.cloneNode(true)));
+            const title = $('h3', cardBody);
+            title.textContent = title.textContent;
+            title.id = 'dish-card-title';
+            title.tabIndex = -1;
+            title.autofocus = true;
+            const photo = $('img', cardBody);
+            if (photo) photo.loading = 'eager';
+            card.showModal();
+            card.scrollTop = 0;
+        };
+        rows.forEach(row => {
+            const title = $('h3', row);
+            const open = document.createElement('button');
+            open.type = 'button';
+            open.className = 'menu-row__open';
+            open.setAttribute('aria-haspopup', 'dialog');
+            open.append(...title.childNodes);
+            title.append(open);
+        });
+        menu.addEventListener('click', e => {
+            const row = e.target.closest('.menu-row');
+            if (!row) return;
+            const control = e.target.closest('a, button, form');
+            if (control ? !control.matches('.menu-row__open') : !getSelection().isCollapsed) return;
+            openCard(row);
+        });
+        $('[data-card-close]', card).addEventListener('click', () => card.close());
+        card.addEventListener('click', e => { if (e.target === card) card.close(); });
+        card.addEventListener('close', () => {
+            opened = null;
+            cardBody.replaceChildren();
+        });
+
         search.addEventListener('input', update);
         sort.addEventListener('change', update);
         $('[data-filters]').hidden = false;
@@ -151,6 +191,7 @@
             if (!button || !form.matches('[data-rate-form]')) return;
             e.preventDefault();
             const box = form.closest('[data-rating]');
+            const row = card.contains(box) ? opened : null;
             if (box.hasAttribute('aria-busy')) return;
             box.setAttribute('aria-busy', 'true');
             try {
@@ -162,6 +203,7 @@
                 const holder = document.createElement('template');
                 holder.innerHTML = await answer.text();
                 const fresh = holder.content.firstElementChild;
+                if (row) $('[data-rating]', row).replaceWith(fresh.cloneNode(true));
                 box.replaceWith(fresh);
                 ($('[aria-pressed="true"]', fresh) || $('.star', fresh)).focus();
             } catch {

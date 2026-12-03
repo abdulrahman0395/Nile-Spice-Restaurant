@@ -22,7 +22,7 @@ The people in these pictures are made up.
 
 | Who | What they can do |
 | --- | --- |
-| Visitor | Read the home page and menu, search and sort dishes, switch language, create an account |
+| Visitor | Read the home page and menu, open a dish to see a bigger photo, search and sort dishes, switch language, create an account |
 | Customer | Everything above, plus a profile with a photo and mobile number, and give each dish 1 to 5 stars |
 | Employee | Their own profile, the staff home page and the team |
 | Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't rate dishes |
