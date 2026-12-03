@@ -1,0 +1,9 @@
+﻿@model string
+@{
+    string? Current(string tab) => Model == tab ? "page" : null;
+}
+<nav class="tabs" aria-label="@L["Dashboard"]">
+    <a href="/dashboard" aria-current="@Current("overview")">@L["Overview"]</a>
+    <a href="/dashboard/users" aria-current="@Current("users")">@L["Users"]</a>
+    <a href="/dashboard/activity" aria-current="@Current("activity")">@L["Activity"]</a>
+</nav>

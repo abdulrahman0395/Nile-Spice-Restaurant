@@ -1,0 +1,100 @@
+@model DayChart
+@{
+    const int MaxLines = 5;
+    var days = Model.Days;
+    var busiest = days.MaxBy(d => d.Total)!;
+    var step = 1;
+    while (step * MaxLines < busiest.Total) step = step.ToString()[0] == '2' ? step / 2 * 5 : step * 2;
+    var lines = (busiest.Total + step - 1) / step;
+    var top = step * lines;
+    string Percent(int value) => FormattableString.Invariant($"{100.0 * value / top:0.##}%");
+    string Summary(DayCount day) => Model.ShowsFailed
+        ? L["{0}: {1} with a password, {2} with Google, {3} failed", F.Date(day.Date), F.Number(day.Password), F.Number(day.Google), F.Number(day.Failed)]
+        : L["{0}: {1} with a password, {2} with Google", F.Date(day.Date), F.Number(day.Password), F.Number(day.Google)];
+}
+@if (busiest.Total == 0)
+{
+    <p class="empty">@Model.EmptyText</p>
+}
+else
+{
+    <div class="chart">
+        <ul class="chart__legend">
+            <li><span class="chart__key chart__key--password"></span>@L["With a password"]</li>
+            <li><span class="chart__key chart__key--google"></span>@L["With Google"]</li>
+            @if (Model.ShowsFailed)
+            {
+                <li><span class="chart__key chart__key--failed"></span>@L["Failed"]</li>
+            }
+        </ul>
+        <div class="chart__plot">
+            <div class="chart__lines" aria-hidden="true">
+                @for (var line = lines; line >= 0; line--)
+                {
+                    <span><b>@F.Number(line * step)</b></span>
+                }
+            </div>
+            <div class="chart__days">
+                @for (var i = 0; i < days.Count; i++)
+                {
+                    var day = days[i];
+                    var monthStarts = day.Date.Day == 1 || (i == 0 && day.Date.AddDays(2).Month == day.Date.Month);
+                    <div class="chart__day" tabindex="0" role="img" aria-label="@Summary(day)">
+                        <div class="chart__area">
+                            @if (day == busiest)
+                            {
+                                <span class="chart__value">@F.Number(day.Total)</span>
+                            }
+                            <div class="chart__column" style="height:@Percent(day.Total)">
+                                @if (day.Failed > 0)
+                                {
+                                    <span class="chart__part chart__key--failed" style="flex-grow:@day.Failed"></span>
+                                }
+                                @if (day.Google > 0)
+                                {
+                                    <span class="chart__part chart__key--google" style="flex-grow:@day.Google"></span>
+                                }
+                                @if (day.Password > 0)
+                                {
+                                    <span class="chart__part chart__key--password" style="flex-grow:@day.Password"></span>
+                                }
+                            </div>
+                        </div>
+                        <span class="chart__label" aria-hidden="true">@F.Number(day.Date.Day)@if (monthStarts) { <small>@F.Month(day.Date)</small> }</span>
+                        <div class="chart__tip" aria-hidden="true">
+                            <p>@F.Day(day.Date.DayOfWeek) @F.Date(day.Date)</p>
+                            <p><span class="chart__stroke chart__key--password"></span><strong>@F.Number(day.Password)</strong> @L["With a password"]</p>
+                            <p><span class="chart__stroke chart__key--google"></span><strong>@F.Number(day.Google)</strong> @L["With Google"]</p>
+                            @if (Model.ShowsFailed)
+                            {
+                                <p><span class="chart__stroke chart__key--failed"></span><strong>@F.Number(day.Failed)</strong> @L["Failed"]</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <details class="chart__table">
+            <summary>@L["Show as a table"]</summary>
+            <table class="log log--numbers">
+                <thead>
+                    <tr><th scope="col">@L["Day"]</th><th scope="col">@L["With a password"]</th><th scope="col">@L["With Google"]</th>@if (Model.ShowsFailed) { <th scope="col">@L["Failed"]</th> }</tr>
+                </thead>
+                <tbody>
+                    @foreach (var day in days.Reverse())
+                    {
+                        <tr>
+                            <td data-label="@L["Day"]">@F.Date(day.Date)</td>
+                            <td data-label="@L["With a password"]">@F.Number(day.Password)</td>
+                            <td data-label="@L["With Google"]">@F.Number(day.Google)</td>
+                            @if (Model.ShowsFailed)
+                            {
+                                <td data-label="@L["Failed"]">@F.Number(day.Failed)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </details>
+    </div>
+}

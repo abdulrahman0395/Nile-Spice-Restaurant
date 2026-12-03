@@ -1,0 +1,64 @@
+﻿@model ActivityPage
+@{
+    ViewData["Title"] = L["Activity"].Value;
+    var pager = new PagerModel(Model.List.Page, Model.List.PageCount, "/dashboard/activity", Model.Filter.ToQuery());
+    var filter = Model.Filter;
+    (string Value, string Label)[] groups =
+    [
+        ("sign-ins", L["Signing in and out"]), ("sign-ups", L["New registrations"]), ("accounts", L["Accounts and passwords"]),
+        ("menu", L["Menu"]), ("ratings", L["Ratings"]), ("team", L["Team"]), ("site", L["The site itself"]), ("blocked", L["Blocked pages"])
+    ];
+    (int Value, string Label)[] ranges = [(1, L["Today"]), (7, L["Last 7 days"]), (30, L["Last 30 days"])];
+}
+<div class="wrap page">
+    <h1>@L["Dashboard"]</h1>
+    <partial name="_Tabs" model="@("activity")" />
+
+    <form class="filters filters--form" method="get" action="/dashboard/activity">
+        <div class="field">
+            <label for="days">@L["When"]</label>
+            <select id="days" name="days">
+                <option value="">@L["Any time"]</option>
+                @foreach (var (value, label) in ranges)
+                {
+                    <option value="@value" selected="@(filter.Days == value)">@label</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="what">@L["What"]</label>
+            <select id="what" name="what">
+                <option value="">@L["Everything"]</option>
+                @foreach (var (value, label) in groups)
+                {
+                    <option value="@value" selected="@(filter.What == value)">@label</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="result">@L["Result"]</label>
+            <select id="result" name="result">
+                <option value="">@L["Any result"]</option>
+                <option value="worked" selected="@(filter.Result == "worked")">@L["Worked"]</option>
+                <option value="failed" selected="@(filter.Result == "failed")">@L["Failed"]</option>
+            </select>
+        </div>
+        <div class="field field--wide">
+            <label for="q">@L["Name, email or dish"]</label>
+            <input id="q" name="q" type="search" value="@filter.Q" maxlength="100">
+        </div>
+        <button class="btn btn--primary" type="submit">@L["Show"]</button>
+        <a class="btn btn--quiet" href="/dashboard/activity">@L["Clear"]</a>
+    </form>
+    <p class="muted list-count" role="status">@F.Count("entry", Model.List.Total)</p>
+
+    @if (Model.List.Items.Count == 0)
+    {
+        <p class="empty">@L["Nothing matches. Change the filters."]</p>
+    }
+    else
+    {
+        <partial name="_ActivityTable" model="Model.List.Items" />
+        <partial name="_Pager" model="pager" />
+    }
+</div>

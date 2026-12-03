@@ -1,0 +1,48 @@
+@model AddPersonForm
+@{
+    ViewData["Title"] = L["Add an account"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/dashboard/users">@L["Back to users"]</a>
+    <h1>@L["Add an account"]</h1>
+    <form class="form" action="/dashboard/users/add" method="post" enctype="multipart/form-data" asp-antiforgery="true">
+        <partial name="_EmployeeFields" model="Model" />
+        <div class="field">
+            <label asp-for="Role">@L["Role"]</label>
+            <select asp-for="Role">
+                @foreach (var role in Roles.All.Reverse())
+                {
+                    <option value="@role">@L.Role(role)</option>
+                }
+            </select>
+            <span class="field__hint">@L["Admins can change everything. Employees see the team. Customers rate dishes."]</span>
+            <span asp-validation-for="Role" class="field__error"></span>
+        </div>
+        <div class="field-pair">
+            <div class="field">
+                <label asp-for="Password">@L["Password"]</label>
+                <span class="password">
+                    <input asp-for="Password" autocomplete="new-password" dir="ltr">
+                    <partial name="_ShowPassword" />
+                </span>
+                <span class="field__hint">@L["At least 8 characters"]</span>
+                <span asp-validation-for="Password" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="ConfirmPassword">@L["Password again"]</label>
+                <span class="password">
+                    <input asp-for="ConfirmPassword" autocomplete="new-password" dir="ltr">
+                    <partial name="_ShowPassword" />
+                </span>
+                <span asp-validation-for="ConfirmPassword" class="field__error"></span>
+            </div>
+        </div>
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">@L["Add account"]</button>
+            <a class="btn btn--quiet" href="/dashboard/users">@L["Cancel"]</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

@@ -1,0 +1,9 @@
+﻿@model UserSummary
+@if (Model.User.HasPassword)
+{
+    <span class="way">@L["Password"]</span>
+}
+@foreach (var provider in Model.Providers)
+{
+    <span class="way"><partial name="_ProviderIcon" model="provider" /> @L[provider]</span>
+}

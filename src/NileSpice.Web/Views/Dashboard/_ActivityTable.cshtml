@@ -1,0 +1,69 @@
+﻿@model IReadOnlyList<ActivityDto>
+@inject IStringLocalizer<ErrorText> E
+<table class="log log--activity">
+    <thead>
+        <tr>
+            <th scope="col">@L["When"]</th>
+            <th scope="col">@L["Who"]</th>
+            <th scope="col">@L["What"]</th>
+            <th scope="col">@L["Result"]</th>
+            <th scope="col">@L["From"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var entry in Model)
+        {
+            <tr>
+                <td data-label="@L["When"]"><time datetime="@entry.At.UtcDateTime.ToString("s")Z">@F.Moment(entry.At)</time></td>
+                <td data-label="@L["Who"]">
+                    <div>
+                        @if (entry.UserName is not null)
+                        {
+                            <a class="link" href="/dashboard/users/@entry.UserId"><bdi>@entry.UserName</bdi></a>
+                        }
+                        else
+                        {
+                            <span class="muted">@L["No account"]</span>
+                        }
+                        @if (entry.Email is not null)
+                        {
+                            <small><bdi>@entry.Email</bdi></small>
+                        }
+                    </div>
+                </td>
+                <td data-label="@L["What"]">
+                    <div>
+                        @L.Title(entry)
+                        @if (entry.Subject is not null)
+                        {
+                            <small><bdi>@entry.Subject</bdi></small>
+                        }
+                        else if (entry is { Method: { } method, Kind: ActivityKind.SignIn or ActivityKind.SignUp })
+                        {
+                            <small>@L.Method(method)</small>
+                        }
+                    </div>
+                </td>
+                <td data-label="@L["Result"]">
+                    <div>
+                        <span class="outcome @(entry.Succeeded ? "outcome--ok" : "outcome--bad")"><span aria-hidden="true">@(entry.Succeeded ? "✓" : "✕")</span> @(entry.Succeeded ? L["Worked"] : L["Failed"])</span>
+                        @if (entry.Reason is { } reason)
+                        {
+                            <small>@E[reason]</small>
+                        }
+                    </div>
+                </td>
+                <td data-label="@L["From"]">
+                    <div>
+                        <bdi>@(entry.Device ?? "-")</bdi>
+                        @if (entry.IpAddress is not null)
+                        {
+                            <small><bdi>@entry.IpAddress</bdi></small>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="log__note">@L["Times are in Cairo time."]</p>

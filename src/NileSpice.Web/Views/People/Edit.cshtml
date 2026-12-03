@@ -1,0 +1,39 @@
+@model EditPersonForm
+@inject ICurrentUser Me
+@{
+    ViewData["Title"] = L["Edit details"].Value;
+    var id = Convert.ToInt32(ViewContext.RouteData.Values["id"]);
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/dashboard/users/@id">@L["Back to the account"]</a>
+    <h1>@L["Edit details"]</h1>
+    <form class="form" action="/dashboard/users/@id/edit" method="post" enctype="multipart/form-data" asp-antiforgery="true">
+        <partial name="_PersonFields" model="Model" />
+        <div class="field">
+            <label asp-for="BirthDate">@L["Date of birth"]</label>
+            <input asp-for="BirthDate" type="date">
+            <span asp-validation-for="BirthDate" class="field__error"></span>
+        </div>
+        <partial name="_PhoneField" model="Model" />
+        <partial name="_PhotoField" model="Model" />
+        @if (id != Me.Id)
+        {
+            <div class="field">
+                <label asp-for="NewPassword">@L["New password (optional)"]</label>
+                <span class="password">
+                    <input asp-for="NewPassword" autocomplete="new-password" dir="ltr">
+                    <partial name="_ShowPassword" />
+                </span>
+                <span class="field__hint">@L["Leave empty to keep the current one. At least 8 characters."]</span>
+                <span asp-validation-for="NewPassword" class="field__error"></span>
+            </div>
+        }
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">@L["Save changes"]</button>
+            <a class="btn btn--quiet" href="/dashboard/users/@id">@L["Cancel"]</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

@@ -1,0 +1,102 @@
+﻿@model UsersPage
+@{
+    ViewData["Title"] = L["Users"].Value;
+    var pager = new PagerModel(Model.List.Page, Model.List.PageCount, "/dashboard/users", Model.Filter.ToQuery());
+    var filter = Model.Filter;
+}
+<div class="wrap page">
+    <div class="page__head">
+        <h1>@L["Dashboard"]</h1>
+        <a class="btn btn--primary" href="/dashboard/users/add">@L["Add an account"]</a>
+    </div>
+    <partial name="_Tabs" model="@("users")" />
+
+    <form class="filters filters--form" method="get" action="/dashboard/users">
+        <div class="field field--wide">
+            <label for="q">@L["Name or email"]</label>
+            <input id="q" name="q" type="search" value="@filter.Q" maxlength="100">
+        </div>
+        <div class="field">
+            <label for="method">@L["Signs in with"]</label>
+            <select id="method" name="method">
+                <option value="">@L["Any way"]</option>
+                <option value="Password" selected="@(filter.Method == "Password")">@L["Password"]</option>
+                <option value="Google" selected="@(filter.Method == "Google")">@L["Google"]</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="role">@L["Role"]</label>
+            <select id="role" name="role">
+                <option value="">@L["Any role"]</option>
+                @foreach (var role in Roles.All)
+                {
+                    <option value="@role" selected="@(filter.Role == role)">@L.Role(role)</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="status">@L["Account"]</label>
+            <select id="status" name="status">
+                <option value="">@L["Any account"]</option>
+                <option value="@UserFilterForm.New" selected="@(filter.Status == UserFilterForm.New)">@L["New in the last 7 days"]</option>
+                <option value="@UserFilterForm.Locked" selected="@(filter.Status == UserFilterForm.Locked)">@L["Locked now"]</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="sort">@L["Sort by"]</label>
+            <select id="sort" name="sort">
+                <option value="">@L["Last sign-in"]</option>
+                <option value="@UserFilterForm.Newest" selected="@(filter.Sort == UserFilterForm.Newest)">@L["Newest"]</option>
+            </select>
+        </div>
+        <button class="btn btn--primary" type="submit">@L["Show"]</button>
+        <a class="btn btn--quiet" href="/dashboard/users">@L["Clear"]</a>
+    </form>
+    <p class="muted list-count" role="status">@F.Count("person", Model.List.Total)</p>
+
+    @if (Model.List.Items.Count == 0)
+    {
+        <p class="empty">@L["Nothing matches. Change the filters."]</p>
+    }
+    else
+    {
+        <table class="log">
+            <thead>
+                <tr>
+                    <th scope="col">@L["Name"]</th>
+                    <th scope="col">@L["Role"]</th>
+                    <th scope="col">@L["Signs in with"]</th>
+                    <th scope="col">@L["Joined"]</th>
+                    <th scope="col">@L["Last sign-in"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var person in Model.List.Items)
+                {
+                    <tr>
+                        <td data-label="@L["Name"]">
+                            <div>
+                                <a class="link" href="/dashboard/users/@person.User.Id"><bdi>@person.User.FullName</bdi></a>
+                                <small><bdi>@person.User.Email</bdi></small>
+                            </div>
+                        </td>
+                        <td data-label="@L["Role"]">@L.Role(person.Role)</td>
+                        <td data-label="@L["Signs in with"]"><div class="ways"><partial name="_SignInWays" model="person" /></div></td>
+                        <td data-label="@L["Joined"]">@if (person.JoinedAt is { } joined) { @F.Moment(joined) } else { <span class="muted">@L["Not recorded"]</span> }</td>
+                        <td data-label="@L["Last sign-in"]">
+                            <div>
+                                @if (person.LastSignInAt is { } last) { @F.Moment(last) } else { <span class="muted">@L["Not recorded"]</span> }
+                                @if (person.IsLocked)
+                                {
+                                    <small class="outcome outcome--bad"><span aria-hidden="true">✕</span> @L["Locked now"]</small>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="log__note">@L["Times are in Cairo time."]</p>
+        <partial name="_Pager" model="pager" />
+    }
+</div>

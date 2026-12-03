@@ -1,0 +1,92 @@
+﻿@model DashboardSummary
+@{
+    ViewData["Title"] = L["Dashboard"].Value;
+    (string Label, int Value, string Link)[] totals =
+    [
+        (L["All users"], Model.Users.All, "/dashboard/users"),
+        (L["With Google"], Model.Users.WithGoogle, "/dashboard/users?method=Google"),
+        (L["Registered today"], Model.Registrations.Today, "/dashboard/activity?days=1&what=sign-ups&result=worked"),
+        (L["Registered in the last 7 days"], Model.Registrations.ThisWeek, "/dashboard/activity?days=7&what=sign-ups&result=worked"),
+        (L["Sign-ins today"], Model.SignInsToday, "/dashboard/activity?days=1&what=sign-ins&result=worked"),
+        (L["Failed sign-ins today"], Model.FailedToday, "/dashboard/activity?days=1&what=sign-ins&result=failed"),
+        (L["Locked accounts"], Model.Users.Locked, "/dashboard/users?status=locked")
+    ];
+}
+<div class="wrap page">
+    <h1>@L["Dashboard"]</h1>
+    <partial name="_Tabs" model="@("overview")" />
+
+    <ul class="totals">
+        @foreach (var (label, value, link) in totals)
+        {
+            <li><a href="@link"><span>@label</span> <strong>@F.Number(value)</strong></a></li>
+        }
+    </ul>
+
+    <section class="dashboard-part" aria-labelledby="people-title">
+        <div class="page__head">
+            <h2 id="people-title">@L["Latest registrations"]</h2>
+            <a class="link" href="/dashboard/activity?what=sign-ups&result=worked">@L["See all registrations"]</a>
+        </div>
+        @if (Model.Registrations.Latest.Count == 0)
+        {
+            <p class="empty">@L["Nobody has registered yet."]</p>
+        }
+        else
+        {
+            <table class="log log--people">
+                <thead>
+                    <tr><th scope="col">@L["Who"]</th><th scope="col">@L["Registered"]</th><th scope="col">@L["When"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Registrations.Latest)
+                    {
+                        <tr>
+                            <td data-label="@L["Who"]">
+                                <div>
+                                    @if (entry.UserName is not null)
+                                    {
+                                        <a class="link" href="/dashboard/users/@entry.UserId"><bdi>@entry.UserName</bdi></a>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">@L["Deleted account"]</span>
+                                    }
+                                    <small><bdi>@entry.Email</bdi></small>
+                                </div>
+                            </td>
+                            <td data-label="@L["Registered"]">@L.Method(entry.Method ?? "")</td>
+                            <td data-label="@L["When"]"><time datetime="@entry.At.UtcDateTime.ToString("s")Z">@F.Moment(entry.At)</time></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="log__note">@L["Times are in Cairo time."]</p>
+        }
+    </section>
+
+    <section class="dashboard-part" aria-labelledby="new-title">
+        <h2 id="new-title">@L["Registrations in the last 14 days"]</h2>
+        <partial name="_DayChart" model="@(new DayChart(Model.Registrations.Days, L["Nobody registered during these 14 days."].Value, ShowsFailed: false))" />
+    </section>
+
+    <section class="dashboard-part" aria-labelledby="chart-title">
+        <h2 id="chart-title">@L["Sign-ins in the last 14 days"]</h2>
+        <partial name="_DayChart" model="@(new DayChart(Model.SignIns, L["Nobody signed in during these 14 days."].Value, ShowsFailed: true))" />
+    </section>
+
+    <section class="dashboard-part" aria-labelledby="recent-title">
+        <div class="page__head">
+            <h2 id="recent-title">@L["Latest activity"]</h2>
+            <a class="link" href="/dashboard/activity">@L["See all activity"]</a>
+        </div>
+        @if (Model.Recent.Count == 0)
+        {
+            <p class="empty">@L["No activity yet."]</p>
+        }
+        else
+        {
+            <partial name="_ActivityTable" model="Model.Recent" />
+        }
+    </section>
+</div>
