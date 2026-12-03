@@ -111,8 +111,8 @@ internal sealed class ChangeRoleValidator : AbstractValidator<ChangeRoleCommand>
 internal sealed class PeopleGuard(IUserAccounts users, ICurrentUser me)
 {
     /// <summary>
-    /// Finds the person, unless it's the admin asking. A cookie can outlive a role by a minute, so this asks the database
-    /// whether they still are an admin. Together that means one admin is always left.
+    /// Finds the person, unless it's the admin asking. It also asks the database whether they still are an
+    /// admin. Together that means one admin is always left.
     /// </summary>
     public async Task<Result<UserDto>> FindOtherAsync(int id, CancellationToken cancellationToken)
     {

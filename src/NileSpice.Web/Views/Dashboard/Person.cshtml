@@ -55,7 +55,7 @@
                 }
                 else
                 {
-                    <form action="/dashboard/users/@person.User.Id/lock" method="post" asp-antiforgery="true" data-confirm="@L["Lock this account?"]" data-confirm-text="@L["They are signed out within a minute and can't sign in until you let them."]" data-confirm-button="@L["Lock it"]">
+                    <form action="/dashboard/users/@person.User.Id/lock" method="post" asp-antiforgery="true" data-confirm="@L["Lock this account?"]" data-confirm-text="@L["They are signed out and can't sign in until you let them."]" data-confirm-button="@L["Lock it"]">
                         <button class="btn btn--quiet-danger" type="submit">@L["Lock the account"]</button>
                     </form>
                 }

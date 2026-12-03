@@ -129,7 +129,7 @@ public class RatingTests(Site site) : IAsyncLifetime
         Assert.Equal(404, (await customer.Send("/menu", "/menu/999999/rate/remove")).Code);
 
         await site.Db(db => db.Users.Where(u => u.Email == email).ExecuteDeleteAsync());
-        Assert.StartsWith("/account/denied", (await customer.Send("/menu", $"/menu/{_id}/rate", ("stars", "5"))).Location);
+        Assert.StartsWith("/account/sign-in", (await customer.Send("/menu", $"/menu/{_id}/rate", ("stars", "5"))).Location);
         Assert.Empty(await Saved());
     }
 

@@ -454,7 +454,7 @@
   <data name="Let them sign in again" xml:space="preserve"><value>رجّعله الدخول</value></data>
   <data name="Lock the account" xml:space="preserve"><value>اقفل الحساب</value></data>
   <data name="Lock this account?" xml:space="preserve"><value>تقفل الحساب ده؟</value></data>
-  <data name="They are signed out within a minute and can't sign in until you let them." xml:space="preserve"><value>هيخرج من حسابه خلال دقيقة، ومش هيعرف يدخل غير لما تسمحله.</value></data>
+  <data name="They are signed out and can't sign in until you let them." xml:space="preserve"><value>هيخرج من حسابه، ومش هيعرف يدخل غير لما تسمحله.</value></data>
   <data name="Lock it" xml:space="preserve"><value>اقفله</value></data>
   <data name="Delete the account" xml:space="preserve"><value>امسح الحساب</value></data>
   <data name="Their account, photo and ratings will be gone. You can't undo this." xml:space="preserve"><value>حسابه وصورته وتقييماته هيروحوا، ومش هتعرف ترجّعهم.</value></data>

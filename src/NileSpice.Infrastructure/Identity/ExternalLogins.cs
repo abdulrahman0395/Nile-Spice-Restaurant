@@ -83,7 +83,7 @@ internal sealed class ExternalLogins(
         var info = await signIn.GetExternalLoginInfoAsync(userId.ToString());
 
         // Checks that this session is still good. A password reset ends old sessions, and one of them
-        // must not be able to add a new way in during the minute it takes the site to notice.
+        // must not be able to add a new way in.
         var user = await signIn.ValidateSecurityStampAsync(http.HttpContext!.User);
         if (info is null || user is null || user.Id != userId) return AccountErrors.ExternalFailed;
 

@@ -14,7 +14,7 @@ public sealed class RequireSignInAttribute(params string[] roles) : Attribute
 
 /// <summary>
 /// Second lock behind the one on the controllers: the rule travels with the request. Nothing can be changed from a session
-/// that has ended, not even in the minute before its cookie stops working.
+/// that has ended.
 /// </summary>
 internal sealed class AuthorizationBehavior<TRequest, TResponse>(ICurrentUser currentUser, ISignInService signIn) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>

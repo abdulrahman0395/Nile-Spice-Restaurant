@@ -1,8 +1,4 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace NileSpice.IntegrationTests;
 
@@ -100,27 +96,27 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         var id = await IdOf(email);
         var demoted = await site.OpenAs(email, Password);
 
-        // The cookie still says admin for up to a minute.
+        // The cookie still says admin.
         await Role(admin, id, "Customer");
         var victim = await IdOf(Site.Employee);
         foreach (var action in new[] { "lock", "unlock", "delete", "role" })
         {
-            Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/dashboard/users/{victim}/{action}", ("role", "Customer"))).Location);
+            Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{victim}/{action}", ("role", "Customer"))).Location);
         }
 
-        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/dashboard/users/{id}/role", ("role", "Admin"))).Location);
-        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/dashboard/users/{victim}/edit", ("FullName", "Hacked"), ("Email", Site.Employee))).Location);
-        Assert.StartsWith("/account/denied", (await demoted.Send("/", "/dashboard/users/add", ("FullName", "Hacked"), ("Email", NewEmail()), ("BirthDate", "1995-02-03"),
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{id}/role", ("role", "Admin"))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{victim}/edit", ("FullName", "Hacked"), ("Email", Site.Employee))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", "/dashboard/users/add", ("FullName", "Hacked"), ("Email", NewEmail()), ("BirthDate", "1995-02-03"),
             ("Password", Password), ("ConfirmPassword", Password), ("Role", "Admin"))).Location);
 
         // Nor the team, the menu, the courses or the site.
         var dish = await site.Db(db => db.Dishes.OrderBy(d => d.Id).Select(d => d.Id).FirstAsync());
-        Assert.StartsWith("/account/denied", (await demoted.Fill($"/team/{victim}/edit", ("FullName", "Hacked"))).Location);
-        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/menu/{dish}/edit", ("NameEn", "Hacked"), ("IngredientsEn", "x"), ("Price", "1"), ("CourseId", "1"), ("Photo", "/a.jpg"))).Location);
-        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/team/{victim}/delete")).Location);
-        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/menu/{dish}/delete")).Location);
-        Assert.StartsWith("/account/denied", (await demoted.Send("/", "/menu/courses", ("NameEn", "Hacked"))).Location);
-        Assert.StartsWith("/account/denied", (await demoted.Fill("/site/dishes", ("Count", "1"))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/team/{victim}/edit", ("FullName", "Hacked"))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/menu/{dish}/edit", ("NameEn", "Hacked"), ("IngredientsEn", "x"), ("Price", "1"), ("CourseId", "1"), ("Photo", "/a.jpg"))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/team/{victim}/delete")).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/menu/{dish}/delete")).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", "/menu/courses", ("NameEn", "Hacked"))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", "/site/dishes", ("Count", "1"))).Location);
         Assert.False(await site.Db(db => db.Courses.AnyAsync(c => c.Name.English == "Hacked")));
         Assert.True(await site.Db(db => db.Dishes.AnyAsync(d => d.Id == dish && d.Name.English != "Hacked")));
 
@@ -145,7 +141,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         {
             var refused = await thief.Send("/", action, ("Phone", "01012345678"), ("CurrentPassword", Password),
                 ("NewPassword", "thief horse"), ("ConfirmPassword", "thief horse"), ("HasPassword", "true"));
-            Assert.StartsWith("/account/denied", refused.Location);
+            Assert.StartsWith("/account/sign-in", refused.Location);
         }
 
         var person = await site.Db(db => db.Users.SingleAsync(u => u.Id == id));
@@ -261,19 +257,19 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     [InlineData("delete")]
     public async Task A_session_that_is_already_open_ends_too(string action)
     {
-        // The real site checks open sessions once a minute. This one checks on every page, so the test doesn't wait.
-        await using var strict = site.WithWebHostBuilder(host => host.ConfigureTestServices(services =>
-            services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero)));
-        Browser Open() => new(strict.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") }), "en");
-
-        var (admin, person, email) = (Open(), Open(), NewEmail());
+        var (admin, person, email) = (site.Open(), site.Open(), NewEmail());
         await admin.SignIn(Site.Admin, Site.AdminPassword);
         await Add(admin, email, "Employee");
         await person.SignIn(email, Password);
         Assert.Equal(200, (await person.Get("/team")).Code);
 
         await admin.Send("/staff", $"/dashboard/users/{await IdOf(email)}/{action}", ("role", "Admin"));
-        Assert.StartsWith("/account/sign-in", (await person.Get("/team")).Location);
+
+        // The top bar doesn't keep the name of someone who isn't signed in anymore.
+        var bar = (await person.Get("/")).Html;
+        Assert.Null(bar.QuerySelector(".account-link"));
+        Assert.NotNull(bar.QuerySelector("#site-nav a[href='/account/sign-in']"));
+        Assert.StartsWith("/account/sign-in", (await person.Get("/account/profile")).Location);
         Assert.Equal(200, (await admin.Get("/site")).Code);
     }
 
