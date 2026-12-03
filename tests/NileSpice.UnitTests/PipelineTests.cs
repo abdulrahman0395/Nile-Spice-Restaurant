@@ -32,11 +32,12 @@ public class PipelineTests
     private readonly FakePhotos _photos = new();
     private static readonly PhotoUpload Upload = new(Stream.Null, 1);
 
-    private ISender SenderFor(ICurrentUser user)
+    private ISender SenderFor(ICurrentUser user, bool sessionEnded = false)
     {
         var services = new ServiceCollection().AddLogging().AddApplication();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(user);
+        services.AddSingleton<ISignInService>(new FakeSignIn { SessionEnded = sessionEnded });
         services.AddSingleton<IActivityLog>(new FakeLog());
         services.AddSingleton<IDishRepository>(_dishes);
         services.AddSingleton<IUnitOfWork>(_dishes);
@@ -65,6 +66,18 @@ public class PipelineTests
 
         Assert.True(result.Has(ErrorKind.Forbidden));
         Assert.Empty(_dishes.Items);
+    }
+
+    [Fact]
+    public async Task A_session_that_ended_can_read_but_not_change_anything()
+    {
+        _menu.Courses.Add(new CourseDto(2, new LocalizedText("Mains"), 1));
+        var ended = SenderFor(new FakeUser(1, Roles.Admin), sessionEnded: true);
+
+        Assert.True((await ended.Send(new AddDishCommand(Good))).Has(ErrorKind.Forbidden));
+        Assert.Empty(_dishes.Items);
+        Assert.Single((await ended.Send(new ListCoursesQuery())).Value);
+        Assert.True((await ended.Send(new GetMenuQuery())).IsSuccess);
     }
 
     [Fact]

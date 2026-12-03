@@ -25,6 +25,7 @@ public class ActivityTests
         var services = new ServiceCollection().AddLogging().AddApplication();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(user);
+        services.AddSingleton<ISignInService>(new FakeSignIn());
         services.AddSingleton<IActivityLog>(_log);
         services.AddSingleton<IDishRepository>(_dishes);
         services.AddSingleton<IUnitOfWork>(_dishes);

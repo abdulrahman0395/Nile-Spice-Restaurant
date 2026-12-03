@@ -113,10 +113,49 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         Assert.StartsWith("/account/denied", (await demoted.Send("/", "/dashboard/users/add", ("FullName", "Hacked"), ("Email", NewEmail()), ("BirthDate", "1995-02-03"),
             ("Password", Password), ("ConfirmPassword", Password), ("Role", "Admin"))).Location);
 
+        // Nor the team, the menu, the courses or the site.
+        var dish = await site.Db(db => db.Dishes.OrderBy(d => d.Id).Select(d => d.Id).FirstAsync());
+        Assert.StartsWith("/account/denied", (await demoted.Fill($"/team/{victim}/edit", ("FullName", "Hacked"))).Location);
+        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/menu/{dish}/edit", ("NameEn", "Hacked"), ("IngredientsEn", "x"), ("Price", "1"), ("CourseId", "1"), ("Photo", "/a.jpg"))).Location);
+        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/team/{victim}/delete")).Location);
+        Assert.StartsWith("/account/denied", (await demoted.Send("/", $"/menu/{dish}/delete")).Location);
+        Assert.StartsWith("/account/denied", (await demoted.Send("/", "/menu/courses", ("NameEn", "Hacked"))).Location);
+        Assert.StartsWith("/account/denied", (await demoted.Fill("/site/dishes", ("Count", "1"))).Location);
+        Assert.False(await site.Db(db => db.Courses.AnyAsync(c => c.Name.English == "Hacked")));
+        Assert.True(await site.Db(db => db.Dishes.AnyAsync(d => d.Id == dish && d.Name.English != "Hacked")));
+
         Assert.Equal(["Customer"], await site.RolesOf(email));
         Assert.Equal(["Employee"], await site.RolesOf(Site.Employee));
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.FullName == "Hacked")));
         Assert.Null(await site.Db(db => db.Users.Where(u => u.Id == victim).Select(u => u.LockoutEnd).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task A_stolen_session_cannot_outlive_a_new_password()
+    {
+        var owner = site.Open();
+        var email = NewEmail();
+        await owner.Register(email);
+        var id = await IdOf(email);
+        await owner.SendOwnPhoto(EditingTests.Draw());
+        var thief = await site.OpenAs(email, "correct horse");
+        await owner.Send("/account/password", "/account/password", ("CurrentPassword", "correct horse"), ("NewPassword", Password), ("ConfirmPassword", Password));
+
+        foreach (var action in new[] { "/account/photo/delete", "/account/phone", "/account/password" })
+        {
+            var refused = await thief.Send("/", action, ("Phone", "01012345678"), ("CurrentPassword", Password),
+                ("NewPassword", "thief horse"), ("ConfirmPassword", "thief horse"), ("HasPassword", "true"));
+            Assert.StartsWith("/account/denied", refused.Location);
+        }
+
+        var person = await site.Db(db => db.Users.SingleAsync(u => u.Id == id));
+        Assert.NotNull(person.Photo);
+        Assert.Null(person.PhoneNumber);
+        await site.OpenAs(email, Password);
+
+        // The owner, who changed the password, goes on as before.
+        Assert.Equal("/account/profile", (await owner.Send("/", "/account/photo/delete")).Location);
+        Assert.Null(await site.Db(db => db.Users.Where(u => u.Id == id).Select(u => u.Photo).SingleAsync()));
     }
 
     [Fact]

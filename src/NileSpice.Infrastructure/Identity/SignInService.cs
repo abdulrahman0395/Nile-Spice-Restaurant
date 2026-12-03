@@ -21,6 +21,9 @@ internal sealed class SignInService(SignInManager<ApplicationUser> signIn, UserM
         if (await users.FindByIdAsync(userId.ToString()) is { } user) await signIn.SignInAsync(user, isPersistent: false);
     }
 
+    public async Task<bool> IsSessionGoodAsync(CancellationToken cancellationToken) =>
+        await signIn.ValidateSecurityStampAsync(signIn.Context.User) is not null;
+
     public async Task RefreshAsync(int userId, CancellationToken cancellationToken)
     {
         if (await users.FindByIdAsync(userId.ToString()) is not { } user) return;

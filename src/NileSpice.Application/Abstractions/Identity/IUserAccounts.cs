@@ -46,6 +46,12 @@ public interface ISignInService
 
     Task SignInAsync(int userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Asks the database whether this session still counts. A new password, a new role, a lock or a delete ends it, but the
+    /// cookie only finds out within a minute.
+    /// </summary>
+    Task<bool> IsSessionGoodAsync(CancellationToken cancellationToken);
+
     /// <summary>Renews the cookie after the account changed, so the person stays signed in.</summary>
     Task RefreshAsync(int userId, CancellationToken cancellationToken);
 

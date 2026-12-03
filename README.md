@@ -51,7 +51,7 @@ The photos the site came with may only be used if their makers are named. Keep t
 
 ### Accounts
 
-An admin can't lock, delete or change the role of their own account, so one admin always stays. Their own password changes only from their profile, where the current one is needed. Locking, deleting or changing a role ends the person's open sessions within a minute. Only an admin can end a lock an admin made. A new password does not.
+An admin can't lock, delete or change the role of their own account, so one admin always stays. Their own password changes only from their profile, where the current one is needed. Locking, deleting or changing a role ends the person's open sessions within a minute, and they can't change anything in that minute. Only an admin can end a lock an admin made. A new password does not.
 
 ### Photos
 
@@ -209,15 +209,3 @@ dotnet test
 ```
 
 The tests create their own temporary databases and delete them afterwards.
-
-## Demo video
-
-[Watch the demo video](https://drive.google.com/file/d/1tgqR_lEjobYCgfCrgAqpBIPNL-c1FABL/view?usp=sharing). It shows the first version, before the new design.
-
-## Contributing
-
-Pull requests are welcome. For major changes, please open an issue first.
-
-## License
-
-MIT License.

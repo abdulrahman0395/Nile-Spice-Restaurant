@@ -17,6 +17,21 @@ internal sealed class FakeUser(int? id, params string[] roles) : ICurrentUser
     public bool IsInRole(string role) => roles.Contains(role);
 }
 
+internal sealed class FakeSignIn : ISignInService
+{
+    public bool SessionEnded { get; init; }
+
+    public Task<bool> IsSessionGoodAsync(CancellationToken cancellationToken) => Task.FromResult(!SessionEnded);
+
+    public Task<SignInOutcome> SignInAsync(string email, string password, bool remember, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task SignInAsync(int userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task RefreshAsync(int userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task SignOutAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+}
+
 internal sealed class FakeLog : IActivityLog
 {
     public List<(TrackedAction Action, string Reason)> Entries { get; } = [];
