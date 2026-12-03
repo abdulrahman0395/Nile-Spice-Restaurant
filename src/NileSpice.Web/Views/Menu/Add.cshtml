@@ -1,0 +1,15 @@
+﻿@model DishForm
+@{
+    ViewData["Title"] = L["Add a dish"].Value;
+    ViewData["Submit"] = L["Add dish"].Value;
+}
+<div class="wrap page">
+    <a class="link back" href="/menu">@L["Back to menu"]</a>
+    <h1>@L["Add a dish"]</h1>
+    <form asp-action="Add" method="post" enctype="multipart/form-data">
+        <partial name="_DishForm" model="Model" />
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

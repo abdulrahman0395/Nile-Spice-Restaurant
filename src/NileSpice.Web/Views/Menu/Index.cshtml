@@ -1,0 +1,90 @@
+﻿@model IReadOnlyList<MenuCourse>
+@{
+    ViewData["Title"] = L["Menu"].Value;
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="wrap page">
+    <div class="page__head">
+        <h1>@L["Menu"]</h1>
+        @if (isAdmin)
+        {
+            <div class="page__actions">
+                <a class="btn btn--quiet" href="/menu/courses">@L["Courses"]</a>
+                <a class="btn btn--primary" href="/menu/add">@L["Add a dish"]</a>
+            </div>
+        }
+    </div>
+
+    @if (User.Identity?.IsAuthenticated != true && Model.Count > 0)
+    {
+        <p class="rate-hint"><a class="link" href="/account/sign-in?returnUrl=%2Fmenu">@L["Sign in to rate the dishes you tried"]</a></p>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p class="empty">@(isAdmin ? L["No dishes yet. Add the first one and guests will see it here."] : L["The menu is being updated. Call us to ask what's cooking."])</p>
+    }
+    else
+    {
+        <div class="filters" data-filters hidden>
+            <div class="field">
+                <label for="search">@L["Search"]</label>
+                <input id="search" type="search" placeholder="@L["Try koshari or garlic"]" autocomplete="off">
+            </div>
+            <div class="field">
+                <label for="sort">@L["Sort by"]</label>
+                <select id="sort">
+                    <option value="">@L["Menu order"]</option>
+                    <option value="rate">@L["Highest rated"]</option>
+                    <option value="low">@L["Lowest price"]</option>
+                    <option value="high">@L["Highest price"]</option>
+                </select>
+            </div>
+            <p class="filters__count" data-count role="status"></p>
+        </div>
+        <nav class="courses" aria-label="@L["Courses"]">
+            <ul>
+                @foreach (var course in Model)
+                {
+                    <li><a href="#course-@course.Course.Id" data-course-link="course-@course.Course.Id">@course.Course.Name.In(F.Language)</a></li>
+                }
+            </ul>
+        </nav>
+        <div data-menu>
+            @foreach (var course in Model)
+            {
+                <section class="course" id="course-@course.Course.Id" aria-labelledby="course-@(course.Course.Id)-title" data-course>
+                    <h2 id="course-@(course.Course.Id)-title">@course.Course.Name.In(F.Language)</h2>
+                    <ul class="menu-list">
+                        @foreach (var item in course.Dishes)
+                        {
+                            var dish = item.Dish;
+                            var name = dish.Name.In(F.Language);
+                            var words = $"{dish.Name.English} {dish.Name.Arabic} {dish.Ingredients.English} {dish.Ingredients.Arabic}".ToLowerInvariant();
+                            <li class="menu-row" id="dish-@dish.Id" data-text="@words" data-price="@dish.Price">
+                                <partial name="_Plate" model="dish.Photo" />
+                                <div class="menu-row__text">
+                                    <div class="menu-row__line"><h3>@name</h3><span class="price">@F.Price(dish.Price)</span></div>
+                                    <p>@dish.Ingredients.In(F.Language)</p>
+                                    <div class="menu-row__foot">
+                                        <partial name="_DishRating" model="item" />
+                                        @if (isAdmin)
+                                        {
+                                            <span class="row-actions">
+                                                <a class="btn btn--quiet btn--small" asp-action="Edit" asp-route-id="@dish.Id">@L["Edit"]<span class="sr-only"> @name</span></a>
+                                                <form asp-action="Delete" asp-route-id="@dish.Id" method="post" data-confirm="@L["Delete {0}?", name]" data-confirm-text="@L["It will disappear from the menu. You can't undo this."]">
+                                                    <button class="btn btn--quiet-danger btn--small" type="submit">@L["Delete"]<span class="sr-only"> @name</span></button>
+                                                </form>
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+        <p class="empty" data-no-match hidden>@L["No dishes match your search. Try another word."]</p>
+    }
+</div>

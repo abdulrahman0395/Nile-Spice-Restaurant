@@ -1,0 +1,59 @@
+﻿@model DishForm
+<div class="form-grid">
+    <div class="form">
+        <partial name="_FormErrors" />
+        <div class="field-pair">
+            <div class="field">
+                <label asp-for="NameEn">@L["Dish name in English"]</label>
+                <input asp-for="NameEn" lang="en" dir="ltr">
+                <span asp-validation-for="NameEn" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="NameAr">@L["Dish name in Arabic (optional)"]</label>
+                <input asp-for="NameAr" lang="ar" dir="rtl">
+                <span asp-validation-for="NameAr" class="field__error"></span>
+            </div>
+        </div>
+        <div class="field-pair">
+            <div class="field">
+                <label asp-for="IngredientsEn">@L["Ingredients in English"]</label>
+                <textarea asp-for="IngredientsEn" rows="3" lang="en" dir="ltr"></textarea>
+                <span asp-validation-for="IngredientsEn" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="IngredientsAr">@L["Ingredients in Arabic (optional)"]</label>
+                <textarea asp-for="IngredientsAr" rows="3" lang="ar" dir="rtl"></textarea>
+                <span class="field__hint">@L["If you leave the Arabic empty, Arabic visitors see the English."]</span>
+                <span asp-validation-for="IngredientsAr" class="field__error"></span>
+            </div>
+        </div>
+        <div class="field-pair">
+            <div class="field">
+                <label asp-for="Price">@L["Price in LE"]</label>
+                <input asp-for="Price" type="number" step="1">
+                <span asp-validation-for="Price" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="CourseId">@L["Course"]</label>
+                <select asp-for="CourseId">
+                    <option value="">@L["Choose a course"]</option>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <option value="@course.Id">@course.Name.In(F.Language)</option>
+                    }
+                </select>
+                <span class="field__hint"><a class="link" href="/menu/courses">@L["Add or change courses"]</a></span>
+                <span asp-validation-for="CourseId" class="field__error"></span>
+            </div>
+        </div>
+        <partial name="_PhotoField" model="Model" />
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">@ViewData["Submit"]</button>
+            <a class="btn btn--quiet" href="/menu">@L["Cancel"]</a>
+        </div>
+    </div>
+    <aside class="preview" data-preview>
+        <span class="plate"><span class="plate__face"></span></span>
+        <p class="muted">@L["Photo preview"]</p>
+    </aside>
+</div>

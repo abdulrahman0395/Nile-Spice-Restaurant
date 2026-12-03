@@ -1,0 +1,14 @@
+﻿@model CourseForm
+<partial name="_FormErrors" />
+<div class="field-pair">
+    <div class="field">
+        <label asp-for="NameEn">@L["Course name in English"]</label>
+        <input asp-for="NameEn" lang="en" dir="ltr">
+        <span asp-validation-for="NameEn" class="field__error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="NameAr">@L["Course name in Arabic (optional)"]</label>
+        <input asp-for="NameAr" lang="ar" dir="rtl">
+        <span asp-validation-for="NameAr" class="field__error"></span>
+    </div>
+</div>

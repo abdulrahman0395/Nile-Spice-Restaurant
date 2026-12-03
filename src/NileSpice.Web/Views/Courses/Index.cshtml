@@ -1,0 +1,53 @@
+﻿@model CoursesPage
+@{
+    ViewData["Title"] = L["Courses"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/menu">@L["Back to menu"]</a>
+    <h1>@L["Courses"]</h1>
+
+    @if (Model.List.Count > 0)
+    {
+        <p class="muted">@L["The menu shows them in this order. A course with no dishes stays hidden."]</p>
+        <ol class="course-list">
+            @for (var i = 0; i < Model.List.Count; i++)
+            {
+                var course = Model.List[i];
+                var name = course.Name.In(F.Language);
+                var other = course.Name.In(F.Language == Language.Arabic ? Language.English : Language.Arabic);
+                <li class="course-row">
+                    <div>
+                        <h2><bdi>@name</bdi></h2>
+                        <p class="muted course-row__about">@if (other != name) {<bdi>@other</bdi>} <span>@F.Count("dish", course.DishCount)</span></p>
+                    </div>
+                    <div class="row-actions">
+                        <form asp-action="Move" asp-route-id="@course.Id" method="post">
+                            <button class="btn btn--quiet btn--small btn--icon" type="submit" name="up" value="true" disabled="@(i == 0)"><span aria-hidden="true">↑</span><span class="sr-only">@L["Move {0} up", name]</span></button>
+                            <button class="btn btn--quiet btn--small btn--icon" type="submit" name="up" value="false" disabled="@(i == Model.List.Count - 1)"><span aria-hidden="true">↓</span><span class="sr-only">@L["Move {0} down", name]</span></button>
+                        </form>
+                        <a class="btn btn--quiet btn--small" asp-action="Edit" asp-route-id="@course.Id">@L["Edit"]<span class="sr-only"> @name</span></a>
+                        @if (course.DishCount == 0)
+                        {
+                            <form asp-action="Delete" asp-route-id="@course.Id" method="post" data-confirm="@L["Delete {0}?", name]" data-confirm-text="@L["It has no dishes, so nothing else changes."]">
+                                <button class="btn btn--quiet-danger btn--small" type="submit">@L["Delete"]<span class="sr-only"> @name</span></button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    }
+
+    <section aria-labelledby="add-title">
+        <h2 id="add-title">@L["Add a course"]</h2>
+        <form class="form" asp-action="Add" method="post">
+            <partial name="_CourseFields" model="Model.Form" />
+            <div class="form__actions">
+                <button type="submit" class="btn btn--primary">@L["Add course"]</button>
+            </div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

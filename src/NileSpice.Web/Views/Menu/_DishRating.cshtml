@@ -1,0 +1,28 @@
+﻿@model MenuItem
+@{
+    var name = Model.Dish.Name.In(F.Language);
+}
+<div class="dish-rating" data-rating="@Model.Rating.Average.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+    <partial name="_Rating" model="Model.Rating" />
+    @if (User.IsInRole(Roles.Customer))
+    {
+        <div class="rate" role="group" aria-label="@L["Rate {0}", name]">
+            <span class="rate__label">@(Model.MyStars is null ? L["Rate it"] : L["Your rating"])</span>
+            <form class="stars" asp-action="Rate" asp-route-id="@Model.Dish.Id" method="post" data-rate-form>
+                @for (var stars = DishRating.MinStars; stars <= DishRating.MaxStars; stars++)
+                {
+                    <button class="star" type="submit" name="stars" value="@stars" aria-pressed="@(stars == Model.MyStars ? "true" : "false")" data-on="@(stars <= Model.MyStars ? "true" : "false")">
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z" /></svg>
+                        <span class="sr-only">@L["Give {0} {1}", name, F.Count("star", stars)]</span>
+                    </button>
+                }
+            </form>
+            @if (Model.MyStars is not null)
+            {
+                <form asp-action="RemoveRating" asp-route-id="@Model.Dish.Id" method="post" data-rate-form>
+                    <button class="rate__remove" type="submit">@L["Remove"]<span class="sr-only"> @L["your rating of {0}", name]</span></button>
+                </form>
+            }
+        </div>
+    }
+</div>

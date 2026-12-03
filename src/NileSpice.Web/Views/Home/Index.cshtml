@@ -1,0 +1,136 @@
+﻿@model IReadOnlyList<MenuItem>
+@{
+    var content = Site.Current;
+    var allRated = Model.All(item => item.Rating.Count > 0);
+    var phone = content.Visit.Phones.FirstOrDefault();
+    var welcome = L["اتفضلوا"].Value;
+    var welcomeIsArabic = welcome.Any(c => c is >= '؀' and <= 'ۿ');
+    // Arabic letters are narrower, so more of them fit next to the pattern.
+    var welcomeIsLong = welcome.Length > (welcomeIsArabic ? 9 : 5);
+
+    // Sunday first, the way the script counts days.
+    var week = content.Hours.Days.OrderBy(d => d.Day)
+        .Select(d => new { open = d.IsOpen, opens = d.OpensAt, closes = d.ClosesAt, name = F.Day(d.Day) });
+}
+
+<section class="hero">
+    @if (content.Welcome.Photo is { } heroPhoto)
+    {
+        <span class="hero__photo"><img src="@heroPhoto" alt="" data-photo></span>
+    }
+    else
+    {
+        <partial name="_Medallion" />
+    }
+    <div class="wrap hero__text">
+        @if (welcome.Length > 0)
+        {
+            <p class="hero__welcome @(welcomeIsLong ? "hero__welcome--long" : null)" lang="@(welcomeIsArabic ? "ar" : "en")" dir="@(welcomeIsArabic ? "rtl" : "ltr")">@welcome</p>
+        }
+        <h1>@L["Come in and eat."]</h1>
+        @if (L["Koshari, molokhia, feteer and more, cooked the Egyptian way at 42 Tahrir St, Downtown Cairo."].Value is { Length: > 0 } lead)
+        {
+            <p class="hero__lead lines">@lead</p>
+        }
+        <div class="hero__actions">
+            <a class="btn btn--turmeric" href="/menu">@L["See the menu"]</a>
+            @if (phone is not null)
+            {
+                <a class="btn btn--outline" href="tel:@PhoneLine.Dial(phone)">@L["Call"]&nbsp;<bdi dir="ltr">@phone</bdi></a>
+            }
+        </div>
+        <p class="hero__status" data-hours='@Json.Serialize(week)' hidden></p>
+        <partial name="_EditHere" model="@("/site/welcome")" />
+    </div>
+</section>
+<div class="border-strip" aria-hidden="true"></div>
+
+@if (content.Dishes.IsShown)
+{
+    <section class="band" aria-labelledby="top-title">
+        <div class="wrap">
+            <div class="band__head">
+                <h2 id="top-title">@(allRated ? L["Our top-rated dishes"] : L["From our menu"])</h2>
+                <a class="link" href="/menu">@L["See the full menu"]</a>
+            </div>
+            @if (Model.Count == 0)
+            {
+                <p class="empty lines">@L["The menu is being updated. Call us to ask what's cooking."]</p>
+            }
+            <ul class="top-dishes @(content.Dishes.Count == 3 ? null : "top-dishes--even")">
+                @foreach (var item in Model)
+                {
+                    <li class="top-dish">
+                        <partial name="_Plate" model="item.Dish.Photo" />
+                        <h3>@item.Dish.Name.In(F.Language)</h3>
+                        <p class="top-dish__meta"><span class="price">@F.Price(item.Dish.Price)</span> <partial name="_Rating" model="item.Rating" /></p>
+                        <p>@item.Dish.Ingredients.In(F.Language)</p>
+                    </li>
+                }
+            </ul>
+            <partial name="_EditHere" model="@("/site/dishes")" />
+        </div>
+    </section>
+}
+
+@if (content.Story.IsShown)
+{
+    <section id="story" class="story" aria-labelledby="story-title">
+        <img class="story__photo" src="@content.Story.Photo" alt="@L["A cook turning skewers over a charcoal grill"]" width="960" height="640" loading="lazy">
+        <div class="story__text">
+            <h2 id="story-title">@L["Our story"]</h2>
+            <p class="lines">@L["We cook the food Egyptians grow up with. Our recipes were handed down through generations, and we make every dish with love and respect for where it came from."]</p>
+            @if (L["The menu travels from the streets of Cairo to the banks of the Nile: koshari with its spices, molokhia with its herbs, and hearty feteer. Every meal comes with Egyptian hospitality."].Value is { Length: > 0 } second)
+            {
+                <p class="lines">@second</p>
+            }
+            <partial name="_EditHere" model="@("/site/story")" />
+        </div>
+    </section>
+}
+
+@if (content.Visit.IsShown)
+{
+    <section id="visit" class="band" aria-labelledby="visit-title">
+        <div class="wrap">
+            <h2 id="visit-title">@L["Visit us"]</h2>
+            <div class="visit">
+                <div>
+                    <h3>@L["Opening hours"]</h3>
+                    <table class="hours">
+                        <tbody>
+                            @foreach (var day in content.Hours.Days)
+                            {
+                                <tr data-day="@((int)day.Day)">
+                                    <th scope="row">@F.Day(day.Day)</th>
+                                    <td>@(day.IsOpen ? L["{0} to {1}", F.Time(day.OpensAt), F.Time(day.ClosesAt)] : L["Closed"])</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <partial name="_EditHere" model="@("/site/hours")" />
+                </div>
+                <div>
+                    <h3>@L["Find us"]</h3>
+                    <address>@L["42 Tahrir St"]@if (L["Downtown, Cairo"].Value is { Length: > 0 } secondLine) {<br>@secondLine}</address>
+                    @if (content.Visit.MapLink is { } map)
+                    {
+                        <a class="link" href="@map">@L["Open in Google Maps"]</a>
+                    }
+                    <partial name="_EditHere" model="@("/site/visit")" />
+                </div>
+                @if (content.Visit.Phones.Count > 0)
+                {
+                    <div>
+                        <h3>@L["Book a table"]</h3>
+                        @if (L["Call us on either number:"].Value is { Length: > 0 } call)
+                        {
+                            <p>@call</p>
+                        }
+                        <p class="phones">@foreach (var line in content.Visit.Phones) {<a href="tel:@PhoneLine.Dial(line)" dir="ltr">@line</a>}</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

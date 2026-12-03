@@ -1,0 +1,18 @@
+﻿@model CourseForm
+@{
+    ViewData["Title"] = L["Edit course"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/menu/courses">@L["Back to courses"]</a>
+    <h1>@L["Edit course"]</h1>
+    <form class="form" asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+        <partial name="_CourseFields" model="Model" />
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">@L["Save changes"]</button>
+            <a class="btn btn--quiet" href="/menu/courses">@L["Cancel"]</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

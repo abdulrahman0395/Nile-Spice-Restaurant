@@ -1,0 +1,15 @@
+﻿@model DishForm
+@{
+    ViewData["Title"] = L["Edit dish"].Value;
+    ViewData["Submit"] = L["Save changes"].Value;
+}
+<div class="wrap page">
+    <a class="link back" href="/menu">@L["Back to menu"]</a>
+    <h1>@L["Edit dish"]</h1>
+    <form asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" enctype="multipart/form-data">
+        <partial name="_DishForm" model="Model" />
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

@@ -1,0 +1,17 @@
+@using System.Text.RegularExpressions
+@model string
+@{
+    ViewData["Title"] = L["Photo credits"].Value;
+}
+<div class="wrap page page--narrow">
+    <h1>@L["Photo credits"]</h1>
+    <div class="credits" lang="en" dir="ltr">
+        @foreach (var part in Regex.Split(Model, @"(https?://\S+)"))
+        {
+            if (part.StartsWith("http"))
+            {<a class="link" href="@part" rel="nofollow">@part</a>}
+            else
+            {@part}
+        }
+    </div>
+</div>
