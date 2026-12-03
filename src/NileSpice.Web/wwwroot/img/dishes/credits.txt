@@ -1,0 +1,73 @@
+﻿All photos come from Wikimedia Commons. They were resized, and the dish photos were cropped to a square.
+
+koshari.jpg
+  Title: Egyptian food Koshary.jpg
+  Author: Dina Said
+  License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+  Source: https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg
+
+molokhia.jpg
+  Title: Molokheya hi res.JPG
+  Author: Yosi I
+  License: CC BY 2.5 https://creativecommons.org/licenses/by/2.5
+  Source: https://commons.wikimedia.org/wiki/File:Molokheya_hi_res.JPG
+
+feteer.jpg
+  Title: Fatir 013, Lion Village.JPG
+  Author: لا روسا
+  License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+  Source: https://commons.wikimedia.org/wiki/File:Fatir_013,_Lion_Village.JPG
+
+hawawshi.jpg
+  Title: Hawawshi Main 1 Mohamed Moheyeldin.jpg
+  Author: Mohamed Moheyeldin
+  License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+  Source: https://commons.wikimedia.org/wiki/File:Hawawshi_Main_1_Mohamed_Moheyeldin.jpg
+
+ful.jpg
+  Title: Ful Medames.JPG
+  Author: Miansari66
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Ful_Medames.JPG
+
+om-ali.jpg
+  Title: Om ali.jpg
+  Author: Mkevy
+  License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+  Source: https://commons.wikimedia.org/wiki/File:Om_ali.jpg
+
+basbousa.jpg
+  Title: Basboosa.jpg
+  Author: stu_spivack
+  License: CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0
+  Source: https://commons.wikimedia.org/wiki/File:Basboosa.jpg
+
+macarona-bechamel.jpg
+  Title: Macarona bechamel.jpg
+  Author: Zebi2424
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Macarona_bechamel.jpg
+
+hamam-mahshi.jpg
+  Title: Hamam mahshi.jpg
+  Author: medea_material
+  License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+  Source: https://commons.wikimedia.org/wiki/File:Hamam_mahshi.jpg
+
+kofta.jpg
+  Title: Koftet-el-hati.jpg
+  Author: Turnopoems
+  License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+  Source: https://commons.wikimedia.org/wiki/File:Koftet-el-hati.jpg
+
+karkadeh.jpg
+  Title: A glass of hibiscus tea 02.jpg
+  Author: claralieu
+  License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+  Source: https://commons.wikimedia.org/wiki/File:A_glass_of_hibiscus_tea_02.jpg
+
+grill.jpg, the photo in our story
+  Title: Grilled Kofta.jpg
+  Author: Mona Abo-Abda
+  License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+  Source: https://commons.wikimedia.org/wiki/File:Grilled_Kofta.jpg
