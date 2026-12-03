@@ -150,6 +150,7 @@
   <data name="Password again" xml:space="preserve"><value>الباسورد تاني</value></data>
   <data name="At least 8 characters" xml:space="preserve"><value>٨ حروف على الأقل</value></data>
   <data name="New password (optional)" xml:space="preserve"><value>باسورد جديد (اختياري)</value></data>
+  <data name="Only needed to change your email." xml:space="preserve"><value>محتاجه بس لو هتغيّر الإيميل.</value></data>
   <data name="Leave empty to keep the current one. At least 8 characters." xml:space="preserve"><value>سيبه فاضي لو مش عايز تغيّره. ٨ حروف على الأقل.</value></data>
   <data name="{0} added to the team." xml:space="preserve"><value>{0} انضم للفريق.</value></data>
   <data name="{0}: details saved." xml:space="preserve"><value>بيانات {0} اتحفظت.</value></data>

@@ -58,6 +58,10 @@ public sealed class EditPersonForm : PersonForm
     [DataType(DataType.Password)]
     public string? NewPassword { get; set; }
 
+    /// <summary>For admins who change their own email.</summary>
+    [DataType(DataType.Password)]
+    public string? CurrentPassword { get; set; }
+
     public static EditPersonForm From(UserDto user) => new()
     {
         FullName = user.FullName,

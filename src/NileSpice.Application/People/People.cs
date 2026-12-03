@@ -21,10 +21,14 @@ public sealed record AddPersonCommand(
     public TrackedAction Describe(Result result) => new(ActivityKind.AddPerson, Subject: FullName);
 }
 
-/// <summary>Leave <see cref="NewPassword"/> empty to keep the current password.</summary>
+/// <summary>
+/// Leave <see cref="NewPassword"/> empty to keep the current password. <see cref="CurrentPassword"/> is only for admins who
+/// change their own email.
+/// </summary>
 [RequireSignIn(Roles.Admin)]
 public sealed record EditPersonCommand(
-    int Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null)
+    int Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null,
+    string? CurrentPassword = null)
     : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditPerson, Subject: FullName);
@@ -59,6 +63,7 @@ public static class PeopleErrors
 {
     public static readonly Error Yourself = Error.Conflict("person.yourself");
     public static readonly Error OwnPassword = Error.Conflict("person.own-password");
+    public static readonly Error OwnEmail = Error.Conflict("person.own-email", "Email");
     public static readonly Error UnknownRole = new("person.role.unknown", "Role");
     public static readonly Error NoLongerAdmin = Error.Forbidden("forbidden");
 }
@@ -158,6 +163,13 @@ internal sealed class EditPersonHandler(IUserAccounts users, ISignInService sign
 
         var person = await users.FindAsync(request.Id, cancellationToken);
         if (person is null) return Result.Failure(AccountErrors.NotFound);
+
+        // So does their own email: whoever gets the emails can ask for a new password.
+        if (isMe && !string.Equals(request.Email.Trim(), person.Email, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!person.HasPassword) return Result.Failure(PeopleErrors.OwnEmail);
+            if (!await users.CheckPasswordAsync(request.Id, request.CurrentPassword, cancellationToken)) return Result.Failure(AccountErrors.CurrentPasswordWrong);
+        }
 
         var updated = await photo.ApplyAsync(request.Upload, request.Photo, person.Photo, link =>
         {

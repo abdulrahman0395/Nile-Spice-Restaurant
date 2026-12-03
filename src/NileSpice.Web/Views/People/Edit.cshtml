@@ -28,6 +28,18 @@
                 <span asp-validation-for="NewPassword" class="field__error"></span>
             </div>
         }
+        else
+        {
+            <div class="field">
+                <label asp-for="CurrentPassword">@L["Current password"]</label>
+                <span class="password">
+                    <input asp-for="CurrentPassword" autocomplete="current-password" dir="ltr">
+                    <partial name="_ShowPassword" />
+                </span>
+                <span class="field__hint">@L["Only needed to change your email."]</span>
+                <span asp-validation-for="CurrentPassword" class="field__error"></span>
+            </div>
+        }
         <div class="form__actions">
             <button type="submit" class="btn btn--primary">@L["Save changes"]</button>
             <a class="btn btn--quiet" href="/dashboard/users/@id">@L["Cancel"]</a>

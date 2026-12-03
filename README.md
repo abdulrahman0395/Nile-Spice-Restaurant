@@ -51,7 +51,7 @@ The photos the site came with may only be used if their makers are named. Keep t
 
 ### Accounts
 
-An admin can't lock, delete or change the role of their own account, so one admin always stays. Their own password changes only from their profile, where the current one is needed. Locking, deleting or changing a role ends the person's open sessions within a minute, and they can't change anything in that minute. Only an admin can end a lock an admin made. A new password does not.
+An admin can't lock, delete or change the role of their own account, so one admin always stays. Their own password changes only from their profile, where the current one is needed. Changing their own email needs the current password too. Locking, deleting or changing a role ends the person's open sessions within a minute, and they can't change anything in that minute. Only an admin can end a lock an admin made. A new password does not.
 
 ### Photos
 

@@ -159,6 +159,38 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     }
 
     [Fact]
+    public async Task An_admins_own_email_needs_their_password()
+    {
+        var email = NewEmail();
+        await Add(await site.OpenAsAdmin(), email, "Admin");
+        var id = await IdOf(email);
+        var admin = await site.OpenAs(email, Password);
+        var edit = $"/dashboard/users/{id}/edit";
+        var other = NewEmail();
+
+        foreach (var password in new[] { "", "wrong horse" })
+        {
+            Assert.Equal(["This is not your current password"], (await admin.Fill(edit, ("Email", other), ("CurrentPassword", password))).Errors);
+        }
+
+        // The rest doesn't, and capitals don't make it another email.
+        Assert.Equal($"/dashboard/users/{id}", (await admin.Fill(edit, ("FullName", "Boss Two"), ("Email", email.ToUpperInvariant()))).Location);
+        Assert.Equal(id, await IdOf(email));
+
+        Assert.Equal($"/dashboard/users/{id}", (await admin.Fill(edit, ("Email", other), ("CurrentPassword", Password))).Location);
+        Assert.Equal(id, await IdOf(other));
+        Assert.Equal("Welcome, Boss Two", (await admin.Get("/staff")).Heading);
+
+        // Only Google, so there is no password to ask for yet.
+        await site.Db(db => db.Users.Where(u => u.Id == id).ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, (string?)null)));
+        Assert.Equal(["Add a password from your profile first. Then you can change your email."], (await admin.Fill(edit, ("Email", email))).Errors);
+
+        // Another person's page has no such field.
+        Assert.Null((await admin.Get($"/dashboard/users/{await IdOf(Site.Employee)}/edit")).Html.QuerySelector("[name=CurrentPassword]"));
+        await site.RemovePerson(other);
+    }
+
+    [Fact]
     public async Task Nobody_can_shut_themselves_out()
     {
         var admin = await site.OpenAsAdmin();

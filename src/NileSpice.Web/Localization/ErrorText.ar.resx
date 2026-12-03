@@ -48,6 +48,7 @@
   <data name="account.unknown" xml:space="preserve"><value>حصلت مشكلة. جرّب تاني.</value></data>
   <data name="account.blocked" xml:space="preserve"><value>الحساب ده مقفول. كلّم المطعم عشان يفتحه.</value></data>
   <data name="person.yourself" xml:space="preserve"><value>تقدر تعمل كده لحسابات تانية بس، مش لحسابك.</value></data>
+  <data name="person.own-email" xml:space="preserve"><value>ضيف باسورد من صفحة حسابي الأول، وبعدها تقدر تغيّر الإيميل.</value></data>
   <data name="person.own-password" xml:space="preserve"><value>غيّر الباسورد بتاعك من صفحة حسابي.</value></data>
   <data name="person.role.unknown" xml:space="preserve"><value>اختار الدور</value></data>
   <data name="hours.days" xml:space="preserve"><value>الأسبوع مش كامل. افتح الصفحة دي تاني.</value></data>

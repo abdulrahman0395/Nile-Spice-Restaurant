@@ -50,7 +50,8 @@ public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> te
         if (!ModelState.IsValid) return View(form);
 
         var result = await Sender.Send(
-            new EditPersonCommand(id, form.FullName, form.Email, form.BirthDate, form.Photo, form.NewPassword, form.Phone, form.Upload()), cancellationToken);
+            new EditPersonCommand(id, form.FullName, form.Email, form.BirthDate, form.Photo, form.NewPassword, form.Phone, form.Upload(), form.CurrentPassword),
+            cancellationToken);
         if (result.IsFailure)
         {
             if (Refusal(result) is { } refusal) return refusal;

@@ -36,6 +36,8 @@ public interface IUserAccounts
     /// <summary>Changes the password, or sets the first one when the account has none.</summary>
     Task<Result> ChangePasswordAsync(int id, string? currentPassword, string newPassword, CancellationToken cancellationToken);
 
+    Task<bool> CheckPasswordAsync(int id, string? password, CancellationToken cancellationToken);
+
     /// <summary>Replaces the password without knowing the old one. For admins.</summary>
     Task<Result> ReplacePasswordAsync(int id, string newPassword, CancellationToken cancellationToken);
 }

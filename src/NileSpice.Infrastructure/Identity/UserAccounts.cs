@@ -131,6 +131,9 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return result.ToResult();
     }
 
+    public async Task<bool> CheckPasswordAsync(int id, string? password, CancellationToken cancellationToken) =>
+        await GetAsync(id) is { } user && await users.CheckPasswordAsync(user, password ?? "");
+
     public async Task<Result> ReplacePasswordAsync(int id, string newPassword, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
