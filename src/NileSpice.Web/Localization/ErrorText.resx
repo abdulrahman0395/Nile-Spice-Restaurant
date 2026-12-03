@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="forbidden" xml:space="preserve"><value>You don't have permission to do that.</value></data>
+  <data name="dish.name.required" xml:space="preserve"><value>Enter the dish name in English</value></data>
+  <data name="dish.name.too-long" xml:space="preserve"><value>The dish name is too long</value></data>
+  <data name="dish.ingredients.required" xml:space="preserve"><value>Enter the ingredients in English</value></data>
+  <data name="dish.ingredients.too-long" xml:space="preserve"><value>The ingredients are too long</value></data>
+  <data name="dish.price.range" xml:space="preserve"><value>This price is out of range</value></data>
+  <data name="dish.course.invalid" xml:space="preserve"><value>Choose a course</value></data>
+  <data name="course.name.required" xml:space="preserve"><value>Enter the course name in English</value></data>
+  <data name="course.name.too-long" xml:space="preserve"><value>The course name is too long</value></data>
+  <data name="course.name.taken" xml:space="preserve"><value>There is already a course with this name</value></data>
+  <data name="course.not-found" xml:space="preserve"><value>This course was not found.</value></data>
+  <data name="course.in-use" xml:space="preserve"><value>This course still has dishes. Move or delete them first.</value></data>
+  <data name="photo.required" xml:space="preserve"><value>Add a photo</value></data>
+  <data name="photo.too-big" xml:space="preserve"><value>This photo is bigger than 10 MB. Choose a smaller one.</value></data>
+  <data name="photo.too-many-pixels" xml:space="preserve"><value>This photo is too large. Choose a smaller one.</value></data>
+  <data name="photo.unreadable" xml:space="preserve"><value>This file isn't a photo we can open. Use a JPG, PNG or WebP photo.</value></data>
+  <data name="person.phone.invalid" xml:space="preserve"><value>Enter a mobile number like 01012345678, or start with + and the country code</value></data>
+  <data name="dish.rating.range" xml:space="preserve"><value>Choose from 1 to 5 stars.</value></data>
+  <data name="dish.not-found" xml:space="preserve"><value>This dish was not found.</value></data>
+  <data name="photo.invalid" xml:space="preserve"><value>Enter a web address that starts with https://, or a path that starts with /</value></data>
+  <data name="person.name.required" xml:space="preserve"><value>Enter a name</value></data>
+  <data name="person.name.too-long" xml:space="preserve"><value>The name is too long</value></data>
+  <data name="person.birth-date.required" xml:space="preserve"><value>Enter a date of birth</value></data>
+  <data name="person.birth-date.range" xml:space="preserve"><value>This date of birth can't be right</value></data>
+  <data name="employee.not-found" xml:space="preserve"><value>This employee was not found.</value></data>
+  <data name="account.not-found" xml:space="preserve"><value>This account was not found.</value></data>
+  <data name="account.email.required" xml:space="preserve"><value>Enter an email</value></data>
+  <data name="account.email.invalid" xml:space="preserve"><value>Enter a valid email</value></data>
+  <data name="account.email.taken" xml:space="preserve"><value>This email already has an account</value></data>
+  <data name="account.password.required" xml:space="preserve"><value>Enter a password</value></data>
+  <data name="account.password.short" xml:space="preserve"><value>Use at least 8 characters</value></data>
+  <data name="account.password.long" xml:space="preserve"><value>Use at most 128 characters</value></data>
+  <data name="account.password.wrong" xml:space="preserve"><value>This is not your current password</value></data>
+  <data name="account.sign-in.failed" xml:space="preserve"><value>The email or password is wrong.</value></data>
+  <data name="account.locked" xml:space="preserve"><value>Too many wrong tries. Wait 10 minutes, then try again.</value></data>
+  <data name="account.reset.invalid" xml:space="preserve"><value>This link is too old or was already used. Get a new one below.</value></data>
+  <data name="account.external.failed" xml:space="preserve"><value>That sign-in didn't finish. Try again.</value></data>
+  <data name="account.external.taken" xml:space="preserve"><value>That account is already connected to another profile.</value></data>
+  <data name="account.external.email-taken" xml:space="preserve"><value>This email already has an account. Sign in with its password, then connect from your profile.</value></data>
+  <data name="account.external.unconfirmed" xml:space="preserve"><value>That account has no confirmed email. Create an account with a password instead.</value></data>
+  <data name="account.external.last" xml:space="preserve"><value>Add a password first, or you could not sign in again.</value></data>
+  <data name="account.unknown" xml:space="preserve"><value>Something went wrong. Try again.</value></data>
+  <data name="account.blocked" xml:space="preserve"><value>This account is locked. Ask the restaurant to open it.</value></data>
+  <data name="person.yourself" xml:space="preserve"><value>You can only do this to other accounts, not your own.</value></data>
+  <data name="person.own-password" xml:space="preserve"><value>Change your own password from your profile.</value></data>
+  <data name="person.role.unknown" xml:space="preserve"><value>Choose a role</value></data>
+  <data name="hours.days" xml:space="preserve"><value>The week is not complete. Open this page again.</value></data>
+  <data name="hours.time.required" xml:space="preserve"><value>Choose a time</value></data>
+  <data name="hours.overlap" xml:space="preserve"><value>This runs into the next day. Choose an earlier time.</value></data>
+  <data name="color.invalid" xml:space="preserve"><value>Choose a color</value></data>
+  <data name="color.too-light" xml:space="preserve"><value>This is too light to read. Choose a darker one.</value></data>
+  <data name="color.too-dark" xml:space="preserve"><value>This is too dark for the text on it. Choose a lighter one.</value></data>
+  <data name="color.too-close" xml:space="preserve"><value>This looks too much like the main color. Choose a lighter one.</value></data>
+  <data name="font.unknown" xml:space="preserve"><value>Choose one from the list</value></data>
+  <data name="word.not-found" xml:space="preserve"><value>This text was not found.</value></data>
+  <data name="word.required" xml:space="preserve"><value>Write something here</value></data>
+  <data name="word.too-long" xml:space="preserve"><value>Use at most 1000 characters</value></data>
+  <data name="word.placeholders" xml:space="preserve"><value>Keep the parts in curly brackets, such as {0}, and add no others</value></data>
+  <data name="dishes.count.range" xml:space="preserve"><value>Choose from 1 to 12 dishes</value></data>
+  <data name="link.invalid" xml:space="preserve"><value>Enter a link that starts with https://</value></data>
+  <data name="line.too-many" xml:space="preserve"><value>Use at most 4 numbers</value></data>
+  <data name="line.invalid" xml:space="preserve"><value>Enter a phone number, for example 0237022421 or 19019</value></data>
+  <data name="credits.too-long" xml:space="preserve"><value>Use at most 20,000 characters</value></data>
+</root>

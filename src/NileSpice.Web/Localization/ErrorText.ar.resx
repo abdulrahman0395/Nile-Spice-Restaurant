@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="forbidden" xml:space="preserve"><value>معندكش صلاحية تعمل كده.</value></data>
+  <data name="dish.name.required" xml:space="preserve"><value>اكتب اسم الطبق بالإنجليزي</value></data>
+  <data name="dish.name.too-long" xml:space="preserve"><value>اسم الطبق طويل أوي</value></data>
+  <data name="dish.ingredients.required" xml:space="preserve"><value>اكتب المكونات بالإنجليزي</value></data>
+  <data name="dish.ingredients.too-long" xml:space="preserve"><value>المكونات طويلة أوي</value></data>
+  <data name="dish.price.range" xml:space="preserve"><value>السعر ده مش مسموح بيه</value></data>
+  <data name="dish.course.invalid" xml:space="preserve"><value>اختار القسم</value></data>
+  <data name="course.name.required" xml:space="preserve"><value>اكتب اسم القسم بالإنجليزي</value></data>
+  <data name="course.name.too-long" xml:space="preserve"><value>اسم القسم طويل أوي</value></data>
+  <data name="course.name.taken" xml:space="preserve"><value>فيه قسم بالاسم ده قبل كده</value></data>
+  <data name="course.not-found" xml:space="preserve"><value>القسم ده مش موجود.</value></data>
+  <data name="course.in-use" xml:space="preserve"><value>القسم ده لسه فيه أطباق. انقلها أو امسحها الأول.</value></data>
+  <data name="photo.required" xml:space="preserve"><value>حط صورة</value></data>
+  <data name="photo.too-big" xml:space="preserve"><value>الصورة دي أكبر من ١٠ ميجا. اختار صورة أصغر.</value></data>
+  <data name="photo.too-many-pixels" xml:space="preserve"><value>أبعاد الصورة دي كبيرة أوي. اختار صورة أصغر.</value></data>
+  <data name="photo.unreadable" xml:space="preserve"><value>الملف ده مش صورة نعرف نفتحها. استخدم صورة JPG أو PNG أو WebP.</value></data>
+  <data name="person.phone.invalid" xml:space="preserve"><value>اكتب رقم موبايل زي 01012345678، أو ابدأ بعلامة + وكود البلد</value></data>
+  <data name="dish.rating.range" xml:space="preserve"><value>اختار من نجمة لـ ٥ نجوم.</value></data>
+  <data name="dish.not-found" xml:space="preserve"><value>الطبق ده مش موجود.</value></data>
+  <data name="photo.invalid" xml:space="preserve"><value>اكتب لينك بيبدأ بـ https:// أو مسار بيبدأ بـ /</value></data>
+  <data name="person.name.required" xml:space="preserve"><value>اكتب الاسم</value></data>
+  <data name="person.name.too-long" xml:space="preserve"><value>الاسم طويل أوي</value></data>
+  <data name="person.birth-date.required" xml:space="preserve"><value>اختار تاريخ الميلاد</value></data>
+  <data name="person.birth-date.range" xml:space="preserve"><value>تاريخ الميلاد ده مش مظبوط</value></data>
+  <data name="employee.not-found" xml:space="preserve"><value>الموظف ده مش موجود.</value></data>
+  <data name="account.not-found" xml:space="preserve"><value>الحساب ده مش موجود.</value></data>
+  <data name="account.email.required" xml:space="preserve"><value>اكتب الإيميل</value></data>
+  <data name="account.email.invalid" xml:space="preserve"><value>اكتب إيميل مظبوط</value></data>
+  <data name="account.email.taken" xml:space="preserve"><value>الإيميل ده ليه حساب قبل كده</value></data>
+  <data name="account.password.required" xml:space="preserve"><value>اكتب باسورد</value></data>
+  <data name="account.password.short" xml:space="preserve"><value>أقل حاجة ٨ حروف</value></data>
+  <data name="account.password.long" xml:space="preserve"><value>أقصى حاجة ١٢٨ حرف</value></data>
+  <data name="account.password.wrong" xml:space="preserve"><value>ده مش الباسورد الحالي بتاعك</value></data>
+  <data name="account.sign-in.failed" xml:space="preserve"><value>الإيميل أو الباسورد غلط.</value></data>
+  <data name="account.locked" xml:space="preserve"><value>جرّبت غلط كتير. استنى ١٠ دقايق وجرّب تاني.</value></data>
+  <data name="account.reset.invalid" xml:space="preserve"><value>اللينك ده قديم أو اتستخدم قبل كده. اطلب لينك جديد من تحت.</value></data>
+  <data name="account.external.failed" xml:space="preserve"><value>تسجيل الدخول ماكملش. جرّب تاني.</value></data>
+  <data name="account.external.taken" xml:space="preserve"><value>الحساب ده مربوط بحد تاني.</value></data>
+  <data name="account.external.email-taken" xml:space="preserve"><value>الإيميل ده ليه حساب قبل كده. سجّل دخول بالباسورد بتاعه، وبعدين اربط الحساب من صفحة حسابي.</value></data>
+  <data name="account.external.unconfirmed" xml:space="preserve"><value>إيميل الحساب ده لسه متأكدش. اعمل حساب بباسورد بدل كده.</value></data>
+  <data name="account.external.last" xml:space="preserve"><value>ضيف باسورد الأول، عشان تعرف تدخل تاني.</value></data>
+  <data name="account.unknown" xml:space="preserve"><value>حصلت مشكلة. جرّب تاني.</value></data>
+  <data name="account.blocked" xml:space="preserve"><value>الحساب ده مقفول. كلّم المطعم عشان يفتحه.</value></data>
+  <data name="person.yourself" xml:space="preserve"><value>تقدر تعمل كده لحسابات تانية بس، مش لحسابك.</value></data>
+  <data name="person.own-password" xml:space="preserve"><value>غيّر الباسورد بتاعك من صفحة حسابي.</value></data>
+  <data name="person.role.unknown" xml:space="preserve"><value>اختار الدور</value></data>
+  <data name="hours.days" xml:space="preserve"><value>الأسبوع مش كامل. افتح الصفحة دي تاني.</value></data>
+  <data name="hours.time.required" xml:space="preserve"><value>اختار معاد</value></data>
+  <data name="hours.overlap" xml:space="preserve"><value>المعاد ده داخل في مواعيد اليوم اللي بعده. اختار معاد بدري شوية.</value></data>
+  <data name="color.invalid" xml:space="preserve"><value>اختار لون</value></data>
+  <data name="color.too-light" xml:space="preserve"><value>اللون ده فاتح قوي ومش هيتقري. اختار لون أغمق.</value></data>
+  <data name="color.too-dark" xml:space="preserve"><value>اللون ده غامق قوي على الكلام اللي فوقه. اختار لون أفتح.</value></data>
+  <data name="color.too-close" xml:space="preserve"><value>اللون ده قريب قوي من اللون الأساسي. اختار لون أفتح.</value></data>
+  <data name="font.unknown" xml:space="preserve"><value>اختار من القايمة</value></data>
+  <data name="word.not-found" xml:space="preserve"><value>الكلام ده مش موجود.</value></data>
+  <data name="word.required" xml:space="preserve"><value>اكتب حاجة هنا</value></data>
+  <data name="word.too-long" xml:space="preserve"><value>أقصى حاجة ١٠٠٠ حرف</value></data>
+  <data name="word.placeholders" xml:space="preserve"><value>سيب اللي بين الأقواس زي {0} زي ما هو، ومتزوّدش غيره</value></data>
+  <data name="dishes.count.range" xml:space="preserve"><value>اختار من طبق لـ ١٢ طبق</value></data>
+  <data name="link.invalid" xml:space="preserve"><value>اكتب لينك أوله https://</value></data>
+  <data name="line.too-many" xml:space="preserve"><value>أقصى حاجة ٤ أرقام</value></data>
+  <data name="line.invalid" xml:space="preserve"><value>اكتب رقم تليفون مظبوط، زي 0237022421 أو 19019</value></data>
+  <data name="credits.too-long" xml:space="preserve"><value>أقصى حاجة ٢٠ ألف حرف</value></data>
+</root>

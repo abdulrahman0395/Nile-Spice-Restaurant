@@ -1,0 +1,480 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nile &amp; Spice" xml:space="preserve"><value>نايل آند سبايس</value></data>
+  <data name="Nile &amp; Spice, Egyptian restaurant in Cairo" xml:space="preserve"><value>نايل آند سبايس، مطعم مصري في القاهرة</value></data>
+  <data name="Egyptian restaurant at 42 Tahrir St, Downtown Cairo. Koshari, molokhia, feteer and more." xml:space="preserve"><value>مطعم مصري في ٤٢ شارع التحرير، وسط البلد، القاهرة. كشري وملوخية وفطير وحاجات تانية كتير.</value></data>
+  <data name="Skip to content" xml:space="preserve"><value>روح للمحتوى على طول</value></data>
+  <data name="Navigation" xml:space="preserve"><value>التنقل</value></data>
+  <data name="Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Menu" xml:space="preserve"><value>المنيو</value></data>
+  <data name="Our menu" xml:space="preserve"><value>المنيو بتاعنا</value></data>
+  <data name="Team" xml:space="preserve"><value>الفريق</value></data>
+  <data name="Our story" xml:space="preserve"><value>حكايتنا</value></data>
+  <data name="Visit us" xml:space="preserve"><value>تعالى زورنا</value></data>
+  <data name="Profile" xml:space="preserve"><value>حسابي</value></data>
+  <data name="Sign in" xml:space="preserve"><value>سجّل دخول</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>اقفل</value></data>
+  <data name="Photo credits" xml:space="preserve"><value>الصور دي لمين</value></data>
+  <data name="Design by Abdulrahman Anwar" xml:space="preserve"><value>تصميم Abdulrahman Anwar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Delete" xml:space="preserve"><value>امسح</value></data>
+  <data name="Edit" xml:space="preserve"><value>عدّل</value></data>
+  <data name="View" xml:space="preserve"><value>شوف</value></data>
+  <data name="Add" xml:space="preserve"><value>ضيف</value></data>
+  <data name="Change" xml:space="preserve"><value>غيّر</value></data>
+  <data name="Open now, until {0}" xml:space="preserve"><value>فاتحين دلوقتي لحد {0}</value></data>
+  <data name="Closed now, opens today at {0}" xml:space="preserve"><value>قافلين دلوقتي، هنفتح النهارده الساعة {0}</value></data>
+  <data name="Closed now, opens tomorrow at {0}" xml:space="preserve"><value>قافلين دلوقتي، هنفتح بكرة الساعة {0}</value></data>
+  <data name="Come in and eat." xml:space="preserve"><value>السفرة جاهزة.</value></data>
+  <data name="Koshari, molokhia, feteer and more, cooked the Egyptian way at 42 Tahrir St, Downtown Cairo." xml:space="preserve"><value>كشري وملوخية وفطير وحاجات تانية كتير، بطعم البيت المصري، في ٤٢ شارع التحرير، وسط البلد، القاهرة.</value></data>
+  <data name="See the menu" xml:space="preserve"><value>شوف المنيو</value></data>
+  <data name="Call" xml:space="preserve"><value>كلّمنا</value></data>
+  <data name="Our top-rated dishes" xml:space="preserve"><value>أكتر أطباق عجبت الناس</value></data>
+  <data name="See the full menu" xml:space="preserve"><value>شوف المنيو كله</value></data>
+  <data name="The menu is being updated. Call us to ask what's cooking." xml:space="preserve"><value>بنحدّث المنيو دلوقتي. كلّمنا واسأل عندنا إيه النهارده.</value></data>
+  <data name="A cook turning skewers over a charcoal grill" xml:space="preserve"><value>طبّاخ بيقلّب الأسياخ على شواية فحم</value></data>
+  <data name="We cook the food Egyptians grow up with. Our recipes were handed down through generations, and we make every dish with love and respect for where it came from." xml:space="preserve"><value>بنطبخ الأكل اللي المصريين اتربّوا عليه. وصفاتنا وارثينها جيل ورا جيل، وبنعمل كل طبق بحب وبنحترم أصله.</value></data>
+  <data name="The menu travels from the streets of Cairo to the banks of the Nile: koshari with its spices, molokhia with its herbs, and hearty feteer. Every meal comes with Egyptian hospitality." xml:space="preserve"><value>المنيو بتاعنا بياخدك من شوارع القاهرة لشط النيل: كشري بتوابله، وملوخية بخضرتها، وفطير يشبّع. ومع كل أكلة كرم الضيافة المصري.</value></data>
+  <data name="Opening hours" xml:space="preserve"><value>مواعيدنا</value></data>
+  <data name="{0} to {1}" xml:space="preserve"><value>من {0} لحد {1}</value></data>
+  <data name="Find us" xml:space="preserve"><value>مكاننا</value></data>
+  <data name="42 Tahrir St" xml:space="preserve"><value>٤٢ شارع التحرير</value></data>
+  <data name="Downtown, Cairo" xml:space="preserve"><value>وسط البلد، القاهرة</value></data>
+  <data name="Open in Google Maps" xml:space="preserve"><value>افتح على خرايط جوجل</value></data>
+  <data name="Book a table" xml:space="preserve"><value>احجز ترابيزة</value></data>
+  <data name="Call us on either number:" xml:space="preserve"><value>كلّمنا على أي رقم من دول:</value></data>
+  <data name="Rated" xml:space="preserve"><value>التقييم</value></data>
+  <data name="No ratings yet" xml:space="preserve"><value>لسه محدش قيّمه</value></data>
+  <data name="Rate {0}" xml:space="preserve"><value>قيّم {0}</value></data>
+  <data name="Rate it" xml:space="preserve"><value>قيّمه</value></data>
+  <data name="Your rating" xml:space="preserve"><value>تقييمك</value></data>
+  <data name="Give {0} {1}" xml:space="preserve"><value>إدّي {0} {1}</value></data>
+  <data name="Remove" xml:space="preserve"><value>شيله</value></data>
+  <data name="your rating of {0}" xml:space="preserve"><value>تقييمك لـ {0}</value></data>
+  <data name="Your rating is saved." xml:space="preserve"><value>تقييمك اتحفظ.</value></data>
+  <data name="Your rating is removed." xml:space="preserve"><value>تقييمك اتشال.</value></data>
+  <data name="Sign in to rate the dishes you tried" xml:space="preserve"><value>سجّل دخول وقيّم الأطباق اللي جرّبتها</value></data>
+  <data name="From our menu" xml:space="preserve"><value>من المنيو بتاعنا</value></data>
+  <data name="Add a dish" xml:space="preserve"><value>ضيف طبق</value></data>
+  <data name="No dishes yet. Add the first one and guests will see it here." xml:space="preserve"><value>لسه مفيش أطباق. ضيف أول طبق والضيوف هيشوفوه هنا.</value></data>
+  <data name="Search" xml:space="preserve"><value>دوّر</value></data>
+  <data name="Try koshari or garlic" xml:space="preserve"><value>جرّب كشري أو توم</value></data>
+  <data name="Sort by" xml:space="preserve"><value>رتّب حسب</value></data>
+  <data name="Menu order" xml:space="preserve"><value>ترتيب المنيو</value></data>
+  <data name="Highest rated" xml:space="preserve"><value>الأعلى تقييم</value></data>
+  <data name="Lowest price" xml:space="preserve"><value>الأرخص</value></data>
+  <data name="Highest price" xml:space="preserve"><value>الأغلى</value></data>
+  <data name="Delete {0}?" xml:space="preserve"><value>تمسح {0}؟</value></data>
+  <data name="It will disappear from the menu. You can't undo this." xml:space="preserve"><value>هيتشال من المنيو، ومش هتعرف ترجّعه.</value></data>
+  <data name="No dishes match your search. Try another word." xml:space="preserve"><value>مفيش أطباق زي اللي بتدوّر عليه. جرّب كلمة تانية.</value></data>
+  <data name="Dish name in English" xml:space="preserve"><value>اسم الطبق بالإنجليزي</value></data>
+  <data name="Dish name in Arabic (optional)" xml:space="preserve"><value>اسم الطبق بالعربي (اختياري)</value></data>
+  <data name="Ingredients in English" xml:space="preserve"><value>المكونات بالإنجليزي</value></data>
+  <data name="Ingredients in Arabic (optional)" xml:space="preserve"><value>المكونات بالعربي (اختياري)</value></data>
+  <data name="If you leave the Arabic empty, Arabic visitors see the English." xml:space="preserve"><value>لو سبت العربي فاضي، اللي فاتحين الموقع بالعربي هيشوفوا الإنجليزي.</value></data>
+  <data name="Price in LE" xml:space="preserve"><value>السعر بالجنيه</value></data>
+  <data name="Course" xml:space="preserve"><value>القسم</value></data>
+  <data name="Choose a course" xml:space="preserve"><value>اختار القسم</value></data>
+  <data name="Courses" xml:space="preserve"><value>أقسام المنيو</value></data>
+  <data name="Add or change courses" xml:space="preserve"><value>ضيف أو عدّل الأقسام</value></data>
+  <data name="Add a course" xml:space="preserve"><value>ضيف قسم</value></data>
+  <data name="{0} added. It shows on the menu once it has a dish." xml:space="preserve"><value>{0} اتضاف. هيظهر في المنيو أول ما يبقى فيه طبق.</value></data>
+  <data name="Add course" xml:space="preserve"><value>ضيف القسم</value></data>
+  <data name="Edit course" xml:space="preserve"><value>عدّل القسم</value></data>
+  <data name="Back to courses" xml:space="preserve"><value>ارجع للأقسام</value></data>
+  <data name="Course name in English" xml:space="preserve"><value>اسم القسم بالإنجليزي</value></data>
+  <data name="Course name in Arabic (optional)" xml:space="preserve"><value>اسم القسم بالعربي (اختياري)</value></data>
+  <data name="Enter the course name in English" xml:space="preserve"><value>اكتب اسم القسم بالإنجليزي</value></data>
+  <data name="The menu shows them in this order. A course with no dishes stays hidden." xml:space="preserve"><value>المنيو بيعرضهم بالترتيب ده. القسم اللي مفيهوش أطباق مش بيظهر.</value></data>
+  <data name="Move {0} up" xml:space="preserve"><value>طلّع {0} لفوق</value></data>
+  <data name="Move {0} down" xml:space="preserve"><value>نزّل {0} لتحت</value></data>
+  <data name="It has no dishes, so nothing else changes." xml:space="preserve"><value>مفيهوش أطباق، فمفيش حاجة تانية هتتغيّر.</value></data>
+  <data name="Photo link" xml:space="preserve"><value>لينك الصورة</value></data>
+  <data name="A web address, or a path on this site such as" xml:space="preserve"><value>لينك من على النت، أو مسار جوه الموقع زي</value></data>
+  <data name="Photo preview" xml:space="preserve"><value>شكل الصورة</value></data>
+  <data name="Add dish" xml:space="preserve"><value>ضيف الطبق</value></data>
+  <data name="Back to menu" xml:space="preserve"><value>ارجع للمنيو</value></data>
+  <data name="Edit dish" xml:space="preserve"><value>عدّل الطبق</value></data>
+  <data name="Save changes" xml:space="preserve"><value>احفظ التعديلات</value></data>
+  <data name="{0} added to the menu." xml:space="preserve"><value>{0} اتضاف للمنيو.</value></data>
+  <data name="{0} saved." xml:space="preserve"><value>{0} اتحفظ.</value></data>
+  <data name="{0} removed from the menu." xml:space="preserve"><value>{0} اتشال من المنيو.</value></data>
+  <data name="Staff home" xml:space="preserve"><value>صفحة الشغل</value></data>
+  <data name="Welcome, {0}" xml:space="preserve"><value>أهلًا يا {0}</value></data>
+  <data name="Open menu" xml:space="preserve"><value>افتح المنيو</value></data>
+  <data name="Open team" xml:space="preserve"><value>افتح الفريق</value></data>
+  <data name="Add an employee" xml:space="preserve"><value>ضيف موظف</value></data>
+  <data name="Top-rated dishes" xml:space="preserve"><value>أعلى أطباق في التقييم</value></data>
+  <data name="Guests see these on the home page." xml:space="preserve"><value>دي اللي الضيوف بيشوفوها في أول صفحة.</value></data>
+  <data name="No employees yet. Add the first one to give them an account." xml:space="preserve"><value>لسه مفيش موظفين. ضيف أول موظف عشان يبقى ليه حساب.</value></data>
+  <data name="No employees yet." xml:space="preserve"><value>لسه مفيش موظفين.</value></data>
+  <data name="Born" xml:space="preserve"><value>تاريخ الميلاد</value></data>
+  <data name="Their account will be removed. You can't undo this." xml:space="preserve"><value>حسابه هيتمسح، ومش هتعرف ترجّعه.</value></data>
+  <data name="Back to team" xml:space="preserve"><value>ارجع للفريق</value></data>
+  <data name="Edit details" xml:space="preserve"><value>عدّل البيانات</value></data>
+  <data name="Edit employee" xml:space="preserve"><value>عدّل بيانات الموظف</value></data>
+  <data name="Add employee" xml:space="preserve"><value>ضيف الموظف</value></data>
+  <data name="Full name" xml:space="preserve"><value>الاسم بالكامل</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Email" xml:space="preserve"><value>الإيميل</value></data>
+  <data name="Date of birth" xml:space="preserve"><value>تاريخ الميلاد</value></data>
+  <data name="Photo" xml:space="preserve"><value>الصورة</value></data>
+  <data name="Photo (optional)" xml:space="preserve"><value>الصورة (اختياري)</value></data>
+  <data name="Choose a photo" xml:space="preserve"><value>اختار صورة</value></data>
+  <data name="Up to 10 MB" xml:space="preserve"><value>لحد ١٠ ميجا</value></data>
+  <data name="This photo is bigger than 10 MB. Choose a smaller one." xml:space="preserve"><value>الصورة دي أكبر من ١٠ ميجا. اختار صورة أصغر.</value></data>
+  <data name="Remove the photo" xml:space="preserve"><value>شيل الصورة</value></data>
+  <data name="Use a link instead" xml:space="preserve"><value>استخدم لينك بدل كده</value></data>
+  <data name="Mobile number" xml:space="preserve"><value>رقم الموبايل</value></data>
+  <data name="Mobile number (optional)" xml:space="preserve"><value>رقم الموبايل (اختياري)</value></data>
+  <data name="For example" xml:space="preserve"><value>مثلًا</value></data>
+  <data name="From another country, start with + and the country code." xml:space="preserve"><value>لو الرقم من بره مصر، ابدأ بعلامة + وكود البلد.</value></data>
+  <data name="Add your mobile number" xml:space="preserve"><value>ضيف رقم موبايلك</value></data>
+  <data name="Change your mobile number" xml:space="preserve"><value>غيّر رقم موبايلك</value></data>
+  <data name="Your mobile number is saved." xml:space="preserve"><value>رقم موبايلك اتحفظ.</value></data>
+  <data name="Your photo is saved." xml:space="preserve"><value>صورتك اتحفظت.</value></data>
+  <data name="Change photo" xml:space="preserve"><value>غيّر الصورة</value></data>
+  <data name="Add a photo" xml:space="preserve"><value>حط صورة</value></data>
+  <data name="Save photo" xml:space="preserve"><value>احفظ الصورة</value></data>
+  <data name="Saving..." xml:space="preserve"><value>بيتحفظ...</value></data>
+  <data name="Save link" xml:space="preserve"><value>احفظ اللينك</value></data>
+  <data name="Delete photo" xml:space="preserve"><value>امسح الصورة</value></data>
+  <data name="Delete your photo?" xml:space="preserve"><value>تمسح صورتك؟</value></data>
+  <data name="Your first letter will show instead." xml:space="preserve"><value>هيظهر أول حرف من اسمك مكانها.</value></data>
+  <data name="Show the password" xml:space="preserve"><value>ورّيني الباسورد</value></data>
+  <data name="Password" xml:space="preserve"><value>الباسورد</value></data>
+  <data name="Password again" xml:space="preserve"><value>الباسورد تاني</value></data>
+  <data name="At least 8 characters" xml:space="preserve"><value>٨ حروف على الأقل</value></data>
+  <data name="New password (optional)" xml:space="preserve"><value>باسورد جديد (اختياري)</value></data>
+  <data name="Leave empty to keep the current one. At least 8 characters." xml:space="preserve"><value>سيبه فاضي لو مش عايز تغيّره. ٨ حروف على الأقل.</value></data>
+  <data name="{0} added to the team." xml:space="preserve"><value>{0} انضم للفريق.</value></data>
+  <data name="{0}: details saved." xml:space="preserve"><value>بيانات {0} اتحفظت.</value></data>
+  <data name="{0} removed from the team." xml:space="preserve"><value>{0} اتشال من الفريق.</value></data>
+  <data name="Google" xml:space="preserve"><value>جوجل</value></data>
+  <data name="Continue with {0}" xml:space="preserve"><value>كمّل بحساب {0}</value></data>
+  <data name="This button isn't set up yet. Add its keys to the settings. README.md shows how." xml:space="preserve"><value>الزرار ده لسه مش شغال. ضيف المفاتيح بتاعته في الإعدادات. الطريقة في ملف README.md.</value></data>
+  <data name="Not set up yet" xml:space="preserve"><value>لسه مش شغال</value></data>
+  <data name="or" xml:space="preserve"><value>أو</value></data>
+  <data name="Keep me signed in" xml:space="preserve"><value>خليني مسجّل دخول</value></data>
+  <data name="Forgot your password?" xml:space="preserve"><value>نسيت الباسورد؟</value></data>
+  <data name="New here?" xml:space="preserve"><value>أول مرة هنا؟</value></data>
+  <data name="Create an account" xml:space="preserve"><value>اعمل حساب</value></data>
+  <data name="Create account" xml:space="preserve"><value>اعمل الحساب</value></data>
+  <data name="Already have an account?" xml:space="preserve"><value>عندك حساب؟</value></data>
+  <data name="Reset your password" xml:space="preserve"><value>غيّر الباسورد اللي نسيته</value></data>
+  <data name="Enter your email and we'll send you a link to choose a new password." xml:space="preserve"><value>اكتب الإيميل بتاعك وهنبعتلك لينك تختار منه باسورد جديد.</value></data>
+  <data name="Send the link" xml:space="preserve"><value>ابعت اللينك</value></data>
+  <data name="Back to sign in" xml:space="preserve"><value>ارجع لتسجيل الدخول</value></data>
+  <data name="Check your email" xml:space="preserve"><value>بُص على الإيميل بتاعك</value></data>
+  <data name="If that email has an account, a link is on its way. It works for one hour." xml:space="preserve"><value>لو الإيميل ده ليه حساب، هيوصله لينك شغال لمدة ساعة.</value></data>
+  <data name="Choose a new password" xml:space="preserve"><value>اختار باسورد جديد</value></data>
+  <data name="New password" xml:space="preserve"><value>الباسورد الجديد</value></data>
+  <data name="Save password" xml:space="preserve"><value>احفظ الباسورد</value></data>
+  <data name="Get a new link" xml:space="preserve"><value>اطلب لينك جديد</value></data>
+  <data name="Change your password" xml:space="preserve"><value>غيّر الباسورد</value></data>
+  <data name="Add a password" xml:space="preserve"><value>ضيف باسورد</value></data>
+  <data name="Back to profile" xml:space="preserve"><value>ارجع لحسابي</value></data>
+  <data name="Current password" xml:space="preserve"><value>الباسورد الحالي</value></data>
+  <data name="Password saved." xml:space="preserve"><value>الباسورد اتحفظ.</value></data>
+  <data name="Password saved. Sign in with it now." xml:space="preserve"><value>الباسورد اتحفظ. سجّل دخول بيه دلوقتي.</value></data>
+  <data name="Your profile" xml:space="preserve"><value>حسابي</value></data>
+  <data name="Ways to sign in" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="Connect" xml:space="preserve"><value>اربط</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>فك الربط</value></data>
+  <data name="{0} connected." xml:space="preserve"><value>{0} اتربط بحسابك.</value></data>
+  <data name="{0} disconnected." xml:space="preserve"><value>{0} اتفك من حسابك.</value></data>
+  <data name="Sign out" xml:space="preserve"><value>اخرج من الحساب</value></data>
+  <data name="Almost done" xml:space="preserve"><value>فاضل خطوة</value></data>
+  <data name="You signed in with {0}. Check these details to create your account." xml:space="preserve"><value>دخلت بحساب {0}. راجع البيانات دي عشان نعملّك حساب.</value></data>
+  <data name="Page not found" xml:space="preserve"><value>الصفحة دي مش موجودة</value></data>
+  <data name="This page doesn't exist, or it was deleted." xml:space="preserve"><value>يا إما الصفحة دي مش موجودة، يا إما اتمسحت.</value></data>
+  <data name="You can't open this page" xml:space="preserve"><value>مش هينفع تفتح الصفحة دي</value></data>
+  <data name="Your account doesn't have permission to see it." xml:space="preserve"><value>حسابك معندوش صلاحية يشوفها.</value></data>
+  <data name="That didn't work" xml:space="preserve"><value>مانفعتش</value></data>
+  <data name="The page was open too long or something was missing. Go back and try again." xml:space="preserve"><value>يمكن الصفحة فضلت مفتوحة كتير أو في حاجة ناقصة. ارجع وجرّب تاني.</value></data>
+  <data name="This page didn't load" xml:space="preserve"><value>الصفحة مافتحتش</value></data>
+  <data name="Something broke on our side. Go back and try again. If it keeps happening, call us." xml:space="preserve"><value>حصلت مشكلة عندنا. ارجع وجرّب تاني، ولو اتكررت كلّمنا.</value></data>
+  <data name="Go to the home page" xml:space="preserve"><value>روح لأول صفحة</value></data>
+  <data name="Enter a number" xml:space="preserve"><value>اكتب رقم</value></data>
+  <data name="This isn't valid" xml:space="preserve"><value>ده مش مظبوط</value></data>
+  <data name="Fill this in" xml:space="preserve"><value>املا الخانة دي</value></data>
+  <data name="Use at most {1} characters" xml:space="preserve"><value>أقصى حاجة {1} حرف</value></data>
+  <data name="Use at least {1} characters" xml:space="preserve"><value>أقل حاجة {1} حروف</value></data>
+  <data name="Enter the dish name in English" xml:space="preserve"><value>اكتب اسم الطبق بالإنجليزي</value></data>
+  <data name="Enter the ingredients in English" xml:space="preserve"><value>اكتب المكونات بالإنجليزي</value></data>
+  <data name="Enter the price" xml:space="preserve"><value>اكتب السعر</value></data>
+  <data name="Enter a price from {1} to {2}" xml:space="preserve"><value>اكتب سعر من {1} لـ {2}</value></data>
+  <data name="Enter your email" xml:space="preserve"><value>اكتب الإيميل بتاعك</value></data>
+  <data name="Enter a valid email" xml:space="preserve"><value>اكتب إيميل مظبوط</value></data>
+  <data name="Enter your password" xml:space="preserve"><value>اكتب الباسورد بتاعك</value></data>
+  <data name="Enter your name" xml:space="preserve"><value>اكتب اسمك</value></data>
+  <data name="Enter your date of birth" xml:space="preserve"><value>اختار تاريخ ميلادك</value></data>
+  <data name="Enter a password" xml:space="preserve"><value>اكتب باسورد</value></data>
+  <data name="Enter the password again" xml:space="preserve"><value>اكتب الباسورد تاني</value></data>
+  <data name="The passwords don't match" xml:space="preserve"><value>الباسوردين مش زي بعض</value></data>
+  <data name="Enter the name" xml:space="preserve"><value>اكتب الاسم</value></data>
+  <data name="Enter the email" xml:space="preserve"><value>اكتب الإيميل</value></data>
+  <data name="Enter the date of birth" xml:space="preserve"><value>اختار تاريخ الميلاد</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>لوحة المتابعة</value></data>
+  <data name="Overview" xml:space="preserve"><value>نظرة سريعة</value></data>
+  <data name="Users" xml:space="preserve"><value>المستخدمين</value></data>
+  <data name="Activity" xml:space="preserve"><value>الحركات</value></data>
+  <data name="Open dashboard" xml:space="preserve"><value>افتح لوحة المتابعة</value></data>
+  <data name="See who signed up, who signed in, and what changed." xml:space="preserve"><value>شوف مين عمل حساب، ومين دخل، وإيه اللي اتغيّر.</value></data>
+  <data name="All users" xml:space="preserve"><value>كل المستخدمين</value></data>
+  <data name="With Google" xml:space="preserve"><value>بحساب جوجل</value></data>
+  <data name="New in the last 7 days" xml:space="preserve"><value>جداد في آخر ٧ أيام</value></data>
+  <data name="Registered today" xml:space="preserve"><value>سجّلوا النهارده</value></data>
+  <data name="Registered in the last 7 days" xml:space="preserve"><value>سجّلوا في آخر ٧ أيام</value></data>
+  <data name="Latest registrations" xml:space="preserve"><value>آخر اللي سجّلوا</value></data>
+  <data name="See all registrations" xml:space="preserve"><value>شوف كل التسجيلات</value></data>
+  <data name="Nobody has registered yet." xml:space="preserve"><value>لسه محدش سجّل.</value></data>
+  <data name="Registered" xml:space="preserve"><value>سجّل</value></data>
+  <data name="Deleted account" xml:space="preserve"><value>حساب ممسوح</value></data>
+  <data name="Registrations in the last 14 days" xml:space="preserve"><value>التسجيلات في آخر ١٤ يوم</value></data>
+  <data name="Nobody registered during these 14 days." xml:space="preserve"><value>محدش سجّل في الـ ١٤ يوم دول.</value></data>
+  <data name="New registrations" xml:space="preserve"><value>التسجيلات الجديدة</value></data>
+  <data name="Newest" xml:space="preserve"><value>الأحدث</value></data>
+  <data name="{0}: {1} with a password, {2} with Google" xml:space="preserve"><value>{0}: {1} بالباسورد، و{2} بحساب جوجل</value></data>
+  <data name="Sign-ins today" xml:space="preserve"><value>مرات الدخول النهارده</value></data>
+  <data name="Failed sign-ins today" xml:space="preserve"><value>محاولات دخول مانفعتش النهارده</value></data>
+  <data name="Locked accounts" xml:space="preserve"><value>حسابات مقفولة</value></data>
+  <data name="Sign-ins in the last 14 days" xml:space="preserve"><value>مرات الدخول في آخر ١٤ يوم</value></data>
+  <data name="With a password" xml:space="preserve"><value>بالباسورد</value></data>
+  <data name="Failed" xml:space="preserve"><value>مانفعش</value></data>
+  <data name="Worked" xml:space="preserve"><value>تمام</value></data>
+  <data name="Nobody signed in during these 14 days." xml:space="preserve"><value>محدش دخل في الـ ١٤ يوم دول.</value></data>
+  <data name="Show as a table" xml:space="preserve"><value>اعرضها في جدول</value></data>
+  <data name="Day" xml:space="preserve"><value>اليوم</value></data>
+  <data name="{0}: {1} with a password, {2} with Google, {3} failed" xml:space="preserve"><value>{0}: {1} بالباسورد، و{2} بحساب جوجل، و{3} مانفعش</value></data>
+  <data name="Latest activity" xml:space="preserve"><value>آخر الحركات</value></data>
+  <data name="See all activity" xml:space="preserve"><value>شوف كل الحركات</value></data>
+  <data name="No activity yet." xml:space="preserve"><value>لسه مفيش حركات.</value></data>
+  <data name="Nothing matches. Change the filters." xml:space="preserve"><value>مفيش نتايج. غيّر الاختيارات.</value></data>
+  <data name="When" xml:space="preserve"><value>إمتى</value></data>
+  <data name="Who" xml:space="preserve"><value>مين</value></data>
+  <data name="What" xml:space="preserve"><value>إيه اللي حصل</value></data>
+  <data name="Result" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="From" xml:space="preserve"><value>منين</value></data>
+  <data name="Any time" xml:space="preserve"><value>أي وقت</value></data>
+  <data name="Today" xml:space="preserve"><value>النهارده</value></data>
+  <data name="Last 7 days" xml:space="preserve"><value>آخر ٧ أيام</value></data>
+  <data name="Last 30 days" xml:space="preserve"><value>آخر ٣٠ يوم</value></data>
+  <data name="Everything" xml:space="preserve"><value>كل حاجة</value></data>
+  <data name="Signing in and out" xml:space="preserve"><value>الدخول والخروج</value></data>
+  <data name="Accounts and passwords" xml:space="preserve"><value>الحسابات والباسوردات</value></data>
+  <data name="Blocked pages" xml:space="preserve"><value>صفحات ممنوعة</value></data>
+  <data name="Any result" xml:space="preserve"><value>أي نتيجة</value></data>
+  <data name="Name or email" xml:space="preserve"><value>الاسم أو الإيميل</value></data>
+  <data name="Name, email or dish" xml:space="preserve"><value>اسم أو إيميل أو طبق</value></data>
+  <data name="Show" xml:space="preserve"><value>اعرض</value></data>
+  <data name="Clear" xml:space="preserve"><value>شيل الاختيارات</value></data>
+  <data name="Role" xml:space="preserve"><value>الدور</value></data>
+  <data name="Any role" xml:space="preserve"><value>أي دور</value></data>
+  <data name="Admin" xml:space="preserve"><value>أدمن</value></data>
+  <data name="Employee" xml:space="preserve"><value>موظف</value></data>
+  <data name="Customer" xml:space="preserve"><value>زبون</value></data>
+  <data name="Signs in with" xml:space="preserve"><value>بيدخل بإيه</value></data>
+  <data name="Any way" xml:space="preserve"><value>أي طريقة</value></data>
+  <data name="Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Any account" xml:space="preserve"><value>أي حساب</value></data>
+  <data name="Locked now" xml:space="preserve"><value>مقفول دلوقتي</value></data>
+  <data name="Joined" xml:space="preserve"><value>عمل حساب إمتى</value></data>
+  <data name="Last sign-in" xml:space="preserve"><value>آخر مرة دخل</value></data>
+  <data name="Not recorded" xml:space="preserve"><value>مش متسجّل</value></data>
+  <data name="No account" xml:space="preserve"><value>مفيش حساب</value></data>
+  <data name="Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Previous" xml:space="preserve"><value>اللي قبلها</value></data>
+  <data name="Next" xml:space="preserve"><value>اللي بعدها</value></data>
+  <data name="Page {0} of {1}" xml:space="preserve"><value>صفحة {0} من {1}</value></data>
+  <data name="Back to users" xml:space="preserve"><value>ارجع للمستخدمين</value></data>
+  <data name="History" xml:space="preserve"><value>كل اللي عمله</value></data>
+  <data name="Times are in Cairo time." xml:space="preserve"><value>المواعيد بتوقيت القاهرة.</value></data>
+  <data name="Sign-in" xml:space="preserve"><value>دخول</value></data>
+  <data name="Sign-out" xml:space="preserve"><value>خروج</value></data>
+  <data name="New account" xml:space="preserve"><value>حساب جديد</value></data>
+  <data name="Password change" xml:space="preserve"><value>تغيير الباسورد</value></data>
+  <data name="Reset link requested" xml:space="preserve"><value>طلب لينك باسورد جديد</value></data>
+  <data name="Password reset" xml:space="preserve"><value>باسورد جديد بدل اللي اتنسى</value></data>
+  <data name="Connecting Google" xml:space="preserve"><value>ربط حساب جوجل</value></data>
+  <data name="Disconnecting Google" xml:space="preserve"><value>فك حساب جوجل</value></data>
+  <data name="Adding a dish" xml:space="preserve"><value>إضافة طبق</value></data>
+  <data name="Editing a dish" xml:space="preserve"><value>تعديل طبق</value></data>
+  <data name="Deleting a dish" xml:space="preserve"><value>مسح طبق</value></data>
+  <data name="Rating a dish" xml:space="preserve"><value>تقييم طبق</value></data>
+  <data name="Removing a rating" xml:space="preserve"><value>مسح تقييم</value></data>
+  <data name="Ratings" xml:space="preserve"><value>التقييمات</value></data>
+  <data name="Adding a course" xml:space="preserve"><value>إضافة قسم</value></data>
+  <data name="Editing a course" xml:space="preserve"><value>تعديل قسم</value></data>
+  <data name="Deleting a course" xml:space="preserve"><value>مسح قسم</value></data>
+  <data name="Photo or mobile number change" xml:space="preserve"><value>تغيير الصورة أو رقم الموبايل</value></data>
+  <data name="Adding an employee" xml:space="preserve"><value>إضافة موظف</value></data>
+  <data name="Editing an employee" xml:space="preserve"><value>تعديل موظف</value></data>
+  <data name="Deleting an employee" xml:space="preserve"><value>مسح موظف</value></data>
+  <data name="Blocked page" xml:space="preserve"><value>صفحة ممنوعة</value></data>
+  <data name="اتفضلوا" xml:space="preserve"><value>اتفضلوا</value></data>
+  <data name="Closed" xml:space="preserve"><value>قافلين</value></data>
+  <data name="Closed now, opens {0} at {1}" xml:space="preserve"><value>قافلين دلوقتي، هنفتح يوم {0} الساعة {1}</value></data>
+  <data name="{0} LE" xml:space="preserve"><value>{0} ج.م</value></data>
+  <data name="Reset your {0} password" xml:space="preserve"><value>غيّر الباسورد بتاعك في {0}</value></data>
+  <data name="Hello {0}," xml:space="preserve"><value>أهلًا يا {0}،</value></data>
+  <data name="You asked for a new password for your {0} account. Press the button to choose one. The link works for one hour." xml:space="preserve"><value>طلبت باسورد جديد لحسابك في {0}. دوس على الزرار عشان تختاره. اللينك شغال لمدة ساعة.</value></data>
+  <data name="Choose your new password" xml:space="preserve"><value>اختار الباسورد الجديد</value></data>
+  <data name="If you didn't ask for this, ignore this email." xml:space="preserve"><value>لو مش إنت اللي طلبت، سيب الإيميل ده.</value></data>
+  <data name="Edit site" xml:space="preserve"><value>عدّل الموقع</value></data>
+  <data name="Edit the site" xml:space="preserve"><value>عدّل الموقع</value></data>
+  <data name="Edit this part" xml:space="preserve"><value>عدّل الجزء ده</value></data>
+  <data name="Start editing" xml:space="preserve"><value>ابدأ التعديل</value></data>
+  <data name="See the home page" xml:space="preserve"><value>شوف أول صفحة</value></data>
+  <data name="Story, opening hours, address, logo, colors and every word." xml:space="preserve"><value>الحكاية والمواعيد والعنوان واللوجو والألوان وكل كلمة.</value></data>
+  <data name="Changes show to guests as soon as you save." xml:space="preserve"><value>الضيوف بيشوفوا التعديل أول ما تحفظه.</value></data>
+  <data name="Back to editing the site" xml:space="preserve"><value>ارجع لتعديل الموقع</value></data>
+  <data name="Home page" xml:space="preserve"><value>أول صفحة</value></data>
+  <data name="Every page" xml:space="preserve"><value>كل الصفحات</value></data>
+  <data name="Menu and people" xml:space="preserve"><value>المنيو والناس</value></data>
+  <data name="Welcome" xml:space="preserve"><value>الترحيب</value></data>
+  <data name="The top of the home page: big word, title, opening line, buttons and picture." xml:space="preserve"><value>أول حاجة في الموقع: الكلمة الكبيرة والعنوان وسطر الترحيب والزراير والصورة.</value></data>
+  <data name="Dishes on the home page" xml:space="preserve"><value>الأطباق في أول صفحة</value></data>
+  <data name="How many show, their titles, or hide them." xml:space="preserve"><value>كام طبق يظهر، وعناوينهم، أو تخبّيهم.</value></data>
+  <data name="Title, text and photo, or hide it." xml:space="preserve"><value>العنوان والكلام والصورة، أو تخبّيها.</value></data>
+  <data name="When you open and close each day, and closed days." xml:space="preserve"><value>بتفتحوا وتقفلوا امتى كل يوم، وأيام الأجازة.</value></data>
+  <data name="Address and phones" xml:space="preserve"><value>العنوان والتليفونات</value></data>
+  <data name="Address, map link and phone numbers, or hide them." xml:space="preserve"><value>العنوان ولينك الخريطة والتليفونات، أو تخبّيهم.</value></data>
+  <data name="Name, logo and colors" xml:space="preserve"><value>الاسم واللوجو والألوان</value></data>
+  <data name="Restaurant name, logo, colors, letters and currency." xml:space="preserve"><value>اسم المطعم واللوجو والألوان والخطوط والعملة.</value></data>
+  <data name="Bottom of the pages" xml:space="preserve"><value>آخر الصفحات</value></data>
+  <data name="Photo credits and the designer." xml:space="preserve"><value>الصور دي لمين، والمصمم.</value></data>
+  <data name="Emails" xml:space="preserve"><value>الإيميلات</value></data>
+  <data name="The email people get when they forget their password." xml:space="preserve"><value>الإيميل اللي بيوصل للي نسي الباسورد.</value></data>
+  <data name="All other words" xml:space="preserve"><value>باقي الكلام</value></data>
+  <data name="Every button, title and message on the site, in both languages." xml:space="preserve"><value>كل زرار وعنوان ورسالة في الموقع، باللغتين.</value></data>
+  <data name="Dishes and prices" xml:space="preserve"><value>الأطباق والأسعار</value></data>
+  <data name="Add, edit or delete dishes." xml:space="preserve"><value>ضيف أو عدّل أو امسح أطباق.</value></data>
+  <data name="Add, rename, move or delete courses." xml:space="preserve"><value>ضيف أقسام أو غيّر اسمها أو ترتيبها أو امسحها.</value></data>
+  <data name="Accounts" xml:space="preserve"><value>الحسابات</value></data>
+  <data name="Add people, edit them, change what they may do, lock or delete them." xml:space="preserve"><value>ضيف ناس أو عدّل بياناتهم أو صلاحياتهم، أو اقفل حسابهم أو امسحه.</value></data>
+  <data name="(empty it to hide it)" xml:space="preserve"><value>(سيبه فاضي عشان يختفي)</value></data>
+  <data name="In English" xml:space="preserve"><value>بالإنجليزي</value></data>
+  <data name="In Arabic" xml:space="preserve"><value>بالعربي</value></data>
+  <data name="Put this part back to how it was at first" xml:space="preserve"><value>رجّع الجزء ده زي ما كان في الأول</value></data>
+  <data name="Put this part back to how it was at first?" xml:space="preserve"><value>ترجّع الجزء ده زي ما كان في الأول؟</value></data>
+  <data name="What you changed here will be gone. You can't undo this." xml:space="preserve"><value>كل اللي غيّرته هنا هيروح، ومش هتعرف ترجّعه.</value></data>
+  <data name="Put it back" xml:space="preserve"><value>رجّعه</value></data>
+  <data name="Without a photo, the stitched pattern shows. Choose one that looks good in a circle." xml:space="preserve"><value>من غير صورة هتظهر نقشة الخيامية. اختار صورة تنفع جوه دايرة.</value></data>
+  <data name="The dishes with the best ratings show here by themselves." xml:space="preserve"><value>الأطباق الأعلى تقييم بتظهر هنا لوحدها.</value></data>
+  <data name="Show this part on the home page" xml:space="preserve"><value>اعرض الجزء ده في أول صفحة</value></data>
+  <data name="How many dishes" xml:space="preserve"><value>كام طبق</value></data>
+  <data name="Enter a number from {1} to {2}" xml:space="preserve"><value>اكتب رقم من {1} لـ {2}</value></data>
+  <data name="The address is also in the opening line and in the description for search engines. Change it there too." xml:space="preserve"><value>العنوان مكتوب كمان في سطر الترحيب وفي وصف الموقع لجوجل. غيّره هناك برضه.</value></data>
+  <data name="Show the opening hours, address and phones on the home page" xml:space="preserve"><value>اعرض المواعيد والعنوان والتليفونات في أول صفحة</value></data>
+  <data name="Phone numbers" xml:space="preserve"><value>أرقام التليفون</value></data>
+  <data name="Guests see a number the way you write it. The first one is also on the call button at the top." xml:space="preserve"><value>الضيوف بيشوفوا الرقم زي ما بتكتبه. أول رقم هو كمان اللي على زرار الاتصال فوق.</value></data>
+  <data name="Phone {0}" xml:space="preserve"><value>تليفون {0}</value></data>
+  <data name="Google Maps link (optional)" xml:space="preserve"><value>لينك خرايط جوجل (اختياري)</value></data>
+  <data name="Open the place in Google Maps, press Share, then copy the link here." xml:space="preserve"><value>افتح المكان على خرايط جوجل، دوس مشاركة، وحط اللينك هنا.</value></data>
+  <data name="To close after midnight, choose a closing time such as 2:00 AM. Times are in Cairo time." xml:space="preserve"><value>لو بتقفلوا بعد نص الليل، اختار معاد القفل عادي زي ٢:٠٠ الصبح. المواعيد بتوقيت القاهرة.</value></data>
+  <data name="Open" xml:space="preserve"><value>فاتحين</value></data>
+  <data name="Opens at" xml:space="preserve"><value>بنفتح الساعة</value></data>
+  <data name="Closes at" xml:space="preserve"><value>بنقفل الساعة</value></data>
+  <data name="Logo" xml:space="preserve"><value>اللوجو</value></data>
+  <data name="Without a photo, the drawn logo shows. A square PNG with no background looks best." xml:space="preserve"><value>من غير صورة هيظهر اللوجو المرسوم. أحسن حاجة صورة PNG مربعة من غير خلفية.</value></data>
+  <data name="Colors" xml:space="preserve"><value>الألوان</value></data>
+  <data name="This page shows the colors as you choose them. Guests see them after you save." xml:space="preserve"><value>الصفحة دي بتوريك الألوان وإنت بتختار. الضيوف هيشوفوها بعد ما تحفظ.</value></data>
+  <data name="Main color: top bar, buttons and prices" xml:space="preserve"><value>اللون الأساسي: الشريط اللي فوق والزراير والأسعار</value></data>
+  <data name="Bright color: big word and highlights" xml:space="preserve"><value>اللون الفاتح: الكلمة الكبيرة والحاجات المميزة</value></data>
+  <data name="Second color: links and the story" xml:space="preserve"><value>اللون التاني: اللينكات والحكاية</value></data>
+  <data name="Quiet background" xml:space="preserve"><value>الخلفية الهادية</value></data>
+  <data name="Text color" xml:space="preserve"><value>لون الكلام</value></data>
+  <data name="Letters" xml:space="preserve"><value>الخطوط</value></data>
+  <data name="Letters of the titles" xml:space="preserve"><value>خط العناوين</value></data>
+  <data name="Letters of the text" xml:space="preserve"><value>خط الكلام</value></data>
+  <data name="Designer's link (optional)" xml:space="preserve"><value>لينك المصمم (اختياري)</value></data>
+  <data name="Who took the photos" xml:space="preserve"><value>مين صوّر الصور</value></data>
+  <data name="The photos that came with the site are free to use only if you name who took them. Keep their names while you use them." xml:space="preserve"><value>الصور اللي جت مع الموقع مجانية بشرط إنك تذكر مين صوّرها. سيب أسماءهم طول ما إنت بتستخدمها.</value></data>
+  <data name="All words" xml:space="preserve"><value>كل الكلام</value></data>
+  <data name="Find a text, in English or Arabic" xml:space="preserve"><value>دوّر على كلام، بالعربي أو الإنجليزي</value></data>
+  <data name="Only the ones you changed" xml:space="preserve"><value>اللي غيّرته بس</value></data>
+  <data name="Changed" xml:space="preserve"><value>متغيّر</value></data>
+  <data name="Edit a text" xml:space="preserve"><value>عدّل الكلام</value></data>
+  <data name="Back to all words" xml:space="preserve"><value>ارجع لكل الكلام</value></data>
+  <data name="At first:" xml:space="preserve"><value>في الأول كان:</value></data>
+  <data name="The page puts something in place of the parts in curly brackets, such as a name or a number. Keep them." xml:space="preserve"><value>الصفحة بتحط حاجة مكان اللي بين الأقواس، زي اسم أو رقم. سيبهم زي ما هم.</value></data>
+  <data name="Put the first text back" xml:space="preserve"><value>رجّع الكلام الأصلي</value></data>
+  <data name="Saved. Guests see it now." xml:space="preserve"><value>اتحفظ. الضيوف شايفينه دلوقتي.</value></data>
+  <data name="This part is back to how it was at first." xml:space="preserve"><value>الجزء ده رجع زي ما كان في الأول.</value></data>
+  <data name="The first text is back." xml:space="preserve"><value>الكلام الأصلي رجع.</value></data>
+  <data name="Title" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Big word" xml:space="preserve"><value>الكلمة الكبيرة</value></data>
+  <data name="Opening line" xml:space="preserve"><value>سطر الترحيب</value></data>
+  <data name="Menu button" xml:space="preserve"><value>زرار المنيو</value></data>
+  <data name="Call button, before the number" xml:space="preserve"><value>زرار الاتصال، قبل الرقم</value></data>
+  <data name="Title when every dish shown has ratings" xml:space="preserve"><value>العنوان لو كل الأطباق متقيّمة</value></data>
+  <data name="Title when some have none yet" xml:space="preserve"><value>العنوان لو فيه أطباق لسه متقيّمتش</value></data>
+  <data name="Link to the menu" xml:space="preserve"><value>لينك المنيو</value></data>
+  <data name="When the menu is empty" xml:space="preserve"><value>لو المنيو فاضي</value></data>
+  <data name="Title, and its link in the top bar" xml:space="preserve"><value>العنوان، واللينك بتاعه فوق</value></data>
+  <data name="First paragraph" xml:space="preserve"><value>أول فقرة</value></data>
+  <data name="Second paragraph" xml:space="preserve"><value>تاني فقرة</value></data>
+  <data name="What the photo shows, for people who can't see it" xml:space="preserve"><value>الصورة فيها إيه، للي مش بيشوف</value></data>
+  <data name="Title above the address" xml:space="preserve"><value>العنوان اللي فوق مكان المطعم</value></data>
+  <data name="Address, first line" xml:space="preserve"><value>مكان المطعم، أول سطر</value></data>
+  <data name="Address, second line" xml:space="preserve"><value>مكان المطعم، تاني سطر</value></data>
+  <data name="Map link" xml:space="preserve"><value>لينك الخريطة</value></data>
+  <data name="Title above the phone numbers" xml:space="preserve"><value>العنوان اللي فوق التليفونات</value></data>
+  <data name="Line above the phone numbers" xml:space="preserve"><value>السطر اللي فوق التليفونات</value></data>
+  <data name="An open day, for example 10:00 AM to 11:00 PM" xml:space="preserve"><value>يوم فاتحين فيه، زي ١٠:٠٠ الصبح لـ ١١:٠٠ بالليل</value></data>
+  <data name="A closed day" xml:space="preserve"><value>يوم قافلين فيه</value></data>
+  <data name="While you are open" xml:space="preserve"><value>وإنتوا فاتحين</value></data>
+  <data name="Closed, opening later that day" xml:space="preserve"><value>قافلين وهتفتحوا في نفس اليوم</value></data>
+  <data name="Closed until tomorrow" xml:space="preserve"><value>قافلين لبكرة</value></data>
+  <data name="Closed for longer. {0} is the day." xml:space="preserve"><value>قافلين أكتر من يوم. {0} هو اليوم.</value></data>
+  <data name="Restaurant name" xml:space="preserve"><value>اسم المطعم</value></data>
+  <data name="Home page name on the browser tab" xml:space="preserve"><value>اسم أول صفحة في تاب المتصفح</value></data>
+  <data name="Description for search engines" xml:space="preserve"><value>وصف الموقع لجوجل</value></data>
+  <data name="Prices. {0} is the number." xml:space="preserve"><value>الأسعار. {0} هو الرقم.</value></data>
+  <data name="Link to the photo credits" xml:space="preserve"><value>لينك "الصور دي لمين"</value></data>
+  <data name="Designer" xml:space="preserve"><value>المصمم</value></data>
+  <data name="Subject. {0} is the restaurant name." xml:space="preserve"><value>عنوان الإيميل. {0} هو اسم المطعم.</value></data>
+  <data name="Greeting. {0} is the person's name." xml:space="preserve"><value>السلام. {0} هو اسم الشخص.</value></data>
+  <data name="Message. {0} is the restaurant name." xml:space="preserve"><value>الرسالة. {0} هو اسم المطعم.</value></data>
+  <data name="Button" xml:space="preserve"><value>الزرار</value></data>
+  <data name="Last line" xml:space="preserve"><value>آخر سطر</value></data>
+  <data name="Add an account" xml:space="preserve"><value>ضيف حساب</value></data>
+  <data name="Add account" xml:space="preserve"><value>ضيف الحساب</value></data>
+  <data name="Back to the account" xml:space="preserve"><value>ارجع للحساب</value></data>
+  <data name="Admins can change everything. Employees see the team. Customers rate dishes." xml:space="preserve"><value>الأدمن يعدّل كل حاجة. الموظف يشوف الفريق. العميل يقيّم الأطباق.</value></data>
+  <data name="Manage this account" xml:space="preserve"><value>إدارة الحساب ده</value></data>
+  <data name="This is your own account. Only another admin can change its role, lock it or delete it." xml:space="preserve"><value>ده حسابك إنت. أدمن تاني بس هو اللي يقدر يغيّر دوره أو يقفله أو يمسحه.</value></data>
+  <data name="Change the role" xml:space="preserve"><value>غيّر الدور</value></data>
+  <data name="Let them sign in again" xml:space="preserve"><value>رجّعله الدخول</value></data>
+  <data name="Lock the account" xml:space="preserve"><value>اقفل الحساب</value></data>
+  <data name="Lock this account?" xml:space="preserve"><value>تقفل الحساب ده؟</value></data>
+  <data name="They are signed out within a minute and can't sign in until you let them." xml:space="preserve"><value>هيخرج من حسابه خلال دقيقة، ومش هيعرف يدخل غير لما تسمحله.</value></data>
+  <data name="Lock it" xml:space="preserve"><value>اقفله</value></data>
+  <data name="Delete the account" xml:space="preserve"><value>امسح الحساب</value></data>
+  <data name="Their account, photo and ratings will be gone. You can't undo this." xml:space="preserve"><value>حسابه وصورته وتقييماته هيروحوا، ومش هتعرف ترجّعهم.</value></data>
+  <data name="{0} has an account now." xml:space="preserve"><value>{0} بقى ليه حساب.</value></data>
+  <data name="{0} has a new role now." xml:space="preserve"><value>دور {0} اتغيّر.</value></data>
+  <data name="{0} can't sign in anymore." xml:space="preserve"><value>{0} مش هيعرف يدخل تاني.</value></data>
+  <data name="{0} can sign in again." xml:space="preserve"><value>{0} يقدر يدخل تاني.</value></data>
+  <data name="{0}'s account is deleted." xml:space="preserve"><value>حساب {0} اتمسح.</value></data>
+  <data name="The site itself" xml:space="preserve"><value>الموقع نفسه</value></data>
+  <data name="Adding an account" xml:space="preserve"><value>إضافة حساب</value></data>
+  <data name="Editing an account" xml:space="preserve"><value>تعديل حساب</value></data>
+  <data name="Changing a role" xml:space="preserve"><value>تغيير دور</value></data>
+  <data name="Locking an account" xml:space="preserve"><value>قفل حساب</value></data>
+  <data name="Unlocking an account" xml:space="preserve"><value>فتح حساب مقفول</value></data>
+  <data name="Deleting an account" xml:space="preserve"><value>مسح حساب</value></data>
+  <data name="Editing the welcome" xml:space="preserve"><value>تعديل الترحيب</value></data>
+  <data name="Editing the dishes on the home page" xml:space="preserve"><value>تعديل الأطباق في أول صفحة</value></data>
+  <data name="Editing the story" xml:space="preserve"><value>تعديل الحكاية</value></data>
+  <data name="Editing the address and phones" xml:space="preserve"><value>تعديل العنوان والتليفونات</value></data>
+  <data name="Editing the opening hours" xml:space="preserve"><value>تعديل المواعيد</value></data>
+  <data name="Editing the name and look" xml:space="preserve"><value>تعديل الاسم والشكل</value></data>
+  <data name="Editing the bottom of the pages" xml:space="preserve"><value>تعديل آخر الصفحات</value></data>
+  <data name="Editing words" xml:space="preserve"><value>تعديل كلام</value></data>
+</root>
