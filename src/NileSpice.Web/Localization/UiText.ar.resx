@@ -610,10 +610,16 @@
   <data name="Stay" xml:space="preserve"><value>المدة</value></data>
   <data name="Note" xml:space="preserve"><value>ملاحظة</value></data>
   <data name="Booking number" xml:space="preserve"><value>رقم الحجز</value></data>
-  <data name="Show this number at the door." xml:space="preserve"><value>ورّي الرقم ده على الباب.</value></data>
+  <data name="Show this ticket at the door." xml:space="preserve"><value>ورّي التذكرة دي على الباب.</value></data>
+  <data name="A code to scan at the door" xml:space="preserve"><value>كود يتمسح على الباب</value></data>
+  <data name="Download the ticket (PDF)" xml:space="preserve"><value>نزّل التذكرة</value></data>
+  <data name="Arrived" xml:space="preserve"><value>وصلوا</value></data>
+  <data name="Mark arrived" xml:space="preserve"><value>سجّل إنهم وصلوا</value></data>
+  <data name="Booking {0}: the guests are in." xml:space="preserve"><value>الحجز {0}: الضيوف وصلوا.</value></data>
   <data name="Bookings today" xml:space="preserve"><value>حجوزات النهارده</value></data>
   <data name="Nobody has booked for today yet." xml:space="preserve"><value>لسه محدش حجز النهارده.</value></data>
   <data name="Open bookings" xml:space="preserve"><value>افتح الحجوزات</value></data>
   <data name="Booking a table" xml:space="preserve"><value>حجز ترابيزة</value></data>
   <data name="Cancelling a booking" xml:space="preserve"><value>إلغاء حجز</value></data>
+  <data name="Marking guests as arrived" xml:space="preserve"><value>تسجيل وصول ضيوف</value></data>
 </root>

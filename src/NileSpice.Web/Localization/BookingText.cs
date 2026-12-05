@@ -45,6 +45,14 @@ public static class BookingText
     public static string PlaceNames(this IStringLocalizer<UiText> text, ITextFormat format, IEnumerable<PlaceDto> places) =>
         string.Join(" + ", places.Select(p => text.PlaceName(format, p)));
 
+    /// <summary>Where a booking stands, as a style name and in words. The pages, the lists and the ticket all say the same.</summary>
+    public static (string Css, string Words) Status(this IStringLocalizer<UiText> text, BookingDto booking, DateTimeOffset now) =>
+        booking.IsCancelled ? ("cancelled", text["Cancelled"].Value)
+        : booking.HasArrived ? ("arrived", text["Arrived"].Value)
+        : now >= booking.EndsAt ? ("over", text["Over"].Value)
+        : now >= booking.StartsAt ? ("now", text["Going on now"].Value)
+        : ("ahead", text["Coming up"].Value);
+
     /// <summary>What a place on the booking floor is to this group, for people who can't see the colours.</summary>
     public static string State(this IStringLocalizer<UiText> text, ITextFormat format, PlaceOption option, bool picked, int guests) => option.State switch
     {

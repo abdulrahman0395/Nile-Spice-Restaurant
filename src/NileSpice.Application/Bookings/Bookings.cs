@@ -12,14 +12,20 @@ namespace NileSpice.Application.Bookings;
 
 public sealed record BookingDto(
     string Code, DateTimeOffset StartsAt, DateTimeOffset EndsAt, int Guests, string? Note, IReadOnlyList<PlaceDto> Places,
-    DateTimeOffset CreatedAt, DateTimeOffset? CancelledAt, int CustomerId, string CustomerName, string? CustomerPhone)
+    DateTimeOffset CreatedAt, DateTimeOffset? CancelledAt, DateTimeOffset? ArrivedAt, int CustomerId, string CustomerName, string? CustomerPhone)
 {
     public bool IsCancelled => CancelledAt is not null;
 
+    public bool HasArrived => ArrivedAt is not null;
+
     public int Minutes => (int)(EndsAt - StartsAt).TotalMinutes;
 
-    /// <summary>The same rule as <see cref="Booking.Cancel"/>: customers until it starts, admins until it ends.</summary>
-    public bool CanCancel(DateTimeOffset now, bool byAdmin) => !IsCancelled && now < (byAdmin ? EndsAt : StartsAt);
+    /// <summary>The same rule as <see cref="Booking.Cancel"/>: customers until it starts, admins until it ends, nobody once the guests are in.</summary>
+    public bool CanCancel(DateTimeOffset now, bool byAdmin) => !IsCancelled && !HasArrived && now < (byAdmin ? EndsAt : StartsAt);
+
+    /// <summary>The same rule as <see cref="Booking.MarkArrived"/>.</summary>
+    public bool CanMarkArrived(DateTimeOffset now) =>
+        !IsCancelled && !HasArrived && now >= StartsAt.AddMinutes(-Booking.EarlyArrival) && now < EndsAt;
 
     /// <summary>How the history names it.</summary>
     public string EnglishName => $"{string.Join(" + ", Places.Select(p => p.EnglishName))} ({Code})";
@@ -75,6 +81,14 @@ public sealed record CancelBookingCommand(string Code) : ICommand<BookingDto>, I
 {
     public TrackedAction Describe(Result result) =>
         new(ActivityKind.CancelBooking, Subject: result is Result<BookingDto> { IsSuccess: true } cancelled ? cancelled.Value.EnglishName : null);
+}
+
+/// <summary>The staff at the door let the guests in, usually after scanning the code on their ticket.</summary>
+[RequireSignIn(Roles.Admin, Roles.Employee)]
+public sealed record MarkArrivedCommand(string Code) : ICommand<BookingDto>, ITracked
+{
+    public TrackedAction Describe(Result result) =>
+        new(ActivityKind.MarkArrived, Subject: result is Result<BookingDto> { IsSuccess: true } arrived ? arrived.Value.EnglishName : null);
 }
 
 [RequireSignIn(Roles.Customer)]
@@ -189,6 +203,22 @@ internal sealed class CancelBookingHandler(IBookingRepository bookings, IBooking
 
         var cancelled = booking.Cancel(clock.GetUtcNow(), byAdmin: isAdmin);
         if (cancelled.IsFailure) return Result<BookingDto>.Failure(cancelled.Errors);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return (await reader.FindAsync(booking.Code, cancellationToken))!;
+    }
+}
+
+internal sealed class MarkArrivedHandler(IBookingRepository bookings, IBookingReader reader, IUnitOfWork unitOfWork, TimeProvider clock)
+    : IRequestHandler<MarkArrivedCommand, Result<BookingDto>>
+{
+    public async Task<Result<BookingDto>> Handle(MarkArrivedCommand request, CancellationToken cancellationToken)
+    {
+        var booking = await bookings.FindAsync(request.Code, cancellationToken);
+        if (booking is null) return BookingErrors.NotFound;
+
+        var arrived = booking.MarkArrived(clock.GetUtcNow());
+        if (arrived.IsFailure) return Result<BookingDto>.Failure(arrived.Errors);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return (await reader.FindAsync(booking.Code, cancellationToken))!;

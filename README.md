@@ -23,8 +23,8 @@ The people in these pictures are made up.
 | Who | What they can do |
 | --- | --- |
 | Visitor | Read the home page and menu, open a dish to see a bigger photo, read what customers said, search and sort dishes, see which tables are free, switch language, create an account |
-| Customer | Everything above, plus a profile with a photo and mobile number, book a table or family room and cancel it, and give each dish and the restaurant 1 to 5 stars, with a comment if they like |
-| Employee | Their own profile, the staff home page, the team and each day's bookings |
+| Customer | Everything above, plus a profile with a photo and mobile number, book a table or family room, download its ticket and cancel it, and give each dish and the restaurant 1 to 5 stars, with a comment if they like |
+| Employee | Their own profile, the staff home page, the team, each day's bookings, and letting guests in at the door |
 | Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Lay out the tables and family rooms. See and cancel bookings. Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
 
 People sign in with their email or mobile number and a password, or with Google. Forgotten passwords are reset by email.
@@ -70,7 +70,8 @@ Anyone can open the floor at `/book`, and customers book there in three steps: h
 - A booking is for 1 to 20 people. A customer can have 3 bookings coming up, and two of theirs can't overlap. Two people pressing at the same moment can't get the same table.
 - Customers find their bookings from their profile and can cancel one until it starts. Admins can cancel until it ends, for guests who call to say they can't come. Employees can look but not cancel.
 - Staff see each day's bookings at `/bookings`, with the name and mobile number of who booked. A day's list runs from 6 AM to 6 AM, so a booking at 1 AM after Friday is on Friday's list. The staff home page counts today's.
-- Every booking has an 8-character booking number to show at the door.
+- Every booking has an 8-character booking number and a square code to scan (a QR code). The customer can download a one-page PDF ticket with both, in the site's colors and letters and in the language they use the site in.
+- At the door, the staff scan the code with a phone. It opens the booking, where they press Mark arrived. They can do that from an hour before the booking starts until it ends, also from the day's list. Once the guests are in, nobody can cancel the booking.
 
 ### Accounts
 
@@ -171,7 +172,7 @@ Set these as environment variables on the server. Write `__` instead of `:` (for
 | Setting | What it is for |
 | --- | --- |
 | `ConnectionStrings:NileSpice` | The database |
-| `Site:PublicUrl` | The site's address, used in emails. The site won't start without it. |
+| `Site:PublicUrl` | The site's address, used in emails and in the code on booking tickets. The site won't start without it. |
 | `AllowedHosts` | The site's domain name |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Set to `true` if the site sits behind a proxy such as nginx. Google sign-in needs it there. The proxy also has to pass the site's domain name on. |
 | `FirstAdmin:Email`, `FirstAdmin:Password` | Creates the first admin if there isn't one. Remove the password after the first start. |
@@ -188,6 +189,8 @@ dotnet ef database update --project src/NileSpice.Infrastructure --startup-proje
 ```
 
 Sample dishes and accounts are only created on a developer's computer, never on a live site.
+
+Booking tickets are made with [QuestPDF](https://www.questpdf.com/license/). It is free for businesses that earn under 1 million US dollars a year; above that, the restaurant needs a paid licence. The letters on the tickets are in `src/NileSpice.Web/Fonts` and are built into the site, so tickets look the same on any server. They are free to use under the SIL Open Font License, which is next to each font.
 
 ### Moving from the old version
 
@@ -210,7 +213,7 @@ The project follows clean architecture. Each part may only use the parts above i
 | `src/NileSpice.Domain` | The rules of the restaurant: dishes, courses, prices, phone numbers, opening hours, tables and rooms, bookings, what counts as an activity |
 | `src/NileSpice.Application` | Everything people can do, one small class per action |
 | `src/NileSpice.Infrastructure` | The database, Identity accounts, Google, email, photo files, the activity history |
-| `src/NileSpice.Web` | Pages, forms, both languages and the log files |
+| `src/NileSpice.Web` | Pages, forms, both languages, booking tickets and the log files |
 | `tests` | Automatic tests |
 
 | Design pattern | Where | Why |

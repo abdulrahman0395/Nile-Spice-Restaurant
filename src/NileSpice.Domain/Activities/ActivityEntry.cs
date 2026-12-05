@@ -43,6 +43,7 @@ public enum ActivityKind
     DeletePlace,
     BookTable,
     CancelBooking,
+    MarkArrived,
     AccessDenied
 }
 

@@ -3,8 +3,16 @@
     <UserSecretsId>nilespice-web</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="QRCoder" />
+    <PackageReference Include="QuestPDF" />
     <ProjectReference Include="..\NileSpice.Infrastructure\NileSpice.Infrastructure.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The letters for the booking tickets travel inside the site, so every server draws them the same. -->
+    <None Remove="Fonts\**\*.ttf" />
+    <EmbeddedResource Include="Fonts\**\*.ttf" />
+    <None Update="Fonts\**\OFL.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

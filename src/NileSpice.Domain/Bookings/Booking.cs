@@ -17,6 +17,9 @@ public sealed class Booking
     /// <summary>How many bookings a customer can have coming up at once.</summary>
     public const int MaxUpcoming = 3;
 
+    /// <summary>Guests who come early can be let in from this many minutes before their time.</summary>
+    public const int EarlyArrival = 60;
+
     // No 0, O, 1 or I, so a code read out on the phone can't be mistaken.
     private const string CodeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -45,6 +48,9 @@ public sealed class Booking
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset? CancelledAt { get; private set; }
+
+    /// <summary>When the staff let the guests in.</summary>
+    public DateTimeOffset? ArrivedAt { get; private set; }
 
     public IReadOnlyList<BookedPlace> Places => _places;
 
@@ -85,9 +91,21 @@ public sealed class Booking
     public Result Cancel(DateTimeOffset at, bool byAdmin)
     {
         if (CancelledAt is not null) return Result.Failure(BookingErrors.AlreadyCancelled);
-        if (at >= (byAdmin ? EndsAt : StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
+        if (ArrivedAt is not null || at >= (byAdmin ? EndsAt : StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
 
         CancelledAt = at;
+        return Result.Success();
+    }
+
+    /// <summary>The staff let the guests in, from an hour before their time until it ends.</summary>
+    public Result MarkArrived(DateTimeOffset at)
+    {
+        if (CancelledAt is not null) return Result.Failure(BookingErrors.ArrivedButCancelled);
+        if (ArrivedAt is not null) return Result.Failure(BookingErrors.AlreadyArrived);
+        if (at < StartsAt.AddMinutes(-EarlyArrival)) return Result.Failure(BookingErrors.TooEarlyToArrive);
+        if (at >= EndsAt) return Result.Failure(BookingErrors.ArrivedTooLate);
+
+        ArrivedAt = at;
         return Result.Success();
     }
 }

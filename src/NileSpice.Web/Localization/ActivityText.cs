@@ -52,6 +52,7 @@ public static class ActivityText
         ActivityKind.DeletePlace => text["Removing a table or room"],
         ActivityKind.BookTable => text["Booking a table"],
         ActivityKind.CancelBooking => text["Cancelling a booking"],
+        ActivityKind.MarkArrived => text["Marking guests as arrived"],
         ActivityKind.AccessDenied => text["Blocked page"],
         _ => entry.Kind.ToString()
     };

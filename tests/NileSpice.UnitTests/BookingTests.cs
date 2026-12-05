@@ -1,6 +1,8 @@
+using NileSpice.Application.Bookings;
 using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Common;
 using NileSpice.Domain.Restaurant;
+using NileSpice.Web.Tickets;
 
 namespace NileSpice.UnitTests;
 
@@ -261,5 +263,64 @@ public class BookingTests
 
         Assert.True(Booked().Cancel(Nine.AddMinutes(-1), byAdmin: true).IsSuccess);
         Assert.Equal(["booking.cancel.too-late"], Codes(Booked().Cancel(Nine, byAdmin: true)));
+    }
+
+    [Fact]
+    public void Staff_let_the_guests_in_once_from_an_hour_before_until_it_ends()
+    {
+        Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
+
+        Assert.Equal(["booking.arrive.too-early"], Codes(Booked().MarkArrived(Seven.AddMinutes(-61))));
+        Assert.Equal(["booking.arrive.over"], Codes(Booked().MarkArrived(Nine)));
+        Assert.True(Booked().MarkArrived(Nine.AddMinutes(-1)).IsSuccess);
+
+        var booking = Booked();
+        Assert.True(booking.MarkArrived(Seven.AddMinutes(-60)).IsSuccess);
+        Assert.Equal(Seven.AddMinutes(-60), booking.ArrivedAt);
+        Assert.Equal(["booking.arrive.already"], Codes(booking.MarkArrived(Seven)));
+        Assert.Equal(Seven.AddMinutes(-60), booking.ArrivedAt);
+
+        // Once the guests are in, nobody cancels the booking, not even an admin.
+        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven.AddMinutes(-30), byAdmin: false)));
+        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven, byAdmin: true)));
+        Assert.Null(booking.CancelledAt);
+
+        var cancelled = Booked();
+        Assert.True(cancelled.Cancel(Seven.AddHours(-2), byAdmin: false).IsSuccess);
+        Assert.Equal(["booking.arrive.cancelled"], Codes(cancelled.MarkArrived(Seven)));
+        Assert.Null(cancelled.ArrivedAt);
+    }
+
+    [Fact]
+    public void The_pages_offer_a_button_exactly_when_the_booking_allows_it()
+    {
+        DateTimeOffset[] moments = [Seven.AddMinutes(-61), Seven.AddMinutes(-60), Seven.AddMinutes(-1), Seven, Nine.AddMinutes(-1), Nine];
+        Func<Booking, Result>[] states = [_ => Result.Success(), b => b.MarkArrived(Seven.AddMinutes(-30)), b => b.Cancel(Seven.AddHours(-2), byAdmin: false)];
+
+        foreach (var state in states)
+        {
+            Booking Booked()
+            {
+                var booking = Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
+                Assert.True(state(booking).IsSuccess);
+                return booking;
+            }
+
+            var b = Booked();
+            var shown = new BookingDto(b.Code, b.StartsAt, b.EndsAt, b.Guests, b.Note, [], b.CreatedAt, b.CancelledAt, b.ArrivedAt, 1, "Guest", null);
+            foreach (var now in moments)
+            {
+                Assert.Equal(Booked().MarkArrived(now).IsSuccess, shown.CanMarkArrived(now));
+                Assert.Equal(Booked().Cancel(now, byAdmin: false).IsSuccess, shown.CanCancel(now, byAdmin: false));
+                Assert.Equal(Booked().Cancel(now, byAdmin: true).IsSuccess, shown.CanCancel(now, byAdmin: true));
+            }
+        }
+    }
+
+    [Fact]
+    public void The_code_on_a_ticket_opens_the_booking_on_the_site()
+    {
+        Assert.Equal("https://nilespice.example/bookings/ABCDEFGH", BookingQr.Link("https://nilespice.example", "ABCDEFGH"));
+        Assert.Equal("https://nilespice.example/bookings/ABCDEFGH", BookingQr.Link("https://nilespice.example/", "ABCDEFGH"));
     }
 }

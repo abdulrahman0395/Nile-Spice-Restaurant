@@ -4,10 +4,7 @@
 @{
     var booking = Model.Booking;
     var now = Model.Now;
-    var (css, status) = booking.IsCancelled ? ("cancelled", L["Cancelled"])
-        : now >= booking.EndsAt ? ("over", L["Over"])
-        : now >= booking.StartsAt ? ("now", L["Going on now"])
-        : ("ahead", L["Coming up"]);
+    var (css, status) = L.Status(booking, now);
     var mayCancel = Model.ForStaff ? User.IsInRole(Roles.Admin) && booking.CanCancel(now, byAdmin: true) : booking.CanCancel(now, byAdmin: false);
 }
 <li class="booking-item booking-item--@css">
@@ -38,12 +35,27 @@
         }
     </div>
     <p class="booking-status booking-status--@css">@status</p>
-    @if (mayCancel)
+    @{
+        var mayLetIn = Model.ForStaff && booking.CanMarkArrived(now);
+    }
+    @if (mayLetIn || mayCancel)
     {
-        <form class="booking-item__cancel" action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
-              data-confirm="@L["Cancel this booking?"]" data-confirm-text="@L["Its place will be free for others again."]">
-            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
-            <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]<span class="sr-only"> @booking.Code</span></button>
-        </form>
+        <div class="booking-item__actions">
+            @if (mayLetIn)
+            {
+                <form action="/bookings/@booking.Code/arrived" method="post" asp-antiforgery="true">
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                    <button type="submit" class="btn btn--primary btn--small">@L["Mark arrived"]<span class="sr-only"> @booking.Code</span></button>
+                </form>
+            }
+            @if (mayCancel)
+            {
+                <form action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
+                      data-confirm="@L["Cancel this booking?"]" data-confirm-text="@L["Its place will be free for others again."]">
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                    <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]<span class="sr-only"> @booking.Code</span></button>
+                </form>
+            }
+        </div>
     }
 </li>

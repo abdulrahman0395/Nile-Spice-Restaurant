@@ -95,6 +95,10 @@
   <data name="booking.not-found" xml:space="preserve"><value>That booking doesn't exist.</value></data>
   <data name="booking.cancel.already" xml:space="preserve"><value>That booking was already cancelled.</value></data>
   <data name="booking.cancel.too-late" xml:space="preserve"><value>It's too late to cancel that booking.</value></data>
+  <data name="booking.arrive.cancelled" xml:space="preserve"><value>That booking was cancelled.</value></data>
+  <data name="booking.arrive.already" xml:space="preserve"><value>The guests are already in.</value></data>
+  <data name="booking.arrive.too-early" xml:space="preserve"><value>It's too early. Guests can come in from an hour before their time.</value></data>
+  <data name="booking.arrive.over" xml:space="preserve"><value>That booking is over.</value></data>
   <data name="place.has-bookings" xml:space="preserve"><value>It has bookings coming up. Cancel them first, or wait until they're over.</value></data>
   <data name="place.seats.has-bookings" xml:space="preserve"><value>It has bookings coming up, so it can't lose seats until they're over.</value></data>
 </root>

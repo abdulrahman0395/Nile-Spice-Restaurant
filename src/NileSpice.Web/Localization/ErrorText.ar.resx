@@ -95,6 +95,10 @@
   <data name="booking.not-found" xml:space="preserve"><value>الحجز ده مش موجود.</value></data>
   <data name="booking.cancel.already" xml:space="preserve"><value>الحجز ده اتلغى قبل كده.</value></data>
   <data name="booking.cancel.too-late" xml:space="preserve"><value>فات ميعاد إلغاء الحجز ده.</value></data>
+  <data name="booking.arrive.cancelled" xml:space="preserve"><value>الحجز ده اتلغى.</value></data>
+  <data name="booking.arrive.already" xml:space="preserve"><value>الضيوف وصلوا قبل كده.</value></data>
+  <data name="booking.arrive.too-early" xml:space="preserve"><value>لسه بدري. الضيوف يقدروا يدخلوا من قبل ميعادهم بساعة.</value></data>
+  <data name="booking.arrive.over" xml:space="preserve"><value>الحجز ده خلص.</value></data>
   <data name="place.has-bookings" xml:space="preserve"><value>عليها حجوزات جاية. الغيها الأول، أو استنى لما تخلص.</value></data>
   <data name="place.seats.has-bookings" xml:space="preserve"><value>عليها حجوزات جاية، فمينفعش تقل كراسيها لحد ما تخلص.</value></data>
 </root>

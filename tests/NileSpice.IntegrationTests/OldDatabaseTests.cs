@@ -132,7 +132,10 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
             Assert.Equal([.. Enumerable.Range(1, 12), 1, 2], floor.Select(p => p.Number));
             Assert.All(floor, p => Assert.Equal((p.X, p.Y), FloorPlan.Keep(p.Shape, p.X, p.Y)));
             Assert.DoesNotContain(floor, a => floor.Exists(b => b != a && PlaceShape.Overlap(a.Shape, a.X, a.Y, b.Shape, b.X, b.Y)));
-            // Bookings come off before the floor they sit on.
+            // Bookings lose the time their guests came in, then come off before the floor they sit on.
+            Assert.Contains("ArrivedAt", await ColumnsOf(db, "Bookings"));
+            await migrator.MigrateAsync("Bookings");
+            Assert.DoesNotContain("ArrivedAt", await ColumnsOf(db, "Bookings"));
             Assert.Contains("BookingPlaces", await TablesIn(db));
             await migrator.MigrateAsync("TablesAndRooms");
             var withoutBookings = await TablesIn(db);
@@ -152,4 +155,7 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
 
     private static Task<List<string>> TablesIn(AppDbContext db) =>
         db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM sys.tables").ToListAsync();
+
+    private static Task<List<string>> ColumnsOf(AppDbContext db, string table) =>
+        db.Database.SqlQuery<string>($"SELECT name AS Value FROM sys.columns WHERE object_id = OBJECT_ID({table})").ToListAsync();
 }

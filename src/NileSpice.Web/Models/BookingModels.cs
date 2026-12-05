@@ -63,7 +63,8 @@ public sealed record BookPage(BookingFloor Floor, DateOnly Today, string? Note =
     }
 }
 
-public sealed record BookingPage(BookingDto Booking, DateTimeOffset Now);
+/// <param name="Link">The address the code on the ticket opens.</param>
+public sealed record BookingPage(BookingDto Booking, DateTimeOffset Now, string Link);
 
 public sealed record MyBookingsPage(IReadOnlyList<BookingDto> Bookings, DateTimeOffset Now)
 {

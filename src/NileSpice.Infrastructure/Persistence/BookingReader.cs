@@ -22,7 +22,7 @@ internal sealed class BookingReader(AppDbContext db) : IBookingReader
             join u in db.Users on b.UserId equals u.Id
             select new
             {
-                b.Code, b.StartsAt, b.EndsAt, b.Guests, b.Note, b.CreatedAt, b.CancelledAt, b.UserId, u.FullName, u.PhoneNumber,
+                b.Code, b.StartsAt, b.EndsAt, b.Guests, b.Note, b.CreatedAt, b.CancelledAt, b.ArrivedAt, b.UserId, u.FullName, u.PhoneNumber,
                 PlaceIds = b.Places.Select(p => p.PlaceId).ToList()
             }).AsNoTracking().ToListAsync(cancellationToken);
 
@@ -36,7 +36,7 @@ internal sealed class BookingReader(AppDbContext db) : IBookingReader
             .. rows.Select(r => new BookingDto(
                 r.Code, r.StartsAt, r.EndsAt, r.Guests, r.Note,
                 [.. r.PlaceIds.Select(id => places[id]).OrderBy(p => p.Kind).ThenBy(p => p.Number)],
-                r.CreatedAt, r.CancelledAt, r.UserId, r.FullName ?? "", r.PhoneNumber))
+                r.CreatedAt, r.CancelledAt, r.ArrivedAt, r.UserId, r.FullName ?? "", r.PhoneNumber))
         ];
     }
 }

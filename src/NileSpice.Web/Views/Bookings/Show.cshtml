@@ -1,6 +1,7 @@
 @model BookingPage
 @using System.Globalization
 @using NileSpice.Domain.Bookings
+@using NileSpice.Web.Tickets
 @{
     var booking = Model.Booking;
     var now = Model.Now;
@@ -8,10 +9,8 @@
     var isAdmin = User.IsInRole(Roles.Admin);
     var isStaff = isAdmin || User.IsInRole(Roles.Employee);
     var mayCancel = isStaff ? isAdmin && booking.CanCancel(now, byAdmin: true) : booking.CanCancel(now, byAdmin: false);
-    var (css, status) = booking.IsCancelled ? ("cancelled", L["Cancelled"])
-        : now >= booking.EndsAt ? ("over", L["Over"])
-        : now >= booking.StartsAt ? ("now", L["Going on now"])
-        : ("ahead", L["Coming up"]);
+    var (css, status) = L.Status(booking, now);
+    var showCode = !booking.IsCancelled && now < booking.EndsAt;
     var dayOfBookings = BookingTimes.DayOf(Site.Current.Hours, booking.StartsAt).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     var back = isStaff ? $"/bookings?day={dayOfBookings}" : "/account/bookings";
 }
@@ -47,20 +46,39 @@
             }
         </dl>
         <div class="ticket__tear" aria-hidden="true"></div>
-        <dl class="ticket__facts">
-            <dt>@L["Booking number"]</dt>
-            <dd><code dir="ltr">@booking.Code</code></dd>
-        </dl>
-        @if (!booking.IsCancelled && now < booking.EndsAt)
+        <div class="ticket__door">
+            @if (showCode)
+            {
+                <div class="ticket__qr" role="img" aria-label="@L["A code to scan at the door"]">@Html.Raw(BookingQr.Svg(Model.Link))</div>
+            }
+            <dl class="ticket__facts">
+                <dt>@L["Booking number"]</dt>
+                <dd><code dir="ltr">@booking.Code</code></dd>
+            </dl>
+        </div>
+        @if (showCode)
         {
-            <p class="muted">@L["Show this number at the door."]</p>
+            <p class="muted">@L["Show this ticket at the door."]</p>
         }
-        @if (mayCancel)
+        @* A cancelled booking has no ticket, and nothing left to do. *@
+        @if (!booking.IsCancelled)
         {
-            <form action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
-                  data-confirm="@L["Cancel this booking?"]" data-confirm-text="@L["Its place will be free for others again."]">
-                <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]</button>
-            </form>
+            <div class="ticket__actions">
+                <a class="btn @(isStaff ? "btn--quiet" : "btn--turmeric") btn--small" href="/bookings/@booking.Code/ticket" download>@L["Download the ticket (PDF)"]</a>
+                @if (isStaff && booking.CanMarkArrived(now))
+                {
+                    <form action="/bookings/@booking.Code/arrived" method="post" asp-antiforgery="true">
+                        <button type="submit" class="btn btn--primary btn--small">@L["Mark arrived"]</button>
+                    </form>
+                }
+                @if (mayCancel)
+                {
+                    <form action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
+                          data-confirm="@L["Cancel this booking?"]" data-confirm-text="@L["Its place will be free for others again."]">
+                        <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]</button>
+                    </form>
+                }
+            </div>
         }
     </article>
 </div>

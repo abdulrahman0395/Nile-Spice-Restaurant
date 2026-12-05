@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +7,8 @@ using NileSpice.Application.Abstractions;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Restaurant;
+using NileSpice.Web.Tickets;
+using UglyToad.PdfPig;
 
 namespace NileSpice.IntegrationTests;
 
@@ -409,6 +412,134 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var cancelled = await admin.Press($"/bookings/{code}", "الغي");
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get(cancelled.Location!), code));
     }
+
+    [Fact]
+    public async Task A_customer_downloads_a_ticket_with_the_code_the_staff_scan()
+    {
+        var customer = await NewCustomer();
+        var code = Code(await Send(customer, SevenPm, 90, 2, [Table(1)], note: "By the window, please"));
+
+        // The square code opens this booking on the site.
+        var html = await (await customer.Download($"/bookings/{code}")).Content.ReadAsStringAsync();
+        Assert.Contains(BookingQr.Svg($"https://nilespice.test/bookings/{code}"), html);
+        var page = await customer.Get($"/bookings/{code}");
+        Assert.Equal("A code to scan at the door", page.Html.QuerySelector(".ticket__qr[role=img]")!.GetAttribute("aria-label"));
+        Assert.Contains("Show this ticket at the door.", page.Text);
+        Assert.Equal("Download the ticket (PDF)", page.Html.QuerySelector($"a[href='/bookings/{code}/ticket']")!.TextContent.Trim());
+
+        using var response = await customer.Download($"/bookings/{code}/ticket");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/pdf", response.Content.Headers.ContentType!.MediaType);
+        Assert.Equal($"ticket-{code}.pdf", response.Content.Headers.ContentDisposition!.FileName);
+        var ticket = Ticket(await response.Content.ReadAsByteArrayAsync());
+        Assert.Equal(($"Booking {code}", 1), (ticket.Title, ticket.Pages));
+        Assert.All(
+            ["Nile & Spice", "Table 1", "2 seats", LongDate(BookingDay), "7:00 PM to 8:30 PM", "1½ hours", "2 people", "Test Person",
+             "By the window, please", "Booking number", code, "Show this ticket at the door."],
+            words => Assert.Contains(Squash(words), ticket.Text));
+        Assert.DoesNotContain(Squash("Coming up"), ticket.Text);
+    }
+
+    [Fact]
+    public async Task Only_its_customer_and_the_staff_get_its_ticket_and_a_cancelled_one_says_so()
+    {
+        var customer = await NewCustomer();
+        var code = Code(await Send(customer, SevenPm, 120, 2, [Table(1)]));
+        var path = $"/bookings/{code}/ticket";
+
+        Assert.StartsWith("/account/sign-in?returnUrl=", (await site.Open().Get(path)).Location);
+        Assert.Equal(HttpStatusCode.NotFound, (await (await NewCustomer()).Download(path)).StatusCode);
+        foreach (var staff in new[] { await site.OpenAsEmployee(), await site.OpenAsAdmin() })
+        {
+            Assert.Equal($"Booking {code}", Ticket(await (await staff.Download(path)).Content.ReadAsByteArrayAsync()).Title);
+        }
+
+        await customer.Press($"/bookings/{code}", "Cancel booking");
+        var page = await customer.Get($"/bookings/{code}");
+        Assert.Null(page.Html.QuerySelector(".ticket__qr"));
+        Assert.Null(page.Html.QuerySelector($"a[href='{path}']"));
+        Assert.DoesNotContain("Show this ticket at the door.", page.Text);
+        Assert.Contains("Cancelled", Ticket(await (await customer.Download(path)).Content.ReadAsByteArrayAsync()).Text);
+    }
+
+    [Fact]
+    public async Task Staff_let_the_guests_in_from_an_hour_before_and_then_nobody_cancels()
+    {
+        var customer = await NewCustomer();
+        var email = _newPeople[^1];
+        var before = DateTimeOffset.UtcNow;
+        var soon = await Insert(email, before.AddMinutes(30), 120, 2, [Table(1)]);
+        var later = await Insert(email, before.AddHours(3), 60, 2, [Table(2)]);
+
+        var employee = await site.OpenAsEmployee();
+        var day = (await employee.Get($"/bookings/{soon}")).Html.QuerySelector("a.back")!.GetAttribute("href")!;
+        var arrived = await employee.Press(day, $"Mark arrived {soon}");
+        Assert.Equal(day, arrived.Location);
+        var listed = await employee.Get(arrived.Location!);
+        Assert.Contains($"Booking {soon}: the guests are in.", listed.Text);
+        Assert.DoesNotContain(listed.Html.QuerySelectorAll("button"), b => b.TextContent.Contains("Mark arrived"));
+        Assert.InRange((await Saved(soon)).ArrivedAt!.Value, before, DateTimeOffset.UtcNow);
+        Assert.Equal([$"MarkArrived ok Table 1 ({soon})"], await History(ActivityKind.MarkArrived));
+
+        var seen = await employee.Get($"/bookings/{soon}");
+        Assert.Equal("Arrived", Status(seen));
+        Assert.Null(seen.Html.QuerySelector(".ticket--page form"));
+        var again = await employee.Send($"/bookings/{later}", $"/bookings/{soon}/arrived");
+        Assert.Contains("The guests are already in.", (await employee.Get(again.Location!)).Text);
+
+        // More than an hour early, the page offers no button and a press from an old page is refused.
+        var early = await employee.Get($"/bookings/{later}");
+        Assert.DoesNotContain(early.Html.QuerySelectorAll("button"), b => b.TextContent.Contains("Mark arrived"));
+        var refused = await employee.Send($"/bookings/{later}", $"/bookings/{later}/arrived");
+        Assert.Contains("It's too early. Guests can come in from an hour before their time.", (await employee.Get(refused.Location!)).Text);
+
+        // Customers can't let themselves in.
+        Assert.StartsWith("/account/denied", (await customer.Send($"/bookings/{later}", $"/bookings/{later}/arrived")).Location);
+        Assert.Null((await Saved(later)).ArrivedAt);
+
+        // Once the guests are in, the booking stays, even for an admin.
+        var mine = await customer.Get($"/bookings/{soon}");
+        Assert.Equal("Arrived", Status(mine));
+        Assert.Null(mine.Html.QuerySelector(".ticket--page form"));
+        var admin = await site.OpenAsAdmin();
+        foreach (var browser in new[] { customer, admin })
+        {
+            var cancel = await browser.Send($"/bookings/{soon}", $"/bookings/{soon}/cancel");
+            Assert.Contains("It's too late to cancel that booking.", (await browser.Get(cancel.Location!)).Text);
+        }
+        Assert.Null((await Saved(soon)).CancelledAt);
+    }
+
+    [Fact]
+    public async Task The_ticket_comes_in_Arabic_too()
+    {
+        var customer = await NewCustomer();
+        await customer.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
+        var code = Code(await Send(customer, SevenPm, 120, 2, [Table(1)], note: "By the window, please."));
+
+        var page = await customer.Get($"/bookings/{code}");
+        Assert.Equal("نزّل التذكرة", page.Html.QuerySelector($"a[href='/bookings/{code}/ticket']")!.TextContent.Trim());
+        Assert.Empty(LanguageTests.EnglishOn(page, code, "By the window, please."));
+
+        var ticket = Ticket(await (await customer.Download($"/bookings/{code}/ticket")).Content.ReadAsByteArrayAsync());
+        Assert.Equal(($"حجز {code}", 1), (ticket.Title, ticket.Pages));
+        Assert.Contains(code, ticket.Text);
+
+        // English and phone numbers keep reading left to right among the Arabic.
+        Assert.Contains(Squash("By the window, please."), ticket.Text);
+        Assert.Contains(Squash("(+20) 1127536866"), ticket.Text);
+    }
+
+    private static (string? Title, int Pages, string Text) Ticket(byte[] pdf)
+    {
+        Assert.Equal("%PDF-"u8.ToArray(), pdf[..5]);
+        using var document = PdfDocument.Open(pdf);
+        var letters = document.GetPages().SelectMany(p => p.Letters).Select(l => l.Value);
+        return (document.Information.Title, document.NumberOfPages, Squash(string.Concat(letters)));
+    }
+
+    /// <summary>The PDF keeps letters, not the spaces between words.</summary>
+    private static string Squash(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
 
     private string Floor(int guests = 2, int time = SevenPm, int length = 120, int[]? pick = null) =>
         $"/book?day={Iso(BookingDay)}&time={time}&length={length}&guests={guests}{string.Concat((pick ?? []).Select(id => $"&pick={id}"))}";

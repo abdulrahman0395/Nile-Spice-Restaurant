@@ -12,6 +12,7 @@ using NileSpice.Domain.Common;
 using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
+using NileSpice.Web.Tickets;
 
 namespace NileSpice.Web;
 
@@ -24,10 +25,12 @@ public static class DependencyInjection
         AddLanguages(services);
         AddMvc(services);
         AddAccess(services, environment);
+        PdfSetup.Configure();
+        services.AddScoped<TicketPdf>();
 
         services.AddOptions<SiteOptions>()
             .Bind(configuration.GetSection("Site"))
-            .Validate(site => site.IsValid, "Set Site:PublicUrl to the site's address, for example https://example.com. Links in emails use it.")
+            .Validate(site => site.IsValid, "Set Site:PublicUrl to the site's address, for example https://example.com. Links in emails and the codes on booking tickets use it.")
             .ValidateOnStart();
 
         return services;

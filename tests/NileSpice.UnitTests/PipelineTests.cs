@@ -271,7 +271,7 @@ public class PipelineTests
             t => Assert.Equal([Roles.Admin], Allowed(t)));
         Assert.All([typeof(RateCommand), typeof(RemoveRatingCommand), typeof(BookTableCommand), typeof(ListMyBookingsQuery)],
             t => Assert.Equal([Roles.Customer], Allowed(t)));
-        Assert.All([typeof(GetTeamQuery), typeof(GetStaffSummaryQuery), typeof(ListDayBookingsQuery)], t => Assert.Equal([Roles.Admin, Roles.Employee], Allowed(t)));
+        Assert.All([typeof(GetTeamQuery), typeof(GetStaffSummaryQuery), typeof(ListDayBookingsQuery), typeof(MarkArrivedCommand)], t => Assert.Equal([Roles.Admin, Roles.Employee], Allowed(t)));
 
         // Whose booking it is decides, so the handlers check it.
         Assert.All([typeof(CancelBookingCommand), typeof(GetBookingQuery)], t => Assert.Empty(Allowed(t)));

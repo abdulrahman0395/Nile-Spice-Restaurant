@@ -55,7 +55,7 @@ public sealed class ActivityFilterForm
             ActivityKind.RateRestaurant, ActivityKind.RemoveRestaurantRating
         ],
         ["team"] = [ActivityKind.AddEmployee, ActivityKind.EditEmployee, ActivityKind.DeleteEmployee],
-        ["bookings"] = [ActivityKind.BookTable, ActivityKind.CancelBooking],
+        ["bookings"] = [ActivityKind.BookTable, ActivityKind.CancelBooking, ActivityKind.MarkArrived],
         ["site"] =
         [
             ActivityKind.EditWelcome, ActivityKind.EditTopDishes, ActivityKind.EditStory, ActivityKind.EditVisit,
