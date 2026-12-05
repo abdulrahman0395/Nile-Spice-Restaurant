@@ -97,7 +97,7 @@ public class ActivityTests(Site site)
         await browser.Register(email);
         await browser.Send("/account/password", ("CurrentPassword", "nope-nope"), ("NewPassword", "battery staple"), ("ConfirmPassword", "battery staple"));
         await browser.Send("/account/password", ("CurrentPassword", "correct horse"), ("NewPassword", "battery staple"), ("ConfirmPassword", "battery staple"));
-        await browser.Press("/account/profile", "Sign out");
+        await browser.Press("/menu", "Sign out");
         await site.Open().Send("/account/forgot-password", ("Email", email));
         var link = new Uri(site.Emails.All.Single(m => m.To == email).Link);
         var token = System.Web.HttpUtility.ParseQueryString(link.Query)["token"]!;

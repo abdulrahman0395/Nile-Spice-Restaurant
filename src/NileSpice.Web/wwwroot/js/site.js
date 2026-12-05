@@ -20,14 +20,21 @@
     // Phone menu
     const toggle = $('.nav-toggle');
     const nav = $('#site-nav');
+    const account = $('.account-menu');
     function setNav(open) {
         toggle.setAttribute('aria-expanded', String(open));
         nav.toggleAttribute('data-open', open);
+        if (!open && account) account.open = false;
     }
     toggle.addEventListener('click', () => setNav(toggle.getAttribute('aria-expanded') !== 'true'));
     nav.addEventListener('click', e => { if (e.target.closest('a')) setNav(false); });
+
+    // The account menu closes on a click anywhere else, and Escape closes the innermost thing open
+    document.addEventListener('click', e => { if (account && account.open && !account.contains(e.target)) account.open = false; });
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && nav.hasAttribute('data-open')) { setNav(false); toggle.focus(); }
+        if (e.key !== 'Escape') return;
+        if (account && account.open) { account.open = false; $('summary', account).focus(); }
+        else if (nav.hasAttribute('data-open')) { setNav(false); toggle.focus(); }
     });
 
     // Remove photos that fail to load, so the placeholder behind them shows

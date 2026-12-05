@@ -182,7 +182,7 @@ public class PhotoTests(Site site)
         Assert.Equal(before, site.CountPhotos());
         Assert.DoesNotContain("Delete photo", (await browser.Get("/account/profile")).Text);
 
-        async Task<string?> InTopBar() => (await browser.Get("/")).Html.QuerySelector("a.account-link img")?.GetAttribute("src");
+        async Task<string?> InTopBar() => (await browser.Get("/")).Html.QuerySelector(".account-link img")?.GetAttribute("src");
     }
 
     [Fact]

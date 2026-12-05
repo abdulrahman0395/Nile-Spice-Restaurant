@@ -89,18 +89,34 @@
                     @if (isSignedIn)
                     {
                         <li>
-                            <a class="account-link" href="/account/profile" aria-current="@Current("/account/profile")">
-                                @if (Me.FullName is { Length: > 0 } fullName)
-                                {
-                                    <partial name="_Avatar" model="new Avatar(fullName, Me.Photo)" />
-                                    <bdi class="account-link__name">@PersonName.First(fullName)</bdi>
-                                    <span class="sr-only">@L["Profile"]</span>
-                                }
-                                else
-                                {
-                                    @L["Profile"]
-                                }
-                            </a>
+                            @* A plain disclosure, so it opens even before the script has loaded. *@
+                            <details class="account-menu">
+                                <summary class="account-link">
+                                    @if (Me.FullName is { Length: > 0 } fullName)
+                                    {
+                                        <partial name="_Avatar" model="new Avatar(fullName, Me.Photo)" />
+                                        <bdi class="account-link__name">@PersonName.First(fullName)</bdi>
+                                        <span class="sr-only">@L["Account"]</span>
+                                    }
+                                    else
+                                    {
+                                        @L["Account"]
+                                    }
+                                </summary>
+                                <ul class="account-menu__list">
+                                    <li><a href="/account/profile" aria-current="@Current("/account/profile")">@L["Profile"]</a></li>
+                                    @* The staff have the day's bookings in the bar itself. *@
+                                    @if (User.IsInRole(Roles.Customer))
+                                    {
+                                        <li><a href="/account/bookings" aria-current="@Current("/account/bookings")">@L["Your bookings"]</a></li>
+                                    }
+                                    <li>
+                                        <form action="/account/sign-out" method="post" asp-antiforgery="true">
+                                            <button type="submit">@L["Sign out"]</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </details>
                         </li>
                     }
                     else

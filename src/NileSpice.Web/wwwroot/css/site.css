@@ -112,7 +112,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .site-nav a:not(.btn) { display: block; padding: .5rem .85rem; color: inherit; font-weight: 600; text-decoration: none; border-bottom: 2px dashed transparent; }
 .site-nav a:not(.btn):hover, .site-nav a[aria-current] { border-bottom-color: var(--turmeric); }
 .site-nav .btn { margin-inline-start: .6rem; }
-.site-nav a.account-link { display: flex; align-items: center; gap: .55rem; padding-block: .3rem; }
+.account-menu { position: relative; }
+.account-link { display: flex; align-items: center; gap: .55rem; padding: .3rem .85rem; font-weight: 600; list-style: none; cursor: pointer; border-bottom: 2px dashed transparent; }
+.account-link::-webkit-details-marker { display: none; }
+.account-link::after { content: ""; width: .45rem; height: .45rem; margin-inline-start: .1rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); transition: transform .15s; }
+.account-menu[open] > .account-link::after { transform: translateY(.1rem) rotate(-135deg); }
+.account-link:hover, .account-menu:has([aria-current]) > .account-link { border-bottom-color: var(--turmeric); }
+.site-nav .account-menu__list { position: absolute; inset-inline-end: 0; top: calc(100% + .5rem); z-index: 1; display: grid; gap: 0; min-width: 12rem; padding: .4rem; border-radius: 12px; background: var(--white); color: var(--ink); box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+.site-nav .account-menu__list a:not(.btn), .account-menu__list button { display: block; width: 100%; padding: .6rem .8rem; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
+.site-nav .account-menu__list a:not(.btn):hover, .account-menu__list button:hover { background: var(--linen); }
+.site-nav .account-menu__list a[aria-current] { border-bottom-color: transparent; background: var(--linen); }
+.account-menu__list :focus-visible { outline-color: var(--nile); outline-offset: -3px; }
 .account-link .avatar { width: 2.4rem; height: 2.4rem; border: 2px solid var(--turmeric); font-size: 1.25rem; }
 .account-link__name { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-toggle { display: none; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 700; cursor: pointer; }
@@ -733,6 +743,7 @@ a.tb:focus-visible .room__walls { stroke: var(--nile); }
 @media (max-width: 70rem) {
     .site-nav ul { gap: 0; }
     .site-nav a:not(.btn) { padding-inline: .4rem; }
+    .account-link { padding-inline: .4rem; }
     .account-link__name { max-width: 6rem; }
 }
 
@@ -744,6 +755,11 @@ a.tb:focus-visible .room__walls { stroke: var(--nile); }
     .js .site-nav a:not(.btn) { padding: .8rem 0; border-bottom-color: rgb(255 255 255 / .25); }
     .site-nav .btn { margin: .75rem 0 0; }
     .account-link__name { max-width: none; }
+    .js .account-link { padding: .8rem 0; border-bottom-color: rgb(255 255 255 / .25); }
+    .js .site-nav .account-menu__list { position: static; min-width: 0; padding: .25rem 0 0; padding-inline-start: 3rem; background: none; color: inherit; box-shadow: none; }
+    .js .site-nav .account-menu__list a:not(.btn), .js .account-menu__list button { padding: .7rem 0; border-radius: 0; }
+    .js .site-nav .account-menu__list a:not(.btn):hover, .js .account-menu__list button:hover, .js .site-nav .account-menu__list a[aria-current] { background: none; text-decoration: underline; }
+    .js .account-menu__list :focus-visible { outline-color: var(--turmeric); outline-offset: 2px; }
     .menu-list { grid-template-columns: 1fr; }
     .js .menu-row { --grow: 1.01; }
     .story { grid-template-columns: 1fr; }

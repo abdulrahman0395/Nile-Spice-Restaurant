@@ -139,7 +139,7 @@ public class AccountTests(Site site)
         Assert.Equal(405, (await browser.Get("/account/sign-out")).Code);
         Assert.Equal(200, (await browser.Get("/account/profile")).Code);
 
-        await browser.Press("/account/profile", "Sign out");
+        await browser.Press("/menu", "Sign out");
 
         Assert.StartsWith("/account/sign-in", (await browser.Get("/account/profile")).Location);
     }

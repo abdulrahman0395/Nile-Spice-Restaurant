@@ -27,7 +27,7 @@ The people in these pictures are made up.
 | Employee | Their own profile, the staff home page, the team, each day's bookings, and letting guests in at the door |
 | Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Lay out the tables and family rooms. See and cancel bookings. Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
 
-People sign in with their email or mobile number and a password, or with Google. Forgotten passwords are reset by email.
+People sign in with their email or mobile number and a password, or with Google. Forgotten passwords are reset by email. Once signed in, pressing their name in the top bar opens their profile, their bookings (customers only) and Sign out.
 
 ### Editing the site
 
@@ -68,7 +68,7 @@ Anyone can open the floor at `/book`, and customers book there in three steps: h
 - A group gets the smallest free table or room that seats them. Bigger ones are kept for bigger groups until the smaller ones are taken. When no single table or room is free, the group picks tables to push together, no more than it needs.
 - A booked place shows when it is free again for the same stay. Pressing it moves the time there.
 - A booking is for 1 to 20 people. A customer can have 3 bookings coming up, and two of theirs can't overlap. Two people pressing at the same moment can't get the same table.
-- Customers find their bookings from their profile and can cancel one until it starts. Admins can cancel until it ends, for guests who call to say they can't come. Employees can look but not cancel.
+- Customers find their bookings under their name in the top bar, and can cancel one until it starts. Admins can cancel until it ends, for guests who call to say they can't come. Employees can look but not cancel.
 - Staff see each day's bookings at `/bookings`, with the name and mobile number of who booked. A day's list runs from 6 AM to 6 AM, so a booking at 1 AM after Friday is on Friday's list. The staff home page counts today's.
 - Every booking has an 8-character booking number and a square code to scan (a QR code). The customer can download a one-page PDF ticket with both, in the site's colors and letters and in the language they use the site in.
 - At the door, the staff scan the code with a phone. It opens the booking, where they press Mark arrived. They can do that from an hour before the booking starts until it ends, also from the day's list. Once the guests are in, nobody can cancel the booking.
