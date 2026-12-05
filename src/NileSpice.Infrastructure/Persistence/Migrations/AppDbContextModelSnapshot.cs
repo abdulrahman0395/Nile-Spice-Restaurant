@@ -211,6 +211,73 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                     b.ToTable("Activities", (string)null);
                 });
 
+            modelBuilder.Entity("NileSpice.Domain.Bookings.BookedPlace", b =>
+                {
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlaceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("BookingId", "PlaceId");
+
+                    b.HasIndex("PlaceId");
+
+                    b.ToTable("BookingPlaces", (string)null);
+                });
+
+            modelBuilder.Entity("NileSpice.Domain.Bookings.Booking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Guests")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("StartsAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Bookings_Guests", "[Guests] BETWEEN 1 AND 20");
+
+                            t.HasCheckConstraint("CK_Bookings_Times", "[EndsAt] > [StartsAt]");
+                        });
+                });
+
             modelBuilder.Entity("NileSpice.Domain.Bookings.Place", b =>
                 {
                     b.Property<int>("Id")
@@ -554,6 +621,30 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("NileSpice.Domain.Bookings.BookedPlace", b =>
+                {
+                    b.HasOne("NileSpice.Domain.Bookings.Booking", null)
+                        .WithMany("Places")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NileSpice.Domain.Bookings.Place", null)
+                        .WithMany()
+                        .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NileSpice.Domain.Bookings.Booking", b =>
+                {
+                    b.HasOne("NileSpice.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("NileSpice.Domain.Dishes.Dish", b =>
                 {
                     b.HasOne("NileSpice.Domain.Dishes.Course", null)
@@ -574,6 +665,10 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+            modelBuilder.Entity("NileSpice.Domain.Bookings.Booking", b =>
+                {
+                    b.Navigation("Places");
                 });
 #pragma warning restore 612, 618
         }

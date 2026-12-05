@@ -23,6 +23,8 @@ public sealed record OpeningWeek(IReadOnlyList<OpeningHours> Days)
             : new OpeningHours(day, true, 10 * Hour, 23 * Hour))
     ]);
 
+    public OpeningHours On(DayOfWeek day) => Days.First(d => d.Day == day);
+
     public static Result<OpeningWeek> Plan(IReadOnlyList<DayPlan> plans)
     {
         if (!plans.Select(p => p.Day).SequenceEqual(Order)) return HoursErrors.WrongDays;

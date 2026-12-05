@@ -58,4 +58,10 @@
   <data name="room.few" xml:space="preserve"><value>{0} أوض عيلة</value></data>
   <data name="room.many" xml:space="preserve"><value>{0} أوضة عيلة</value></data>
   <data name="room.other" xml:space="preserve"><value>{0} أوضة عيلة</value></data>
+  <data name="booking.zero" xml:space="preserve"><value>مفيش حجوزات</value></data>
+  <data name="booking.one" xml:space="preserve"><value>حجز واحد</value></data>
+  <data name="booking.two" xml:space="preserve"><value>حجزين</value></data>
+  <data name="booking.few" xml:space="preserve"><value>{0} حجوزات</value></data>
+  <data name="booking.many" xml:space="preserve"><value>{0} حجز</value></data>
+  <data name="booking.other" xml:space="preserve"><value>{0} حجز</value></data>
 </root>

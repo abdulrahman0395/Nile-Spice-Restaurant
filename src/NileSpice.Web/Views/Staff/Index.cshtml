@@ -5,6 +5,13 @@
 }
 <div class="wrap page">
     <h1>@L["Welcome, {0}", Model.Name]</h1>
+    <section class="today-bookings" aria-labelledby="today-title">
+        <div>
+            <h2 id="today-title">@L["Bookings today"]</h2>
+            <p>@(Model.BookingsToday == 0 ? L["Nobody has booked for today yet."] : L["{0} for {1}", F.Count("booking", Model.BookingsToday), F.Count("person", Model.GuestsToday)])</p>
+        </div>
+        <a class="btn btn--primary" href="/bookings">@L["Open bookings"]</a>
+    </section>
     <div class="desk">
         <section class="desk__tile desk__tile--nile">
             <h2>@L["Menu"]</h2>

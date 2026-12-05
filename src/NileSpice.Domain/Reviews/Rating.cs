@@ -34,21 +34,12 @@ public sealed class Rating
 
     public static Result<Rating> Create(int? dishId, int userId, int stars, string? comment, DateTimeOffset at)
     {
-        var clean = Clean(comment);
+        var clean = FreeText.Clean(comment);
         List<Error> errors = [];
         if (stars is < MinStars or > MaxStars) errors.Add(RatingErrors.StarsOutOfRange);
         if (clean?.Length > MaxCommentLength) errors.Add(RatingErrors.CommentTooLong);
         if (errors.Count > 0) return Result<Rating>.Failure(errors);
 
         return new Rating { DishId = dishId, UserId = userId, Stars = stars, Comment = clean, At = at };
-    }
-
-    private static string? Clean(string? comment)
-    {
-        // Browsers send two characters for a new line. Long gaps between lines would push other comments away.
-        var lines = (comment ?? "").ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim());
-        var clean = string.Join('\n', lines).Trim();
-        while (clean.Contains("\n\n\n")) clean = clean.Replace("\n\n\n", "\n\n");
-        return clean.Length == 0 ? null : clean;
     }
 }

@@ -22,6 +22,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Place> Places => Set<Place>();
 
+    public DbSet<Booking> Bookings => Set<Booking>();
+
     public DbSet<ActivityEntry> Activities => Set<ActivityEntry>();
 
     public DbSet<SitePartRow> SiteParts => Set<SitePartRow>();

@@ -81,19 +81,26 @@ internal sealed class AddPlaceHandler(IPlaceRepository places, IUnitOfWork unitO
     internal static Error NumberTaken(PlaceKind kind) => kind == PlaceKind.Room ? PlaceErrors.RoomNumberTaken : PlaceErrors.TableNumberTaken;
 }
 
-internal sealed class EditPlaceHandler(IPlaceRepository places, IUnitOfWork unitOfWork) : IRequestHandler<EditPlaceCommand, Result<PlaceDto>>
+/// <summary>A table with bookings coming up can't lose seats, or the guests who booked it might not fit.</summary>
+internal sealed class EditPlaceHandler(IPlaceRepository places, IBookingRepository bookings, IUnitOfWork unitOfWork, TimeProvider clock)
+    : IRequestHandler<EditPlaceCommand, Result<PlaceDto>>
 {
     public async Task<Result<PlaceDto>> Handle(EditPlaceCommand request, CancellationToken cancellationToken)
     {
+        await using var held = await bookings.LockAsync(cancellationToken);
         var all = await places.ListAsync(cancellationToken);
         var place = all.Find(p => p.Id == request.Id);
         if (place is null) return PlaceErrors.NotFound;
+
+        var fewerSeats = request.Seats < place.Seats;
+        if (fewerSeats && await bookings.PlaceIsBookedAsync(place.Id, clock.GetUtcNow(), cancellationToken)) return PlaceErrors.SeatsHaveBookings;
 
         var changed = place.Change(request.Number, request.Seats);
         if (changed.IsFailure) return Result<PlaceDto>.Failure(changed.Errors);
         if (Place.NumberTaken(all, place.Kind, request.Number, except: place)) return AddPlaceHandler.NumberTaken(place.Kind);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await held.CommitAsync(cancellationToken);
         return PlaceDto.From(place);
     }
 }
@@ -111,16 +118,22 @@ internal sealed class MovePlaceHandler(IPlaceRepository places, IUnitOfWork unit
     }
 }
 
-internal sealed class RemovePlaceHandler(IPlaceRepository places, IUnitOfWork unitOfWork, TimeProvider clock)
+/// <summary>A place with bookings coming up stays until they're over or cancelled.</summary>
+internal sealed class RemovePlaceHandler(IPlaceRepository places, IBookingRepository bookings, IUnitOfWork unitOfWork, TimeProvider clock)
     : IRequestHandler<RemovePlaceCommand, Result<PlaceDto>>
 {
     public async Task<Result<PlaceDto>> Handle(RemovePlaceCommand request, CancellationToken cancellationToken)
     {
+        await using var held = await bookings.LockAsync(cancellationToken);
         var place = (await places.ListAsync(cancellationToken)).Find(p => p.Id == request.Id);
         if (place is null) return PlaceErrors.NotFound;
 
-        place.Remove(clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        if (await bookings.PlaceIsBookedAsync(place.Id, now, cancellationToken)) return PlaceErrors.HasBookings;
+
+        place.Remove(now);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await held.CommitAsync(cancellationToken);
         return PlaceDto.From(place);
     }
 }

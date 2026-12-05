@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Bookings;
+using NileSpice.Infrastructure.Persistence;
 
 namespace NileSpice.IntegrationTests;
 
@@ -131,14 +132,24 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
             Assert.Equal([.. Enumerable.Range(1, 12), 1, 2], floor.Select(p => p.Number));
             Assert.All(floor, p => Assert.Equal((p.X, p.Y), FloorPlan.Keep(p.Shape, p.X, p.Y)));
             Assert.DoesNotContain(floor, a => floor.Exists(b => b != a && PlaceShape.Overlap(a.Shape, a.X, a.Y, b.Shape, b.X, b.Y)));
+            // Bookings come off before the floor they sit on.
+            Assert.Contains("BookingPlaces", await TablesIn(db));
+            await migrator.MigrateAsync("TablesAndRooms");
+            var withoutBookings = await TablesIn(db);
+            Assert.Contains("Places", withoutBookings);
+            Assert.DoesNotContain("Bookings", withoutBookings);
+            Assert.DoesNotContain("BookingPlaces", withoutBookings);
             await migrator.MigrateAsync("UniquePhoneNumbers");
-            Assert.DoesNotContain("Places", await db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM sys.tables").ToListAsync());
+            Assert.DoesNotContain("Places", await TablesIn(db));
             await migrator.MigrateAsync();
             return 0;
         });
 
-        var tables = await site.Db(db => db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM sys.tables").ToListAsync());
+        var tables = await site.Db(TablesIn);
         Assert.DoesNotContain("Users", tables);
         Assert.DoesNotContain("Products", tables);
     }
+
+    private static Task<List<string>> TablesIn(AppDbContext db) =>
+        db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM sys.tables").ToListAsync();
 }

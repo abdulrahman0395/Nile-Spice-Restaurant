@@ -1,8 +1,9 @@
 ﻿@model NileSpice.Application.Bookings.PlaceDto
 @using NileSpice.Domain.Bookings
-@* One table or family room, drawn around its middle. Whoever draws it moves it into place. *@
+@* One table or family room, drawn around its middle. Whoever draws it moves it into place. "Sat" fills that many chairs. *@
 @{
     var shape = Model.Shape;
+    var sat = ViewData["Sat"] as int? ?? 0;
 }
 @if (Model.Kind == PlaceKind.Room)
 {
@@ -20,9 +21,10 @@ else
 {
     <rect class="spot__hit" x="@(-shape.HalfWidth)" y="@(-shape.HalfHeight)" width="@(2 * shape.HalfWidth)" height="@(2 * shape.HalfHeight)" />
 }
-@foreach (var (x, y) in shape.Chairs)
+@for (var i = 0; i < shape.Chairs.Count; i++)
 {
-    <circle class="chair" cx="@x" cy="@y" r="@PlaceShape.ChairRadius" />
+    var (x, y) = shape.Chairs[i];
+    <circle class="chair@(i < sat ? " chair--sat" : "")" cx="@x" cy="@y" r="@PlaceShape.ChairRadius" />
 }
 @if (shape.Round)
 {

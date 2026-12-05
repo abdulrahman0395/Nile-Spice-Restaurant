@@ -530,4 +530,90 @@
   <data name="Adding a table or room" xml:space="preserve"><value>إضافة ترابيزة أو أوضة</value></data>
   <data name="Editing a table or room" xml:space="preserve"><value>تعديل ترابيزة أو أوضة</value></data>
   <data name="Removing a table or room" xml:space="preserve"><value>شيل ترابيزة أو أوضة</value></data>
+  <data name="When are you coming?" xml:space="preserve"><value>جايين إمتى؟</value></data>
+  <data name="How many are you?" xml:space="preserve"><value>انتو كام واحد؟</value></data>
+  <data name="One person fewer" xml:space="preserve"><value>واحد أقل</value></data>
+  <data name="One person more" xml:space="preserve"><value>واحد زيادة</value></data>
+  <data name="More than {0}? Call us and we&#x27;ll set it up." xml:space="preserve"><value>أكتر من {0}؟ كلمنا واحنا نظبطهالكم.</value></data>
+  <data name="We&#x27;re closed for the next two weeks, so there&#x27;s nothing to book." xml:space="preserve"><value>إحنا قافلين الأسبوعين الجايين، فمفيش حاجة تتحجز.</value></data>
+  <data name="How long?" xml:space="preserve"><value>هتقعدوا قد إيه؟</value></data>
+  <data name="Time" xml:space="preserve"><value>الساعة</value></data>
+  <data name="No time is left that day for {0}. Pick a shorter stay or another day." xml:space="preserve"><value>مفيش وقت فاضل في اليوم ده لـ {0}. اختار مدة أقصر أو يوم تاني.</value></data>
+  <data name="Full" xml:space="preserve"><value>مفيش مكان</value></data>
+  <data name="Pick tables to push together" xml:space="preserve"><value>اختار ترابيزات نلزقها في بعض</value></data>
+  <data name="Pick your table" xml:space="preserve"><value>اختار ترابيزتك</value></data>
+  <data name="Free" xml:space="preserve"><value>فاضية</value></data>
+  <data name="Your choice" xml:space="preserve"><value>اختيارك</value></data>
+  <data name="Booked, with when it&#x27;s free" xml:space="preserve"><value>محجوزة، ومكتوب هتفضى إمتى</value></data>
+  <data name="Kept for bigger groups" xml:space="preserve"><value>سايبينها للمجموعات الأكبر</value></data>
+  <data name="Too small for {0}" xml:space="preserve"><value>مش هتكفي {0}</value></data>
+  <data name="Nothing is free for {0} at {1}. The places marked with a time are free later." xml:space="preserve"><value>مفيش مكان فاضي لـ {0} الساعة {1}. الأماكن اللي مكتوب عليها ساعة بتفضى بعد كده.</value></data>
+  <data name="No single table or room is free for {0} then, so pick tables and we&#x27;ll push them together." xml:space="preserve"><value>مفيش ترابيزة ولا أوضة لوحدها فاضية لـ {0} في الوقت ده، فاختار كذا ترابيزة واحنا نلزقهم في بعض.</value></data>
+  <data name="Free from {0}" xml:space="preserve"><value>فاضية من {0}</value></data>
+  <data name="Swipe sideways to see the whole place." xml:space="preserve"><value>اسحب يمين وشمال عشان تشوف المكان كله.</value></data>
+  <data name="Your tables" xml:space="preserve"><value>ترابيزاتك</value></data>
+  <data name="Your table" xml:space="preserve"><value>ترابيزتك</value></data>
+  <data name="Pick a day and a time first." xml:space="preserve"><value>اختار يوم وساعة الأول.</value></data>
+  <data name="Pick the tables on the map that seat {0} together." xml:space="preserve"><value>اختار من الخريطة الترابيزات اللي تكفي {0} مع بعض.</value></data>
+  <data name="Pick a table on the map. The white ones are free and right for {0}. A booked one says when it&#x27;s free." xml:space="preserve"><value>اختار ترابيزة من الخريطة. البيضا فاضية ومناسبة لـ {0}. والمحجوزة مكتوب عليها هتفضى إمتى.</value></data>
+  <data name="Guests" xml:space="preserve"><value>العدد</value></data>
+  <data name="{0} so far. Pick more tables until there&#x27;s room for {1}." xml:space="preserve"><value>{0} لحد دلوقتي. اختار ترابيزات كمان لحد ما تكفي {1}.</value></data>
+  <data name="Anything we should know? (optional)" xml:space="preserve"><value>عايزنا نعرف حاجة؟ (اختياري)</value></data>
+  <data name="A birthday, a high chair, a wheelchair." xml:space="preserve"><value>عيد ميلاد، كرسي أطفال، كرسي متحرك.</value></data>
+  <data name="Book these tables" xml:space="preserve"><value>احجز الترابيزات دي</value></data>
+  <data name="Book this room" xml:space="preserve"><value>احجز الأوضة دي</value></data>
+  <data name="Book this table" xml:space="preserve"><value>احجز الترابيزة دي</value></data>
+  <data name="Staff accounts can&#x27;t book. To book for yourself, sign in with a customer account." xml:space="preserve"><value>حسابات الموظفين مبتحجزش. لو عايز تحجز لنفسك، ادخل بحساب عميل.</value></data>
+  <data name="Sign in to book it. What you picked stays picked." xml:space="preserve"><value>ادخل عشان تحجز. اللي اخترته هيفضل متختار.</value></data>
+  <data name="Sign in to book" xml:space="preserve"><value>ادخل عشان تحجز</value></data>
+  <data name="Pick other tables" xml:space="preserve"><value>اختار ترابيزات تانية</value></data>
+  <data name="Pick another table" xml:space="preserve"><value>اختار ترابيزة تانية</value></data>
+  <data name="Say how many you are, the day, how long you&#x27;ll stay and the time. Then pick your table on the map." xml:space="preserve"><value>قولنا انتو كام واحد، واختار اليوم وهتقعدوا قد إيه والساعة. وبعدين اختار ترابيزتك من الخريطة.</value></data>
+  <data name="Booked. {0} is yours on {1}, {2}." xml:space="preserve"><value>اتحجزت. {0} بتاعتكم يوم {1}، {2}.</value></data>
+  <data name="Booking {0} cancelled." xml:space="preserve"><value>الحجز {0} اتلغى.</value></data>
+  <data name="1 hour" xml:space="preserve"><value>ساعة</value></data>
+  <data name="1½ hours" xml:space="preserve"><value>ساعة ونص</value></data>
+  <data name="2 hours" xml:space="preserve"><value>ساعتين</value></data>
+  <data name="2½ hours" xml:space="preserve"><value>ساعتين ونص</value></data>
+  <data name="3 hours" xml:space="preserve"><value>٣ ساعات</value></data>
+  <data name="3½ hours" xml:space="preserve"><value>٣ ساعات ونص</value></data>
+  <data name="4 hours" xml:space="preserve"><value>٤ ساعات</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>بكرة</value></data>
+  <data name="picked" xml:space="preserve"><value>اخترتها</value></data>
+  <data name="free for you" xml:space="preserve"><value>فاضية ليكم</value></data>
+  <data name="kept for a bigger group" xml:space="preserve"><value>سايبينها لمجموعة أكبر</value></data>
+  <data name="not enough seats for {0}" xml:space="preserve"><value>مش هتكفي {0}</value></data>
+  <data name="booked, free from {0}" xml:space="preserve"><value>محجوزة، هتفضى من {0}</value></data>
+  <data name="booked, and not free later that day" xml:space="preserve"><value>محجوزة، ومش هتفضى تاني في اليوم ده</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>اتلغى</value></data>
+  <data name="Over" xml:space="preserve"><value>خلص</value></data>
+  <data name="Going on now" xml:space="preserve"><value>شغال دلوقتي</value></data>
+  <data name="Coming up" xml:space="preserve"><value>جاي</value></data>
+  <data name="Cancel this booking?" xml:space="preserve"><value>تلغي الحجز ده؟</value></data>
+  <data name="Its place will be free for others again." xml:space="preserve"><value>مكانه هيبقى فاضي للناس تاني.</value></data>
+  <data name="Cancel booking" xml:space="preserve"><value>الغي الحجز</value></data>
+  <data name="Bookings" xml:space="preserve"><value>الحجوزات</value></data>
+  <data name="The day before" xml:space="preserve"><value>اليوم اللي قبله</value></data>
+  <data name="The day after" xml:space="preserve"><value>اليوم اللي بعده</value></data>
+  <data name="Back to today" xml:space="preserve"><value>ارجع للنهارده</value></data>
+  <data name="Go to a day" xml:space="preserve"><value>روح ليوم</value></data>
+  <data name="No bookings for this day." xml:space="preserve"><value>مفيش حجوزات في اليوم ده.</value></data>
+  <data name="{0} for {1}" xml:space="preserve"><value>{0} لـ {1}</value></data>
+  <data name="Your bookings" xml:space="preserve"><value>حجوزاتك</value></data>
+  <data name="You haven&#x27;t booked a table yet." xml:space="preserve"><value>لسه محجزتش ترابيزة.</value></data>
+  <data name="Your next bookings" xml:space="preserve"><value>حجوزاتك الجاية</value></data>
+  <data name="Nothing coming up." xml:space="preserve"><value>مفيش حجوزات جاية.</value></data>
+  <data name="Earlier and cancelled" xml:space="preserve"><value>اللي فاتت واللي اتلغت</value></data>
+  <data name="Booking {0}" xml:space="preserve"><value>حجز {0}</value></data>
+  <data name="Back to bookings" xml:space="preserve"><value>ارجع للحجوزات</value></data>
+  <data name="Back to your bookings" xml:space="preserve"><value>ارجع لحجوزاتك</value></data>
+  <data name="Stay" xml:space="preserve"><value>المدة</value></data>
+  <data name="Note" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Booking number" xml:space="preserve"><value>رقم الحجز</value></data>
+  <data name="Show this number at the door." xml:space="preserve"><value>ورّي الرقم ده على الباب.</value></data>
+  <data name="Bookings today" xml:space="preserve"><value>حجوزات النهارده</value></data>
+  <data name="Nobody has booked for today yet." xml:space="preserve"><value>لسه محدش حجز النهارده.</value></data>
+  <data name="Open bookings" xml:space="preserve"><value>افتح الحجوزات</value></data>
+  <data name="Booking a table" xml:space="preserve"><value>حجز ترابيزة</value></data>
+  <data name="Cancelling a booking" xml:space="preserve"><value>إلغاء حجز</value></data>
 </root>

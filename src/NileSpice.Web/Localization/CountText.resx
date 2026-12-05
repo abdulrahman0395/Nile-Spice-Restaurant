@@ -22,4 +22,6 @@
   <data name="table.other" xml:space="preserve"><value>{0} tables</value></data>
   <data name="room.one" xml:space="preserve"><value>{0} family room</value></data>
   <data name="room.other" xml:space="preserve"><value>{0} family rooms</value></data>
+  <data name="booking.one" xml:space="preserve"><value>{0} booking</value></data>
+  <data name="booking.other" xml:space="preserve"><value>{0} bookings</value></data>
 </root>

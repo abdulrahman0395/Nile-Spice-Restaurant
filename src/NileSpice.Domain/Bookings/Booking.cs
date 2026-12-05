@@ -1,0 +1,108 @@
+using System.Security.Cryptography;
+using NileSpice.Domain.Common;
+
+namespace NileSpice.Domain.Bookings;
+
+/// <summary>
+/// A customer's table, family room, or tables pushed together, from one time to another. Cancelling keeps it, so the
+/// restaurant can see what happened. It goes when the customer's account is deleted.
+/// </summary>
+public sealed class Booking
+{
+    public const int CodeLength = 8;
+    public const int MinGuests = 1;
+    public const int MaxGuests = 20;
+    public const int MaxNoteLength = 300;
+
+    /// <summary>How many bookings a customer can have coming up at once.</summary>
+    public const int MaxUpcoming = 3;
+
+    // No 0, O, 1 or I, so a code read out on the phone can't be mistaken.
+    private const string CodeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    private readonly List<BookedPlace> _places = [];
+
+    // For EF Core.
+    private Booking()
+    {
+    }
+
+    public int Id { get; private set; }
+
+    /// <summary>Short and hard to guess. The customer shows it at the door.</summary>
+    public string Code { get; private set; } = "";
+
+    public int UserId { get; private set; }
+
+    public DateTimeOffset StartsAt { get; private set; }
+
+    public DateTimeOffset EndsAt { get; private set; }
+
+    public int Guests { get; private set; }
+
+    public string? Note { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public DateTimeOffset? CancelledAt { get; private set; }
+
+    public IReadOnlyList<BookedPlace> Places => _places;
+
+    public static string NewCode() => RandomNumberGenerator.GetString(CodeLetters, CodeLength);
+
+    /// <summary>The guests and the note. Whether the places and the time are free is the <see cref="Floor"/>'s call.</summary>
+    public static Result Check(int guests, string? note)
+    {
+        List<Error> errors = [];
+        if (guests is < MinGuests or > MaxGuests) errors.Add(BookingErrors.GuestsOutOfRange);
+        if (FreeText.Clean(note)?.Length > MaxNoteLength) errors.Add(BookingErrors.NoteTooLong);
+        return errors.Count > 0 ? Result.Failure(errors) : Result.Success();
+    }
+
+    /// <summary>A customer can't be in two places at once, and can hold only a few bookings ahead.</summary>
+    /// <param name="upcoming">The customer's bookings that aren't cancelled and haven't ended.</param>
+    public static Result CheckCustomer(IReadOnlyCollection<Booking> upcoming, DateTimeOffset from, DateTimeOffset to)
+    {
+        if (upcoming.Any(b => b.StartsAt < to && from < b.EndsAt)) return Result.Failure(BookingErrors.Overlap);
+        return upcoming.Count >= MaxUpcoming ? Result.Failure(BookingErrors.TooMany) : Result.Success();
+    }
+
+    public static Result<Booking> Create(
+        string code, int userId, DateTimeOffset startsAt, DateTimeOffset endsAt, int guests, string? note, IEnumerable<int> placeIds, DateTimeOffset now)
+    {
+        var check = Check(guests, note);
+        if (check.IsFailure) return Result<Booking>.Failure(check.Errors);
+
+        var booking = new Booking
+        {
+            Code = code, UserId = userId, StartsAt = startsAt, EndsAt = endsAt, Guests = guests, Note = FreeText.Clean(note), CreatedAt = now
+        };
+        booking._places.AddRange(placeIds.Distinct().Select(id => new BookedPlace(id)));
+        return booking;
+    }
+
+    /// <summary>Customers can cancel until it starts. Admins can until it ends, for guests who call to say they can't come.</summary>
+    public Result Cancel(DateTimeOffset at, bool byAdmin)
+    {
+        if (CancelledAt is not null) return Result.Failure(BookingErrors.AlreadyCancelled);
+        if (at >= (byAdmin ? EndsAt : StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
+
+        CancelledAt = at;
+        return Result.Success();
+    }
+}
+
+/// <summary>One of the places a booking holds.</summary>
+public sealed class BookedPlace
+{
+    // For EF Core.
+    private BookedPlace()
+    {
+    }
+
+    internal BookedPlace(int placeId) => PlaceId = placeId;
+
+    public int BookingId { get; private set; }
+
+    public int PlaceId { get; private set; }
+}

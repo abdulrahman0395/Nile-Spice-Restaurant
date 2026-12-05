@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NileSpice.Application.Abstractions;
 using NileSpice.Application.Abstractions.Identity;
+using NileSpice.Application.Bookings;
 using NileSpice.Application.Dashboard;
 using NileSpice.Application.Menu;
 using NileSpice.Application.Reviews;
@@ -37,6 +38,8 @@ public static class DependencyInjection
         services.AddScoped<IRatingRepository, RatingRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<IBookingReader, BookingReader>();
         services.AddScoped<IMenuReader, MenuReader>();
         services.AddScoped<IReviewReader, ReviewReader>();
         services.AddScoped<DatabaseInitializer>();

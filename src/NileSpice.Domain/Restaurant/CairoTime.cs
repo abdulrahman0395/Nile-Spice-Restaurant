@@ -9,12 +9,15 @@ public static class CairoTime
 
     public static DateOnly DateOf(DateTimeOffset moment) => DateOnly.FromDateTime(From(moment).DateTime);
 
-    public static DateTimeOffset StartOf(DateOnly date)
+    public static DateTimeOffset StartOf(DateOnly date) => At(date, 0);
+
+    /// <summary>When Cairo clocks show this many minutes past midnight of <paramref name="date"/>. Past 1440 is the next day.</summary>
+    public static DateTimeOffset At(DateOnly date, int minutes)
     {
-        var midnight = date.ToDateTime(TimeOnly.MinValue);
+        var time = date.ToDateTime(TimeOnly.MinValue).AddMinutes(minutes);
 
         // When summer time begins in Egypt, the clock skips from midnight to 1 AM.
-        if (Zone.IsInvalidTime(midnight)) midnight = midnight.AddHours(1);
-        return new DateTimeOffset(midnight, Zone.GetUtcOffset(midnight));
+        if (Zone.IsInvalidTime(time)) time = time.AddHours(1);
+        return new DateTimeOffset(time, Zone.GetUtcOffset(time));
     }
 }

@@ -58,6 +58,38 @@ internal sealed class PlaceConfiguration : IEntityTypeConfiguration<Place>
     }
 }
 
+internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
+{
+    public void Configure(EntityTypeBuilder<Booking> builder)
+    {
+        builder.ToTable("Bookings", table =>
+        {
+            table.HasCheckConstraint("CK_Bookings_Guests", $"[Guests] BETWEEN {Booking.MinGuests} AND {Booking.MaxGuests}");
+            table.HasCheckConstraint("CK_Bookings_Times", "[EndsAt] > [StartsAt]");
+        });
+        builder.Property(b => b.Code).HasMaxLength(Booking.CodeLength);
+        builder.HasIndex(b => b.Code).IsUnique();
+        builder.Property(b => b.Note).HasMaxLength(Booking.MaxNoteLength);
+        builder.HasIndex(b => b.StartsAt);
+
+        // Deleting an account takes its bookings along.
+        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(b => b.Places).WithOne().HasForeignKey(p => p.BookingId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class BookedPlaceConfiguration : IEntityTypeConfiguration<BookedPlace>
+{
+    public void Configure(EntityTypeBuilder<BookedPlace> builder)
+    {
+        builder.ToTable("BookingPlaces");
+        builder.HasKey(p => new { p.BookingId, p.PlaceId });
+
+        // Places are only ever taken off the floor, never deleted, so a booking can always name its tables.
+        builder.HasOne<Place>().WithMany().HasForeignKey(p => p.PlaceId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class RatingConfiguration : IEntityTypeConfiguration<Rating>
 {
     public void Configure(EntityTypeBuilder<Rating> builder)

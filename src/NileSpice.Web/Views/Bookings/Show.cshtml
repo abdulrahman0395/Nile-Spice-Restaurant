@@ -1,0 +1,66 @@
+@model BookingPage
+@using System.Globalization
+@using NileSpice.Domain.Bookings
+@{
+    var booking = Model.Booking;
+    var now = Model.Now;
+    ViewData["Title"] = L["Booking {0}", booking.Code].Value;
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var isStaff = isAdmin || User.IsInRole(Roles.Employee);
+    var mayCancel = isStaff ? isAdmin && booking.CanCancel(now, byAdmin: true) : booking.CanCancel(now, byAdmin: false);
+    var (css, status) = booking.IsCancelled ? ("cancelled", L["Cancelled"])
+        : now >= booking.EndsAt ? ("over", L["Over"])
+        : now >= booking.StartsAt ? ("now", L["Going on now"])
+        : ("ahead", L["Coming up"]);
+    var dayOfBookings = BookingTimes.DayOf(Site.Current.Hours, booking.StartsAt).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var back = isStaff ? $"/bookings?day={dayOfBookings}" : "/account/bookings";
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="@back">@(isStaff ? L["Back to bookings"] : L["Back to your bookings"])</a>
+    <article class="ticket ticket--page" aria-labelledby="booking-title">
+        <p class="booking-status booking-status--@css">@status</p>
+        <h1 class="ticket__name" id="booking-title">@L.PlaceNames(F, booking.Places)</h1>
+        <p class="ticket__where">@F.Count("seat", booking.Places.Sum(p => p.Seats))</p>
+        <dl class="ticket__facts">
+            <dt>@L["Day"]</dt>
+            <dd>@L.DateOf(F, booking.StartsAt)</dd>
+            <dt>@L["Time"]</dt>
+            <dd>@L.Span(F, booking)</dd>
+            <dt>@L["Stay"]</dt>
+            <dd>@L.Length(F, booking.Minutes)</dd>
+            <dt>@L["Guests"]</dt>
+            <dd>@F.Count("person", booking.Guests)</dd>
+            @if (isStaff)
+            {
+                <dt>@L["Name"]</dt>
+                <dd><bdi>@booking.CustomerName</bdi></dd>
+                @if (booking.CustomerPhone is { } phone)
+                {
+                    <dt>@L["Mobile number"]</dt>
+                    <dd><a href="tel:@phone" dir="ltr">@phone</a></dd>
+                }
+            }
+            @if (booking.Note is { } note)
+            {
+                <dt>@L["Note"]</dt>
+                <dd class="lines" dir="auto">@note</dd>
+            }
+        </dl>
+        <div class="ticket__tear" aria-hidden="true"></div>
+        <dl class="ticket__facts">
+            <dt>@L["Booking number"]</dt>
+            <dd><code dir="ltr">@booking.Code</code></dd>
+        </dl>
+        @if (!booking.IsCancelled && now < booking.EndsAt)
+        {
+            <p class="muted">@L["Show this number at the door."]</p>
+        }
+        @if (mayCancel)
+        {
+            <form action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
+                  data-confirm="@L["Cancel this booking?"]" data-confirm-text="@L["Its place will be free for others again."]">
+                <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]</button>
+            </form>
+        }
+    </article>
+</div>

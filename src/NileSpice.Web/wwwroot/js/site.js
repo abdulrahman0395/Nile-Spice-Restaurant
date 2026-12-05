@@ -452,6 +452,42 @@
         });
     }
 
+    // The booking page. Every choice is a link, so it works without this. Here only the part that changed is swapped in,
+    // so the page doesn't jump to the top and a note being typed stays.
+    const booking = $('[data-booking]');
+    if (booking) {
+        const swap = async (url, remember, key) => {
+            const note = $('textarea[name="Note"]', booking)?.value;
+            booking.setAttribute('aria-busy', 'true');
+            try {
+                const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!response.ok) throw new Error(response.statusText);
+                booking.innerHTML = await response.text();
+            } catch {
+                location.href = url;
+                return;
+            } finally {
+                booking.removeAttribute('aria-busy');
+            }
+
+            const textarea = $('textarea[name="Note"]', booking);
+            if (textarea && note) textarea.value = note;
+            if (remember) history.pushState(null, '', url);
+
+            // Keep the keyboard where it was, or on the ticket when that link is gone.
+            if (key) (booking.querySelector(`[data-key="${CSS.escape(key)}"]`) ?? $('#ticket', booking))?.focus({ preventScroll: true });
+        };
+
+        booking.addEventListener('click', event => {
+            const link = event.target.closest('a[data-swap]');
+            if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            // Links on the floor plan are SVG links, whose href isn't a plain string.
+            swap(link.getAttribute('href'), true, link.dataset.key);
+        });
+        addEventListener('popstate', () => swap(location.href, false));
+    }
+
     // The eye in password fields
     document.querySelectorAll('.password__show').forEach(button => {
         const input = $('input', button.parentElement);

@@ -41,6 +41,8 @@ public enum ActivityKind
     AddPlace,
     EditPlace,
     DeletePlace,
+    BookTable,
+    CancelBooking,
     AccessDenied
 }
 

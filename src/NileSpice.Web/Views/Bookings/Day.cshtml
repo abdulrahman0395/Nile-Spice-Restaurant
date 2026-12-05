@@ -1,0 +1,52 @@
+@model DayBookingsPage
+@using System.Globalization
+@{
+    ViewData["Title"] = L["Bookings"].Value;
+    var day = Model.Day.Day;
+    var today = Model.Day.Today;
+    var active = Model.Day.Bookings.Count(b => !b.IsCancelled);
+    string LinkTo(DateOnly d) => $"/bookings?day={d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+}
+<div class="wrap page">
+    <h1>@L["Bookings"]</h1>
+    <div class="day-nav">
+        @if (day == today || day == today.AddDays(1))
+        {
+            <p class="day-nav__day"><strong>@L.DayLabel(F, day, today)</strong> @L.LongDate(F, day)</p>
+        }
+        else
+        {
+            <p class="day-nav__day"><strong>@F.Day(day.DayOfWeek)</strong> @F.Date(day)</p>
+        }
+        <div class="day-nav__moves">
+            <a class="btn btn--quiet btn--small" href="@LinkTo(day.AddDays(-1))">@L["The day before"]</a>
+            <a class="btn btn--quiet btn--small" href="@LinkTo(day.AddDays(1))">@L["The day after"]</a>
+            @if (day != today)
+            {
+                <a class="btn btn--quiet btn--small" href="/bookings">@L["Back to today"]</a>
+            }
+        </div>
+        <form class="day-nav__pick" method="get" action="/bookings">
+            <label for="day">@L["Go to a day"]</label>
+            <input type="date" id="day" name="day" value="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+            <button type="submit" class="btn btn--quiet btn--small">@L["Show"]</button>
+        </form>
+    </div>
+    @if (Model.Day.Bookings.Count == 0)
+    {
+        <p class="empty">@L["No bookings for this day."]</p>
+    }
+    else
+    {
+        @if (active > 0)
+        {
+            <p class="day-sum">@L["{0} for {1}", F.Count("booking", active), F.Count("person", Model.Guests)]</p>
+        }
+        <ul class="booking-list">
+            @foreach (var booking in Model.Day.Bookings)
+            {
+                <partial name="_BookingItem" model="new BookingItem(booking, Model.Now, true, LinkTo(day))" />
+            }
+        </ul>
+    }
+</div>

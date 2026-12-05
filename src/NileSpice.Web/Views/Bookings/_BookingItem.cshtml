@@ -1,0 +1,49 @@
+@model BookingItem
+@using NileSpice.Application.Bookings
+@* One booking in a list. The staff see who booked it; customers see the date, since their list spans many days. *@
+@{
+    var booking = Model.Booking;
+    var now = Model.Now;
+    var (css, status) = booking.IsCancelled ? ("cancelled", L["Cancelled"])
+        : now >= booking.EndsAt ? ("over", L["Over"])
+        : now >= booking.StartsAt ? ("now", L["Going on now"])
+        : ("ahead", L["Coming up"]);
+    var mayCancel = Model.ForStaff ? User.IsInRole(Roles.Admin) && booking.CanCancel(now, byAdmin: true) : booking.CanCancel(now, byAdmin: false);
+}
+<li class="booking-item booking-item--@css">
+    <p class="booking-item__when">
+        <strong>@L.Span(F, booking)</strong>
+        @if (!Model.ForStaff)
+        {
+            <span>@L.DateOf(F, booking.StartsAt)</span>
+        }
+    </p>
+    <div class="booking-item__what">
+        <a class="booking-item__name link" href="/bookings/@booking.Code">@L.PlaceNames(F, booking.Places)</a>
+        <p class="booking-item__facts">
+            <span>@F.Count("person", booking.Guests)</span>
+            @if (Model.ForStaff)
+            {
+                <bdi>@booking.CustomerName</bdi>
+                @if (booking.CustomerPhone is { } phone)
+                {
+                    <a href="tel:@phone" dir="ltr">@phone</a>
+                }
+            }
+            <span dir="ltr" class="booking-item__code">@booking.Code</span>
+        </p>
+        @if (booking.Note is { } note)
+        {
+            <p class="booking-item__note lines" dir="auto">@note</p>
+        }
+    </div>
+    <p class="booking-status booking-status--@css">@status</p>
+    @if (mayCancel)
+    {
+        <form class="booking-item__cancel" action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
+              data-confirm="@L["Cancel this booking?"]" data-confirm-text="@L["Its place will be free for others again."]">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+            <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]<span class="sr-only"> @booking.Code</span></button>
+        </form>
+    }
+</li>

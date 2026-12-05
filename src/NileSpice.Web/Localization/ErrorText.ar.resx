@@ -77,4 +77,24 @@
   <data name="place.table-number.taken" xml:space="preserve"><value>فيه ترابيزة تانية بالرقم ده</value></data>
   <data name="place.room-number.taken" xml:space="preserve"><value>فيه أوضة تانية بالرقم ده</value></data>
   <data name="place.not-found" xml:space="preserve"><value>الترابيزة أو الأوضة دي مش موجودة خلاص</value></data>
+  <data name="booking.time.unavailable" xml:space="preserve"><value>الوقت ده مبقاش ينفع يتحجز. اختار وقت تاني.</value></data>
+  <data name="booking.length.out-of-range" xml:space="preserve"><value>الحجز من ساعة لـ ٤ ساعات، بالنص ساعة.</value></data>
+  <data name="booking.guests.out-of-range" xml:space="preserve"><value>الحجز من فرد واحد لـ ٢٠ فرد.</value></data>
+  <data name="booking.note.too-long" xml:space="preserve"><value>خلي الملاحظة ٣٠٠ حرف أو أقل.</value></data>
+  <data name="booking.place.required" xml:space="preserve"><value>اختار ترابيزة أو أوضة الأول.</value></data>
+  <data name="booking.place.not-found" xml:space="preserve"><value>الترابيزة دي مبقتش موجودة. اختار واحدة تانية.</value></data>
+  <data name="booking.place.one-is-enough" xml:space="preserve"><value>ترابيزة أو أوضة واحدة تكفي مجموعتك.</value></data>
+  <data name="booking.place.too-small" xml:space="preserve"><value>المكان ده مش هيكفي مجموعتك.</value></data>
+  <data name="booking.place.kept-for-bigger" xml:space="preserve"><value>المكان ده سايبينه للمجموعات الأكبر. اختار واحد على قدكم.</value></data>
+  <data name="booking.place.not-enough-seats" xml:space="preserve"><value>الترابيزات دي مش هتكفي الكل. اختار كمان.</value></data>
+  <data name="booking.place.spare-table" xml:space="preserve"><value>مش محتاجين كل الترابيزات دي. شيلوا واحدة.</value></data>
+  <data name="booking.place.taken" xml:space="preserve"><value>حد لسه حاجز المكان ده في جزء من الوقت ده. اختار مكان تاني.</value></data>
+  <data name="booking.full" xml:space="preserve"><value>مفيش مكان فاضي لمجموعتك في الوقت ده. اختار وقت تاني.</value></data>
+  <data name="booking.overlap" xml:space="preserve"><value>عندك حجز تاني في نفس الوقت.</value></data>
+  <data name="booking.too-many" xml:space="preserve"><value>ممكن يبقى عندك ٣ حجوزات جاية بس. الغي واحد عشان تحجز غيره.</value></data>
+  <data name="booking.not-found" xml:space="preserve"><value>الحجز ده مش موجود.</value></data>
+  <data name="booking.cancel.already" xml:space="preserve"><value>الحجز ده اتلغى قبل كده.</value></data>
+  <data name="booking.cancel.too-late" xml:space="preserve"><value>فات ميعاد إلغاء الحجز ده.</value></data>
+  <data name="place.has-bookings" xml:space="preserve"><value>عليها حجوزات جاية. الغيها الأول، أو استنى لما تخلص.</value></data>
+  <data name="place.seats.has-bookings" xml:space="preserve"><value>عليها حجوزات جاية، فمينفعش تقل كراسيها لحد ما تخلص.</value></data>
 </root>

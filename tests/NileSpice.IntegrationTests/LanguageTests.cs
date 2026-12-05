@@ -86,22 +86,30 @@ public partial class LanguageTests(Site site)
     [InlineData("/site/tables")]
     [InlineData("/site/tables?place=1")]
     [InlineData("/site/tables?place=14")]
+    [InlineData("/book")]
+    [InlineData("/book?guests=14")]
+    [InlineData("/bookings")]
     [InlineData("/credits")]
     public async Task Arabic_pages_have_no_English_left(string path)
     {
         var browser = path.StartsWith("/account/") && path is not ("/account/profile" or "/account/phone" or "/account/password") ? site.Open("ar") : await site.OpenAsAdmin();
         await browser.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
 
-        var page = await browser.Get(path);
+        Assert.Empty(EnglishOn(await browser.Get(path)));
+    }
+
+    /// <summary>The English words left on an Arabic page, leaving out names, addresses and what <paramref name="allowed"/> lists, like booking numbers.</summary>
+    public static string[] EnglishOn(Page page, params string[] allowed)
+    {
         Assert.Equal("rtl", page.Html.DocumentElement.GetAttribute("dir"));
 
         foreach (var hidden in page.Html.QuerySelectorAll("script, style, bdi, input, textarea, [lang=en]")) hidden.Remove();
         var attributes = page.Html.QuerySelectorAll("[placeholder], [aria-label], [alt], [data-confirm], [data-confirm-text], [data-confirm-button], [data-too-big], [title]")
             .SelectMany(e => new[] { "placeholder", "aria-label", "alt", "data-confirm", "data-confirm-text", "data-confirm-button", "data-too-big", "title" }.Select(e.GetAttribute));
         var text = string.Join(' ', attributes.Append(page.Text).Append(page.Html.Title));
-        text = PeopleAndNames().Replace(text, "");
+        text = allowed.Aggregate(PeopleAndNames().Replace(text, ""), (left, word) => left.Replace(word, ""));
 
-        Assert.Empty(EnglishWord().Matches(text).Select(m => m.Value));
+        return [.. EnglishWord().Matches(text).Select(m => m.Value)];
     }
 
     [Fact]

@@ -10,7 +10,13 @@
         <partial name="_OwnPhoto" model="Model.User" />
         <partial name="_PersonDetails" model="Model.User" />
     </div>
-    <p class="profile-edit"><a class="btn btn--quiet" href="/account/phone">@(Model.User.Phone is null ? L["Add your mobile number"] : L["Change your mobile number"])</a></p>
+    <p class="profile-edit">
+        <a class="btn btn--quiet" href="/account/phone">@(Model.User.Phone is null ? L["Add your mobile number"] : L["Change your mobile number"])</a>
+        @if (User.IsInRole(Roles.Customer))
+        {
+            <a class="btn btn--quiet" href="/account/bookings">@L["Your bookings"]</a>
+        }
+    </p>
 
     <section class="methods" aria-labelledby="methods-title">
         <h2 id="methods-title">@L["Ways to sign in"]</h2>

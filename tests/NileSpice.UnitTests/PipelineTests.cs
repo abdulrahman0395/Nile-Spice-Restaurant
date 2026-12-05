@@ -241,7 +241,7 @@ public class PipelineTests
     {
         Type[] open =
         [
-            typeof(GetMenuQuery), typeof(GetTopDishesQuery), typeof(GetDishQuery), typeof(GetReviewsQuery),
+            typeof(GetMenuQuery), typeof(GetTopDishesQuery), typeof(GetDishQuery), typeof(GetReviewsQuery), typeof(GetBookingFloorQuery),
             typeof(RegisterCommand), typeof(SignInCommand), typeof(SignOutCommand),
             typeof(ForgotPasswordCommand), typeof(ResetPasswordCommand),
             typeof(ExternalSignInCommand), typeof(GetPendingExternalProfileQuery), typeof(CompleteExternalSignUpCommand)
@@ -269,8 +269,12 @@ public class PipelineTests
              typeof(LockPersonCommand), typeof(UnlockPersonCommand), typeof(DeletePersonCommand),
              typeof(ListPlacesQuery), typeof(AddPlaceCommand), typeof(EditPlaceCommand), typeof(MovePlaceCommand), typeof(RemovePlaceCommand)],
             t => Assert.Equal([Roles.Admin], Allowed(t)));
-        Assert.All([typeof(RateCommand), typeof(RemoveRatingCommand)], t => Assert.Equal([Roles.Customer], Allowed(t)));
-        Assert.All([typeof(GetTeamQuery), typeof(GetStaffSummaryQuery)], t => Assert.Equal([Roles.Admin, Roles.Employee], Allowed(t)));
+        Assert.All([typeof(RateCommand), typeof(RemoveRatingCommand), typeof(BookTableCommand), typeof(ListMyBookingsQuery)],
+            t => Assert.Equal([Roles.Customer], Allowed(t)));
+        Assert.All([typeof(GetTeamQuery), typeof(GetStaffSummaryQuery), typeof(ListDayBookingsQuery)], t => Assert.Equal([Roles.Admin, Roles.Employee], Allowed(t)));
+
+        // Whose booking it is decides, so the handlers check it.
+        Assert.All([typeof(CancelBookingCommand), typeof(GetBookingQuery)], t => Assert.Empty(Allowed(t)));
     }
 
     [Fact]

@@ -1,0 +1,13 @@
+@model BookPage
+@{
+    ViewData["Title"] = L["Book a table"].Value;
+}
+<div class="wrap page booking">
+    <div class="booking__head">
+        <h1>@L["Book a table"]</h1>
+        <p class="muted">@L["Say how many you are, the day, how long you'll stay and the time. Then pick your table on the map."]</p>
+    </div>
+    <div class="booking__live" data-booking>
+        <partial name="_BookingFloor" model="Model" />
+    </div>
+</div>

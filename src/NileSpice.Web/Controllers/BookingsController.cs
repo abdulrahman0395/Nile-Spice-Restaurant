@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using NileSpice.Application.Abstractions.Messaging;
+using NileSpice.Application.Bookings;
+using NileSpice.Web.Identity;
+using NileSpice.Web.Localization;
+using NileSpice.Web.Models;
+
+namespace NileSpice.Web.Controllers;
+
+/// <summary>Bookings once they're made: the staff's list for a day, a customer's own, and each one on its own page.</summary>
+[Route("bookings")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class BookingsController(ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors, TimeProvider clock)
+    : AppController(sender, text, errors)
+{
+    [HttpGet("")]
+    [Authorize(Policy = Policies.Staff)]
+    public async Task<IActionResult> Day(DateOnly? day, CancellationToken cancellationToken)
+    {
+        var result = await Sender.Send(new ListDayBookingsQuery(day), cancellationToken);
+        return result.IsSuccess ? View(new DayBookingsPage(result.Value, clock.GetUtcNow())) : Forbid();
+    }
+
+    [HttpGet("/account/bookings")]
+    [Authorize(Policy = Policies.Customer)]
+    public async Task<IActionResult> Mine(CancellationToken cancellationToken)
+    {
+        var result = await Sender.Send(new ListMyBookingsQuery(), cancellationToken);
+        return result.IsSuccess ? View(new MyBookingsPage(result.Value, clock.GetUtcNow())) : Forbid();
+    }
+
+    [HttpGet("{code}")]
+    [Authorize]
+    public async Task<IActionResult> Show(string code, CancellationToken cancellationToken)
+    {
+        var result = await Sender.Send(new GetBookingQuery(code.ToUpperInvariant()), cancellationToken);
+        return result.IsSuccess ? View(new BookingPage(result.Value, clock.GetUtcNow())) : NotFound();
+    }
+
+    [HttpPost("{code}/cancel")]
+    [Authorize]
+    public async Task<IActionResult> Cancel(string code, string? returnUrl, CancellationToken cancellationToken)
+    {
+        var result = await Sender.Send(new CancelBookingCommand(code.ToUpperInvariant()), cancellationToken);
+        if (Refusal(result) is { } refusal) return refusal;
+
+        if (result.IsSuccess) Notify(Text["Booking {0} cancelled.", result.Value.Code]);
+        else NotifyProblem(result);
+        return RedirectToLocal(returnUrl, $"/bookings/{code.ToUpperInvariant()}");
+    }
+}

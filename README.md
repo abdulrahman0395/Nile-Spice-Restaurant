@@ -22,10 +22,10 @@ The people in these pictures are made up.
 
 | Who | What they can do |
 | --- | --- |
-| Visitor | Read the home page and menu, open a dish to see a bigger photo, read what customers said, search and sort dishes, switch language, create an account |
-| Customer | Everything above, plus a profile with a photo and mobile number, and give each dish and the restaurant 1 to 5 stars, with a comment if they like |
-| Employee | Their own profile, the staff home page and the team |
-| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Lay out the tables and family rooms. Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
+| Visitor | Read the home page and menu, open a dish to see a bigger photo, read what customers said, search and sort dishes, see which tables are free, switch language, create an account |
+| Customer | Everything above, plus a profile with a photo and mobile number, book a table or family room and cancel it, and give each dish and the restaurant 1 to 5 stars, with a comment if they like |
+| Employee | Their own profile, the staff home page, the team and each day's bookings |
+| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Lay out the tables and family rooms. See and cancel bookings. Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
 
 People sign in with their email or mobile number and a password, or with Google. Forgotten passwords are reset by email.
 
@@ -57,6 +57,20 @@ Edit site has a Tables and rooms page (`/site/tables`) with a drawing of the res
 - press one to change its number or seats. Tables have 2 to 10 seats and family rooms 4 to 20. Two tables can't share a number, but a table and a room can;
 - add a table or room. It gets the next free number and the first empty spot. If there is no empty spot, it goes where it is least in the way, and the site asks to drag it into place;
 - remove one. Guests can't book it anymore, but it stays in the database so past bookings still name it.
+
+A table or room with bookings coming up can't be removed or lose seats until they are over or cancelled.
+
+### Booking a table
+
+Anyone can open the floor at `/book`, and customers book there in three steps: how many they are, the day, how long they stay and the time; then a table on the drawing; then the ticket, with a note if they like.
+
+- Times start every half hour from opening time. A stay is 1 to 4 hours in half hours, 2 hours unless they change it, and ends by closing time. Bookings open 14 days ahead.
+- A group gets the smallest free table or room that seats them. Bigger ones are kept for bigger groups until the smaller ones are taken. When no single table or room is free, the group picks tables to push together, no more than it needs.
+- A booked place shows when it is free again for the same stay. Pressing it moves the time there.
+- A booking is for 1 to 20 people. A customer can have 3 bookings coming up, and two of theirs can't overlap. Two people pressing at the same moment can't get the same table.
+- Customers find their bookings from their profile and can cancel one until it starts. Admins can cancel until it ends, for guests who call to say they can't come. Employees can look but not cancel.
+- Staff see each day's bookings at `/bookings`, with the name and mobile number of who booked. A day's list runs from 6 AM to 6 AM, so a booking at 1 AM after Friday is on Friday's list. The staff home page counts today's.
+- Every booking has an 8-character booking number to show at the door.
 
 ### Accounts
 
@@ -134,7 +148,7 @@ Sign in as an admin and open Dashboard in the top bar (`/dashboard`).
 | --- | --- |
 | Overview | Number of users, how many use Google, who registered today and in the last 7 days, sign-ins and failed sign-ins today, locked accounts, the latest registrations, and charts of registrations and sign-ins in the last 14 days |
 | Users | Every account, when it was made, when it was last used, and whether it uses a password or Google. Accounts are added, edited, locked and deleted here |
-| Activity | Every sign-in, sign-out, sign-up, password change, profile change, dish change, rating, comment, course change, account change, site change and blocked page: who, when, from where, and if it worked |
+| Activity | Every sign-in, sign-out, sign-up, password change, profile change, dish change, rating, comment, course change, booking, account change, site change and blocked page: who, when, from where, and if it worked |
 
 Google itself only shows totals for the whole project, so this list is kept in the site's own database. Accounts and sign-ins from before the dashboard was added have no dates.
 
@@ -193,7 +207,7 @@ The project follows clean architecture. Each part may only use the parts above i
 
 | Project | What is inside |
 | --- | --- |
-| `src/NileSpice.Domain` | The rules of the restaurant: dishes, courses, prices, phone numbers, opening hours, tables and rooms, what counts as an activity |
+| `src/NileSpice.Domain` | The rules of the restaurant: dishes, courses, prices, phone numbers, opening hours, tables and rooms, bookings, what counts as an activity |
 | `src/NileSpice.Application` | Everything people can do, one small class per action |
 | `src/NileSpice.Infrastructure` | The database, Identity accounts, Google, email, photo files, the activity history |
 | `src/NileSpice.Web` | Pages, forms, both languages and the log files |
@@ -204,7 +218,7 @@ The project follows clean architecture. Each part may only use the parts above i
 | CQRS | `Application` | Actions that change data are separate from ones that only read |
 | Mediator | `Sender` | Controllers send a request without knowing who handles it |
 | Chain of responsibility | `Application/Messaging` | Every request is logged, checked for permission, checked for mistakes, then added to the activity history |
-| Repository, Unit of work | `DishRepository`, `CourseRepository`, `RatingRepository`, `AppDbContext` | Rules don't depend on the database |
+| Repository, Unit of work | `DishRepository`, `CourseRepository`, `RatingRepository`, `BookingRepository`, `AppDbContext` | Rules don't depend on the database |
 | Adapter | `UserAccounts`, `ExternalLogins`, `PhotoStore` | The rest of the app never touches Identity or photo files directly |
 | Decorator | `EditableLocalizer` | Texts an admin changed go on top of the ones the site came with |
 | Strategy | `TextFormat`, `IEmailSender` | Swap how text is written or email is sent |

@@ -1,0 +1,49 @@
+@model MyBookingsPage
+@{
+    ViewData["Title"] = L["Your bookings"].Value;
+    const string here = "/account/bookings";
+}
+<div class="wrap page page--narrow">
+    <h1>@L["Your bookings"]</h1>
+    @if (Model.Bookings.Count == 0)
+    {
+        <div class="empty">
+            <p>@L["You haven't booked a table yet."]</p>
+            <a class="btn btn--primary" href="/book">@L["Book a table"]</a>
+        </div>
+    }
+    else
+    {
+        <section class="bookings-part" aria-labelledby="upcoming-title">
+            <div class="bookings-part__head">
+                <h2 id="upcoming-title">@L["Your next bookings"]</h2>
+                <a class="btn btn--primary btn--small" href="/book">@L["Book a table"]</a>
+            </div>
+            @if (Model.Upcoming.Count == 0)
+            {
+                <p class="muted">@L["Nothing coming up."]</p>
+            }
+            else
+            {
+                <ul class="booking-list">
+                    @foreach (var booking in Model.Upcoming)
+                    {
+                        <partial name="_BookingItem" model="new BookingItem(booking, Model.Now, false, here)" />
+                    }
+                </ul>
+            }
+        </section>
+        @if (Model.Earlier.Count > 0)
+        {
+            <section class="bookings-part" aria-labelledby="earlier-title">
+                <h2 id="earlier-title">@L["Earlier and cancelled"]</h2>
+                <ul class="booking-list">
+                    @foreach (var booking in Model.Earlier)
+                    {
+                        <partial name="_BookingItem" model="new BookingItem(booking, Model.Now, false, here)" />
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>

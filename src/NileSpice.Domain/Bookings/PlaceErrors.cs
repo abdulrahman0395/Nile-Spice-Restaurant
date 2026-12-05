@@ -10,4 +10,6 @@ public static class PlaceErrors
     public static readonly Error TableNumberTaken = Error.Conflict("place.table-number.taken", "Number");
     public static readonly Error RoomNumberTaken = Error.Conflict("place.room-number.taken", "Number");
     public static readonly Error NotFound = Error.NotFound("place.not-found");
+    public static readonly Error HasBookings = Error.Conflict("place.has-bookings");
+    public static readonly Error SeatsHaveBookings = Error.Conflict("place.seats.has-bookings", "Seats");
 }
