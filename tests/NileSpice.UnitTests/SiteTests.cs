@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using NileSpice.Application;
 using NileSpice.Application.Abstractions;
@@ -137,7 +139,8 @@ public class SiteTests
     public void The_first_colors_are_fine_and_need_no_extra_styles()
     {
         Assert.Empty(Palette.Default.FindProblems());
-        Assert.Null(Theme.Css(LookPart.Default));
+        Assert.Null(Theme.Css(LookPart.Default, Language.English));
+        Assert.Null(Theme.Css(LookPart.Default, Language.Arabic));
         Assert.Equal(("/img/logo/mark.svg", "/favicon.svg"), (Theme.Logo(LookPart.Default), Theme.Icon(LookPart.Default)));
     }
 
@@ -183,7 +186,7 @@ public class SiteTests
     [Fact]
     public void Only_what_changed_gets_styles()
     {
-        var css = Theme.Css(LookPart.Default with { Colors = With("main", "#1b4d2b") })!;
+        var css = Theme.Css(LookPart.Default with { Colors = With("main", "#1b4d2b") }, Language.English)!;
 
         Assert.StartsWith(":root{--karkadeh:#1b4d2b;--karkadeh-deep:", css);
         Assert.Contains("--border-picture:url(\"/theme/border.svg?v=", css);
@@ -191,9 +194,46 @@ public class SiteTests
         Assert.DoesNotContain("--nile", css);
         Assert.DoesNotContain("--ink", css);
 
-        var letters = Theme.Css(LookPart.Default with { TitleFont = "El Messiri", TextFont = "Cairo" })!;
-        Assert.Equal(":root{--display:\"El Messiri\",Georgia,serif;--display-weight:700;--body:\"Cairo\",\"Segoe UI\",sans-serif;}", letters);
-        Assert.Equal("/fonts/elmessiri/elmessiri-arabic.woff2", Theme.TitleFontFile(LookPart.Default with { TitleFont = "El Messiri" }, "arabic"));
+        var look = LookPart.Default with { TitleFont = "El Messiri", TextFont = "Cairo" };
+        var letters = ":root{--display:\"El Messiri\",Georgia,serif;--display-weight:700;--body:\"Cairo\",\"Segoe UI\",sans-serif;}";
+        Assert.Equal(letters, Theme.Css(look, Language.Arabic));
+        Assert.Equal(letters, Theme.Css(look, Language.English));
+        Assert.Equal("/fonts/elmessiri/elmessiri-arabic.woff2", Theme.TitleFontFile(look, Language.Arabic));
+        Assert.Equal("/fonts/elmessiri/elmessiri-latin.woff2", Theme.TitleFontFile(look, Language.English));
+    }
+
+    [Fact]
+    public void English_pages_can_have_letters_of_their_own()
+    {
+        var look = LookPart.Default with { EnglishTitleFont = "Fraunces", EnglishTextFont = "Lora" };
+
+        // Arabic on an English page, such as a guest's name, takes the letters of the Arabic pages.
+        Assert.Equal(":root{--display:\"Fraunces\",\"Rakkas\",Georgia,serif;--display-weight:600;--body:\"Lora\",\"Mada\",\"Segoe UI\",sans-serif;}",
+            Theme.Css(look, Language.English));
+        Assert.Null(Theme.Css(look, Language.Arabic));
+        Assert.Equal("/fonts/fraunces/fraunces-latin.woff2", Theme.TitleFontFile(look, Language.English));
+        Assert.Equal("/fonts/rakkas/rakkas-arabic.woff2", Theme.TitleFontFile(look, Language.Arabic));
+
+        var both = look with { TitleFont = "Cairo", TextFont = "El Messiri" };
+        Assert.Equal(":root{--display:\"Fraunces\",\"Cairo\",Georgia,serif;--display-weight:600;--body:\"Lora\",\"El Messiri\",\"Segoe UI\",sans-serif;}",
+            Theme.Css(both, Language.English));
+        Assert.Equal(":root{--display:\"Cairo\",Georgia,serif;--display-weight:700;--body:\"El Messiri\",\"Segoe UI\",sans-serif;}", Theme.Css(both, Language.Arabic));
+
+        // English pages can also pick back the first letters while the Arabic ones change.
+        Assert.Null(Theme.Css(LookPart.Default with { TitleFont = "Lalezar", EnglishTitleFont = "Rakkas" }, Language.English));
+    }
+
+    [Fact]
+    public void A_look_saved_before_english_pages_had_letters_of_their_own_reads_the_same()
+    {
+        var look = LookPart.Default with { TitleFont = "Lalezar", TextFont = "Cairo" };
+        var saved = JsonNode.Parse(JsonSerializer.Serialize(look))!.AsObject();
+        saved.Remove(nameof(LookPart.EnglishTitleFont));
+        saved.Remove(nameof(LookPart.EnglishTextFont));
+
+        var read = JsonSerializer.Deserialize<LookPart>(saved.ToJsonString())!;
+        Assert.Equal(look, read);
+        Assert.Equal(("Lalezar", "Cairo"), (read.TitleFontFor(Language.English), read.TextFontFor(Language.English)));
     }
 
     [Fact]

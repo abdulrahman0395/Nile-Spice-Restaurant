@@ -1,3 +1,5 @@
+using NileSpice.Domain.Common;
+
 namespace NileSpice.Domain.Site;
 
 /// <summary>The parts of the site an admin can edit.</summary>
@@ -44,12 +46,26 @@ public sealed record VisitPart(bool IsShown, IReadOnlyList<string> Phones, strin
 }
 
 /// <summary>Logo, letters and colors. Without a logo of its own, the site keeps the drawn one.</summary>
-public sealed record LookPart(string? Logo, string TitleFont, string TextFont, Palette Colors)
+/// <param name="EnglishTitleFont">Letters of the titles on English pages. Without them, English pages use <paramref name="TitleFont"/>.</param>
+/// <param name="EnglishTextFont">Letters of the text on English pages. Without them, English pages use <paramref name="TextFont"/>.</param>
+public sealed record LookPart(
+    string? Logo, string TitleFont, string TextFont, Palette Colors, string? EnglishTitleFont = null, string? EnglishTextFont = null)
 {
+    /// <summary>These have Arabic letters as well as English ones.</summary>
     public static readonly IReadOnlyList<string> TitleFonts = ["Rakkas", "Lalezar", "El Messiri", "Cairo"];
+
     public static readonly IReadOnlyList<string> TextFonts = ["Mada", "Cairo", "El Messiri"];
 
+    /// <summary>What English pages can use: any of the above, or these, which have English letters only.</summary>
+    public static readonly IReadOnlyList<string> EnglishTitleFonts = [.. TitleFonts, "Fraunces", "DM Serif Display", "Abril Fatface", "Josefin Sans"];
+
+    public static readonly IReadOnlyList<string> EnglishTextFonts = [.. TextFonts, "Nunito Sans", "Lora", "Work Sans", "Libre Franklin"];
+
     public static readonly LookPart Default = new(Logo: null, TitleFonts[0], TextFonts[0], Palette.Default);
+
+    public string TitleFontFor(Language language) => language == Language.English ? EnglishTitleFont ?? TitleFont : TitleFont;
+
+    public string TextFontFor(Language language) => language == Language.English ? EnglishTextFont ?? TextFont : TextFont;
 }
 
 /// <summary>The bottom of every page. <see cref="Credits"/> says who took the photos; null means the list the site came with.</summary>

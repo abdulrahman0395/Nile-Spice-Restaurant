@@ -622,4 +622,8 @@
   <data name="Booking a table" xml:space="preserve"><value>حجز ترابيزة</value></data>
   <data name="Cancelling a booking" xml:space="preserve"><value>إلغاء حجز</value></data>
   <data name="Marking guests as arrived" xml:space="preserve"><value>تسجيل وصول ضيوف</value></data>
+  <data name="Titles on English pages" xml:space="preserve"><value>عناوين الصفحات الإنجليزي</value></data>
+  <data name="Text on English pages" xml:space="preserve"><value>كلام الصفحات الإنجليزي</value></data>
+  <data name="Same as the Arabic pages" xml:space="preserve"><value>زي الصفحات العربي</value></data>
+  <data name="English pages can have letters of their own. Where those have no Arabic letters, Arabic words take the ones above." xml:space="preserve"><value>الصفحات الإنجليزي ممكن يبقى ليها حروف مختلفة. ولو الحروف دي مفيهاش عربي، الكلام العربي بياخد الحروف اللي فوق.</value></data>
 </root>

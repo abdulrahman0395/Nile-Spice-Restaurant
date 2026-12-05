@@ -1,4 +1,5 @@
 using System.Text;
+using NileSpice.Domain.Common;
 using NileSpice.Domain.Site;
 
 namespace NileSpice.Web;
@@ -8,21 +9,29 @@ public static class Theme
 {
     private const string DeepMain = "#6b0a30";
 
-    /// <summary>Null when nothing changed.</summary>
-    public static string? Css(LookPart look)
+    /// <summary>Null when nothing changed. English pages can have letters of their own.</summary>
+    public static string? Css(LookPart look, Language language)
     {
         var css = new StringBuilder();
         AddColors(css, look);
-        AddFonts(css, look);
+        AddFonts(css, look, language);
         return css.Length > 0 ? $":root{{{css}}}" : null;
     }
 
     /// <summary>The file with the letters of the titles, so it loads early.</summary>
-    public static string TitleFontFile(LookPart look, string letters)
+    public static string TitleFontFile(LookPart look, Language language)
     {
-        var name = look.TitleFont.Replace(" ", "").ToLowerInvariant();
-        return $"/fonts/{name}/{name}-{letters}.woff2";
+        var name = look.TitleFontFor(language).Replace(" ", "").ToLowerInvariant();
+        return $"/fonts/{name}/{name}-{(language == Language.Arabic ? "arabic" : "latin")}.woff2";
     }
+
+    /// <summary>Some letters come in many weights, and their light one is too thin for a title.</summary>
+    public static int TitleWeight(string font) => font switch
+    {
+        "Cairo" or "El Messiri" or "Josefin Sans" => 700,
+        "Fraunces" => 600,
+        _ => 400
+    };
 
     public static string Logo(LookPart look) => look.Logo ?? Picture(look, "/img/logo/mark.svg");
 
@@ -99,18 +108,22 @@ public static class Theme
         }
     }
 
-    private static void AddFonts(StringBuilder css, LookPart look)
+    private static void AddFonts(StringBuilder css, LookPart look, Language language)
     {
-        if (look.TitleFont != LookPart.Default.TitleFont && LookPart.TitleFonts.Contains(look.TitleFont))
+        var title = look.TitleFontFor(language);
+        if (title != LookPart.Default.TitleFont && LookPart.EnglishTitleFonts.Contains(title))
         {
-            // These two come in many weights, and their light one is too thin for a title.
-            var weight = look.TitleFont is "Cairo" or "El Messiri" ? 700 : 400;
-            css.Append($"--display:\"{look.TitleFont}\",Georgia,serif;--display-weight:{weight};");
+            css.Append($"--display:{Families(title, look.TitleFont, LookPart.TitleFonts)}Georgia,serif;--display-weight:{TitleWeight(title)};");
         }
 
-        if (look.TextFont != LookPart.Default.TextFont && LookPart.TextFonts.Contains(look.TextFont))
+        var text = look.TextFontFor(language);
+        if (text != LookPart.Default.TextFont && LookPart.EnglishTextFonts.Contains(text))
         {
-            css.Append($"--body:\"{look.TextFont}\",\"Segoe UI\",sans-serif;");
+            css.Append($"--body:{Families(text, look.TextFont, LookPart.TextFonts)}\"Segoe UI\",sans-serif;");
         }
     }
+
+    /// <summary>Arabic on an English page, such as a guest's name, takes the letters of the Arabic pages.</summary>
+    private static string Families(string font, string arabic, IReadOnlyList<string> withArabic) =>
+        font == arabic || !withArabic.Contains(arabic) ? $"\"{font}\"," : $"\"{font}\",\"{arabic}\",";
 }

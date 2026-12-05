@@ -24,8 +24,9 @@ public sealed class TicketPdf(
         var colors = look.Colors;
         var ink = Color.FromHex(colors.Ink);
         var muted = Color.FromHex(colors.FindMuted().ToString());
-        var title = TextStyle.Default.FontFamily(look.TitleFont);
-        if (look.TitleFont is "Cairo" or "El Messiri") title = title.Bold();
+        // Arabic on an English ticket, such as a guest's name, takes the letters of the Arabic pages.
+        var titleFont = look.TitleFontFor(format.Language);
+        var title = TextStyle.Default.FontFamily(titleFont, look.TitleFont).Weight((FontWeight)Theme.TitleWeight(titleFont));
         var (css, status) = text.Status(booking, now);
         var logo = Logo();
         var name = text["Nile & Spice"].Value;
@@ -36,7 +37,7 @@ public sealed class TicketPdf(
             page.Size(PageSizes.A5);
             page.Margin(0);
             page.PageColor(Colors.White);
-            page.DefaultTextStyle(style => style.FontFamily(look.TextFont).FontSize(11).FontColor(ink).LineHeight(1.3f));
+            page.DefaultTextStyle(style => style.FontFamily(look.TextFontFor(format.Language), look.TextFont).FontSize(11).FontColor(ink).LineHeight(1.3f));
             if (rightToLeft) page.ContentFromRightToLeft();
 
             page.Header().Column(header =>

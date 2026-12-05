@@ -39,9 +39,9 @@
         <link rel="icon" href="@logo">
         <link rel="apple-touch-icon" href="@logo">
     }
-    <link rel="preload" href="@Theme.TitleFontFile(content.Look, F.Language == Language.Arabic ? "arabic" : "latin")" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="@Theme.TitleFontFile(content.Look, F.Language)" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
-    @if (Theme.Css(content.Look) is { } theme)
+    @if (Theme.Css(content.Look, F.Language) is { } theme)
     {
         <style>@Html.Raw(theme)</style>
     }

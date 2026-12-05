@@ -284,13 +284,24 @@
     document.querySelectorAll('[data-live-style]').forEach(input => input.addEventListener('input', () => {
         const name = input.dataset.liveStyle;
         const style = document.documentElement.style;
-        if (input.type === 'color') {
-            style.setProperty(name, input.value);
-            if (darker[name]) style.setProperty(darker[name], 'color-mix(in srgb, ' + input.value + ' 76%, black)');
-            return;
-        }
-        style.setProperty(name, '"' + input.value + '", sans-serif');
-        if (name === '--display') style.setProperty('--display-weight', ['Cairo', 'El Messiri'].includes(input.value) ? 700 : 400);
+        style.setProperty(name, input.value);
+        if (darker[name]) style.setProperty(darker[name], 'color-mix(in srgb, ' + input.value + ' 76%, black)');
+    }));
+
+    // Letters: the page shows the ones for its own language, and Arabic on an English page takes the Arabic pages' letters
+    const fontPicks = [...document.querySelectorAll('[data-live-font]')];
+    const fallback = { '--display': 'Georgia, serif', '--body': '"Segoe UI", sans-serif' };
+    fontPicks.forEach(pick => pick.addEventListener('input', () => {
+        const variable = pick.dataset.liveFont;
+        const both = fontPicks.filter(p => p.dataset.liveFont === variable);
+        const arabic = both.find(p => !p.hasAttribute('data-english'));
+        const english = both.find(p => p.hasAttribute('data-english'));
+        const shown = ui.language === 'en' && english && english.value ? english : arabic;
+        const families = [...new Set([shown.value, arabic.value])].map(font => '"' + font + '"');
+        const style = document.documentElement.style;
+        style.setProperty(variable, families.concat(fallback[variable]).join(', '));
+        const weight = shown.selectedOptions[0].dataset.weight;
+        if (weight) style.setProperty('--display-weight', weight);
     }));
 
     // Photo from the device, or from a link, with a preview

@@ -7,6 +7,7 @@ using NileSpice.Application.Abstractions;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Restaurant;
+using NileSpice.Domain.Site;
 using NileSpice.Web.Tickets;
 using UglyToad.PdfPig;
 
@@ -528,6 +529,35 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         // English and phone numbers keep reading left to right among the Arabic.
         Assert.Contains(Squash("By the window, please."), ticket.Text);
         Assert.Contains(Squash("(+20) 1127536866"), ticket.Text);
+    }
+
+    [Fact]
+    public async Task Each_ticket_takes_the_letters_of_its_language()
+    {
+        var admin = await site.OpenAsAdmin();
+        await admin.Fill("/site/look", ("EnglishTitleFont", "Fraunces"), ("EnglishTextFont", "Lora"));
+        try
+        {
+            var customer = await NewCustomer();
+            var path = $"/bookings/{Code(await Send(customer, SevenPm, 120, 2, [Table(1)], note: "جنب الشباك"))}/ticket";
+
+            // Lora has no Arabic letters, so the note takes the Arabic pages' ones.
+            Assert.Equal(["Fraunces", "Lora", "Mada"], Fonts(await (await customer.Download(path)).Content.ReadAsByteArrayAsync()));
+
+            await customer.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
+            Assert.Equal(["Mada", "Rakkas"], Fonts(await (await customer.Download(path)).Content.ReadAsByteArrayAsync()));
+        }
+        finally
+        {
+            await admin.Send("/site", "/site/reset", ("part", nameof(SitePart.Look)));
+        }
+    }
+
+    /// <summary>The families the ticket's letters are drawn in, without the subset tag and the weight.</summary>
+    private static string[] Fonts(byte[] pdf)
+    {
+        using var document = PdfDocument.Open(pdf);
+        return [.. document.GetPages().SelectMany(p => p.Letters).Select(l => l.FontName!.Split('+')[^1].Split('-')[0]).Distinct().Order()];
     }
 
     private static (string? Title, int Pages, string Text) Ticket(byte[] pdf)

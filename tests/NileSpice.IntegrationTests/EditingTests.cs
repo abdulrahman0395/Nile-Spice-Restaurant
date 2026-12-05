@@ -283,6 +283,45 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     }
 
     [Fact]
+    public async Task English_pages_can_have_letters_of_their_own()
+    {
+        var admin = await site.OpenAsAdmin();
+        var form = (await admin.Get("/site/look")).Html;
+        Assert.Equal(["", .. LookPart.EnglishTitleFonts], form.QuerySelectorAll("select[name=EnglishTitleFont] option").Select(o => o.GetAttribute("value")));
+        Assert.Equal(["", .. LookPart.EnglishTextFonts], form.QuerySelectorAll("select[name=EnglishTextFont] option").Select(o => o.GetAttribute("value")));
+        Assert.Equal("", Picked(form, "EnglishTitleFont"));
+
+        await admin.Fill("/site/look", ("EnglishTitleFont", "Fraunces"), ("EnglishTextFont", "Lora"));
+        Assert.Equal(("Fraunces", "Lora", "Rakkas"), Picks((await admin.Get("/site/look")).Html));
+
+        var english = (await site.Open().Get("/menu")).Html;
+        var style = english.QuerySelector("style")!.TextContent;
+        Assert.Contains("--display:\"Fraunces\",\"Rakkas\",Georgia,serif;--display-weight:600;", style);
+        Assert.Contains("--body:\"Lora\",\"Mada\",\"Segoe UI\",sans-serif;", style);
+        Assert.Equal("/fonts/fraunces/fraunces-latin.woff2", english.QuerySelector("link[rel=preload]")!.GetAttribute("href"));
+        foreach (var file in new[] { "/fonts/fraunces/fraunces-latin.woff2", "/fonts/lora/lora-latin.woff2" })
+        {
+            Assert.Equal(200, (int)(await site.Open().Download(file)).StatusCode);
+        }
+
+        // The Arabic pages keep their own.
+        var arabic = (await site.Open("ar").Get("/menu")).Html;
+        Assert.Null(arabic.QuerySelector("style"));
+        Assert.Equal("/fonts/rakkas/rakkas-arabic.woff2", arabic.QuerySelector("link[rel=preload]")!.GetAttribute("href"));
+
+        foreach (var field in new[] { "EnglishTitleFont", "EnglishTextFont" })
+        {
+            Assert.Equal(["Choose one from the list"], (await admin.Fill("/site/look", (field, "Comic Sans"))).Errors);
+        }
+
+        await admin.Fill("/site/look", ("EnglishTitleFont", ""), ("EnglishTextFont", ""));
+        Assert.Null((await site.Open().Get("/menu")).Html.QuerySelector("style"));
+        Assert.Equal(("", "", "Rakkas"), Picks((await admin.Get("/site/look")).Html));
+
+        static (string?, string?, string?) Picks(IDocument html) => (Picked(html, "EnglishTitleFont"), Picked(html, "EnglishTextFont"), Picked(html, "TitleFont"));
+    }
+
+    [Fact]
     public async Task Colors_nobody_can_read_are_refused()
     {
         var admin = await site.OpenAsAdmin();
@@ -450,6 +489,8 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     }
 
     private static string? Value(Page page, string name) => page.Html.QuerySelector($"[name='{name}']:not([type=checkbox])")!.GetAttribute("value");
+
+    private static string? Picked(IDocument html, string name) => html.QuerySelector($"select[name='{name}'] option[selected]")?.GetAttribute("value");
 
     private static string[] Rows(Page page) =>
         [.. page.Html.QuerySelectorAll(".hours tr").Select(row => string.Join(' ', row.Children.Select(cell => cell.TextContent.Trim())))];

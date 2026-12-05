@@ -48,8 +48,10 @@ public sealed record SaveHoursCommand(IReadOnlyList<DayPlan> Days, IReadOnlyList
 }
 
 [RequireSignIn(Roles.Admin)]
+/// <param name="EnglishTitleFont">Empty for the same letters as the Arabic pages.</param>
 public sealed record SaveLookCommand(
-    string? Logo, PhotoUpload? Upload, string TitleFont, string TextFont, Palette Colors, IReadOnlyList<WordEdit> Words) : ICommand, ITracked
+    string? Logo, PhotoUpload? Upload, string TitleFont, string TextFont, string? EnglishTitleFont, string? EnglishTextFont, Palette Colors,
+    IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditLook);
 }
@@ -125,6 +127,8 @@ internal sealed class SaveLookValidator : AbstractValidator<SaveLookCommand>
         RuleFor(c => c.Logo).OptionalPhoto();
         RuleFor(c => c.TitleFont).Must(LookPart.TitleFonts.Contains).WithErrorCode(LookErrors.UnknownFont.Code);
         RuleFor(c => c.TextFont).Must(LookPart.TextFonts.Contains).WithErrorCode(LookErrors.UnknownFont.Code);
+        RuleFor(c => c.EnglishTitleFont).Must(font => font.OrNull() is null || LookPart.EnglishTitleFonts.Contains(font)).WithErrorCode(LookErrors.UnknownFont.Code);
+        RuleFor(c => c.EnglishTextFont).Must(font => font.OrNull() is null || LookPart.EnglishTextFonts.Contains(font)).WithErrorCode(LookErrors.UnknownFont.Code);
     }
 }
 
@@ -206,7 +210,10 @@ internal sealed class SaveLookHandler(SiteEditor editor, PhotoChange photo) : IR
         if (problems.Count > 0) return Result.Failure(problems);
 
         return await photo.ApplyAsync(request.Upload, request.Logo.OrNull(), editor.Current.Look.Logo, link =>
-            editor.SaveAsync(request.Words, content => content with { Look = new LookPart(link, request.TitleFont, request.TextFont, request.Colors) }, cancellationToken),
+            editor.SaveAsync(request.Words, content => content with
+            {
+                Look = new LookPart(link, request.TitleFont, request.TextFont, request.Colors, request.EnglishTitleFont.OrNull(), request.EnglishTextFont.OrNull())
+            }, cancellationToken),
             cancellationToken);
     }
 }

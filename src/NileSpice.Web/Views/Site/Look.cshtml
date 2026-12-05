@@ -9,10 +9,15 @@
         ("Soft", L["Quiet background"], "--linen", Model.Soft),
         ("Ink", L["Text color"], "--ink", Model.Ink)
     ];
-    (string Name, string Label, string Variable, string Value, IReadOnlyList<string> Choices)[] fonts =
+    (string Name, string Label, string Variable, string? Value, IReadOnlyList<string> Choices)[] fonts =
     [
         ("TitleFont", L["Letters of the titles"], "--display", Model.TitleFont, LookPart.TitleFonts),
         ("TextFont", L["Letters of the text"], "--body", Model.TextFont, LookPart.TextFonts)
+    ];
+    (string Name, string Label, string Variable, string? Value, IReadOnlyList<string> Choices)[] englishFonts =
+    [
+        ("EnglishTitleFont", L["Titles on English pages"], "--display", Model.EnglishTitleFont, LookPart.EnglishTitleFonts),
+        ("EnglishTextFont", L["Text on English pages"], "--body", Model.EnglishTextFont, LookPart.EnglishTextFonts)
     ];
 }
 <div class="wrap page page--narrow">
@@ -45,10 +50,27 @@
             {
                 <div class="field">
                     <label for="font-@name">@label</label>
-                    <select id="font-@name" name="@name" data-live-style="@variable">
+                    <select id="font-@name" name="@name" data-live-font="@variable">
                         @foreach (var choice in choices)
                         {
-                            <option value="@choice" selected="@(choice == value)" lang="en">@choice</option>
+                            <option value="@choice" selected="@(choice == value)" lang="en" data-weight="@(variable == "--display" ? Theme.TitleWeight(choice) : null)">@choice</option>
+                        }
+                    </select>
+                    @Html.ValidationMessage(name, null, new { @class = "field__error" })
+                </div>
+            }
+        </div>
+        <p class="field__hint">@L["English pages can have letters of their own. Where those have no Arabic letters, Arabic words take the ones above."]</p>
+        <div class="field-pair">
+            @foreach (var (name, label, variable, value, choices) in englishFonts)
+            {
+                <div class="field">
+                    <label for="font-@name">@label</label>
+                    <select id="font-@name" name="@name" data-live-font="@variable" data-english>
+                        <option value="" selected="@(value is null)">@L["Same as the Arabic pages"]</option>
+                        @foreach (var choice in choices)
+                        {
+                            <option value="@choice" selected="@(choice == value)" lang="en" data-weight="@(variable == "--display" ? Theme.TitleWeight(choice) : null)">@choice</option>
                         }
                     </select>
                     @Html.ValidationMessage(name, null, new { @class = "field__error" })

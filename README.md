@@ -40,7 +40,7 @@ Sign in as an admin and open Edit site in the top bar (`/site`), or press "Edit 
 | Our story | Title, text and photo, or hide it |
 | Opening hours | Opening and closing time of each day, and closed days |
 | Address and phones | Address, map link and up to 4 phone numbers, or hide them |
-| Name, logo and colors | Restaurant name, logo, 5 colors, letters and currency |
+| Name, logo and colors | Restaurant name, logo, 5 colors, letters and currency. English pages can have letters of their own. |
 | Bottom of the pages | Photo credits, and the designer's name and link |
 | Emails | The words of the password reset email |
 | All other words | Every other text and message on the site, in both languages |
@@ -190,7 +190,7 @@ dotnet ef database update --project src/NileSpice.Infrastructure --startup-proje
 
 Sample dishes and accounts are only created on a developer's computer, never on a live site.
 
-Booking tickets are made with [QuestPDF](https://www.questpdf.com/license/). It is free for businesses that earn under 1 million US dollars a year; above that, the restaurant needs a paid licence. The letters on the tickets are in `src/NileSpice.Web/Fonts` and are built into the site, so tickets look the same on any server. They are free to use under the SIL Open Font License, which is next to each font.
+Booking tickets are made with [QuestPDF](https://www.questpdf.com/license/). It is free for businesses that earn under 1 million US dollars a year; above that, the restaurant needs a paid licence. The letters on the tickets are in `src/NileSpice.Web/Fonts` and are built into the site, so tickets look the same on any server. The same letters are in `src/NileSpice.Web/wwwroot/fonts` for the pages. They are all free to use under the SIL Open Font License, which is next to each font.
 
 ### Moving from the old version
 

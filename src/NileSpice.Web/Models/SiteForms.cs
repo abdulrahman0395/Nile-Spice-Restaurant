@@ -149,6 +149,11 @@ public sealed class LookForm : PartForm, IPhotoForm
 
     public string TextFont { get; set; } = "";
 
+    /// <summary>Empty when English pages use the same letters as the Arabic ones.</summary>
+    public string? EnglishTitleFont { get; set; }
+
+    public string? EnglishTextFont { get; set; }
+
     public string Main { get; set; } = "";
 
     public string Accent { get; set; } = "";
@@ -160,7 +165,7 @@ public sealed class LookForm : PartForm, IPhotoForm
     public string Ink { get; set; } = "";
 
     public SaveLookCommand ToCommand() => new(
-        Photo, this.Upload(), TitleFont, TextFont, new Palette(Lower(Main), Lower(Accent), Lower(Second), Lower(Soft), Lower(Ink)), ToEdits());
+        Photo, this.Upload(), TitleFont, TextFont, EnglishTitleFont, EnglishTextFont, new Palette(Lower(Main), Lower(Accent), Lower(Second), Lower(Soft), Lower(Ink)), ToEdits());
 
     public static LookForm From(EditablePart part)
     {
@@ -170,6 +175,8 @@ public sealed class LookForm : PartForm, IPhotoForm
             Photo = look.Logo,
             TitleFont = look.TitleFont,
             TextFont = look.TextFont,
+            EnglishTitleFont = look.EnglishTitleFont,
+            EnglishTextFont = look.EnglishTextFont,
             Main = look.Colors.Main,
             Accent = look.Colors.Accent,
             Second = look.Colors.Second,
