@@ -1,0 +1,35 @@
+﻿@model NileSpice.Application.Bookings.PlaceDto
+@using NileSpice.Domain.Bookings
+@* One table or family room, drawn around its middle. Whoever draws it moves it into place. *@
+@{
+    var shape = Model.Shape;
+}
+@if (Model.Kind == PlaceKind.Room)
+{
+    var (w, h) = (shape.HalfWidth, shape.HalfHeight);
+    <g class="room">
+    <rect class="room__floor" x="@(-w)" y="@(-h)" width="@(2 * w)" height="@(2 * h)" />
+    <path class="room__walls" d="M@(-w) 60V@(-h)H@(w)V@(h)H@(-w)V120" />
+    <path class="door" d="M@(-w) 60A60 60 0 0 1 @(60 - w) 120" />
+    <line class="door-leaf" x1="@(-w)" y1="120" x2="@(60 - w)" y2="120" />
+    <text class="room__name" x="0" y="@(44 - h)">@L.PlaceName(F, Model)</text>
+    <text class="room__size" x="0" y="@(70 - h)">@L["Up to {0}", F.Count("person", Model.Seats)]</text>
+    </g>
+}
+else
+{
+    <rect class="spot__hit" x="@(-shape.HalfWidth)" y="@(-shape.HalfHeight)" width="@(2 * shape.HalfWidth)" height="@(2 * shape.HalfHeight)" />
+}
+@foreach (var (x, y) in shape.Chairs)
+{
+    <circle class="chair" cx="@x" cy="@y" r="@PlaceShape.ChairRadius" />
+}
+@if (shape.Round)
+{
+    <circle class="tb__shape" cx="0" cy="0" r="@(shape.TableWidth / 2)" />
+}
+else
+{
+    <rect class="tb__shape" x="@(-shape.TableWidth / 2)" y="@(shape.TableY - shape.TableHeight / 2)" width="@shape.TableWidth" height="@shape.TableHeight" rx="12" />
+}
+<text class="tb__no" x="0" y="@shape.TableY">@F.Number(Model.Number)</text>

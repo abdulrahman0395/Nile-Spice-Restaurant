@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NileSpice.Domain.Activities;
+using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Dishes;
 using NileSpice.Domain.Reviews;
 using NileSpice.Domain.Users;
@@ -40,6 +41,20 @@ internal sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
             name.Property(t => t.English).HasColumnName("Name").HasMaxLength(Course.MaxNameLength);
             name.Property(t => t.Arabic).HasColumnName("NameAr").HasMaxLength(Course.MaxNameLength);
         });
+    }
+}
+
+internal sealed class PlaceConfiguration : IEntityTypeConfiguration<Place>
+{
+    public const int MaxKindLength = 10;
+
+    public void Configure(EntityTypeBuilder<Place> builder)
+    {
+        builder.ToTable("Places");
+        builder.Property(p => p.Kind).HasConversion<string>().HasMaxLength(MaxKindLength);
+
+        // Removed places keep their number, so a new one can take it.
+        builder.HasIndex(p => new { p.Kind, p.Number }).IsUnique().HasFilter("[RemovedAt] IS NULL");
     }
 }
 

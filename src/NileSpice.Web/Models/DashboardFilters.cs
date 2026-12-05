@@ -58,7 +58,8 @@ public sealed class ActivityFilterForm
         ["site"] =
         [
             ActivityKind.EditWelcome, ActivityKind.EditTopDishes, ActivityKind.EditStory, ActivityKind.EditVisit,
-            ActivityKind.EditHours, ActivityKind.EditLook, ActivityKind.EditFooter, ActivityKind.EditWords
+            ActivityKind.EditHours, ActivityKind.EditLook, ActivityKind.EditFooter, ActivityKind.EditWords,
+            ActivityKind.AddPlace, ActivityKind.EditPlace, ActivityKind.DeletePlace
         ],
         ["blocked"] = [ActivityKind.AccessDenied]
     };

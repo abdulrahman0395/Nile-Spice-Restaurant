@@ -16,4 +16,10 @@
   <data name="star.other" xml:space="preserve"><value>{0} stars</value></data>
   <data name="text.one" xml:space="preserve"><value>{0} text</value></data>
   <data name="text.other" xml:space="preserve"><value>{0} texts</value></data>
+  <data name="seat.one" xml:space="preserve"><value>{0} seat</value></data>
+  <data name="seat.other" xml:space="preserve"><value>{0} seats</value></data>
+  <data name="table.one" xml:space="preserve"><value>{0} table</value></data>
+  <data name="table.other" xml:space="preserve"><value>{0} tables</value></data>
+  <data name="room.one" xml:space="preserve"><value>{0} family room</value></data>
+  <data name="room.other" xml:space="preserve"><value>{0} family rooms</value></data>
 </root>

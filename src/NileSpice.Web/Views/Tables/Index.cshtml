@@ -1,0 +1,93 @@
+﻿@model TablesPage
+@using NileSpice.Application.Bookings
+@using NileSpice.Domain.Bookings
+@{
+    ViewData["Title"] = L["Tables and rooms"].Value;
+    var chosen = Model.Chosen;
+    var tables = Model.Places.Count(p => p.Kind == PlaceKind.Table);
+}
+<div class="wrap page">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Tables and rooms"]</h1>
+    <p class="muted">@L["Press a table or room to change it. Drag it, or use the arrow keys, to move it."]</p>
+
+    <div class="floor-editor" data-floor-editor>
+        @Html.AntiForgeryToken()
+        <div class="floor__scroll" dir="ltr">
+            <svg class="floor__map" viewBox="0 0 @FloorPlan.Width @FloorPlan.Height" role="group" aria-label="@L["Floor plan"]"
+                 data-inside="[@FloorPlan.Left,@FloorPlan.Top,@FloorPlan.Right,@FloorPlan.Bottom]">
+                <partial name="_FloorBackground" />
+                @foreach (var place in Model.Places)
+                {
+                    var label = L.PlaceLabel(F, place);
+                    var isChosen = place.Id == chosen?.Id;
+                    <a class="spot@(isChosen ? " spot--chosen" : "")@(place.Kind == PlaceKind.Room ? " spot--room" : "")" href="/site/tables?place=@place.Id#change"
+                       transform="translate(@place.X @place.Y)" aria-label="@label" aria-current="@(isChosen ? "true" : null)"
+                       data-move="/site/tables/@place.Id/move" data-x="@place.X" data-y="@place.Y"
+                       data-half-width="@place.Shape.HalfWidth" data-half-height="@place.Shape.HalfHeight">
+                        <title>@label</title>
+                        <partial name="_PlaceShape" model="place" />
+                    </a>
+                }
+            </svg>
+        </div>
+
+        <aside class="floor-panel" id="change" aria-labelledby="panel-title">
+            @if (chosen is not null)
+            {
+                var name = L.PlaceName(F, chosen);
+                <h2 id="panel-title">@name</h2>
+                <form class="form" asp-action="Edit" asp-route-id="@chosen.Id" method="post">
+                    <partial name="_PlaceFields" model="Model.Form" />
+                    <div class="form__actions">
+                        <button type="submit" class="btn btn--primary">@L["Save changes"]</button>
+                        <a class="btn btn--quiet" href="/site/tables">@L["Done"]</a>
+                    </div>
+                </form>
+                <form class="nudge" asp-action="Move" asp-route-id="@chosen.Id" method="post">
+                    <p class="nudge__title">@L["Move it"]</p>
+                    <div class="nudge__pad" dir="ltr">
+                    @foreach (var (step, arrow, words) in new[] { ("up", "↑", L["Move {0} up", name]), ("left", "←", L["Move {0} left", name]), ("right", "→", L["Move {0} right", name]), ("down", "↓", L["Move {0} down", name]) })
+                    {
+                        <button class="btn btn--quiet btn--small btn--icon nudge__@step" type="submit" name="Step" value="@step"><span aria-hidden="true">@arrow</span><span class="sr-only">@words</span></button>
+                    }
+                    </div>
+                </form>
+                <form asp-action="Remove" asp-route-id="@chosen.Id" method="post" data-confirm="@L["Remove {0}?", name]" data-confirm-text="@L["Guests can no longer book it."]">
+                    <button class="btn btn--quiet-danger btn--small" type="submit">@L["Remove"]<span class="sr-only"> @name</span></button>
+                </form>
+            }
+            else
+            {
+                <h2 id="panel-title">@L["Add a table or room"]</h2>
+                @foreach (var kind in TablesPage.Kinds)
+                {
+                    var (min, max) = Place.SeatsFor(kind);
+                    var id = $"{kind.ToString().ToLowerInvariant()}-seats";
+                    <form class="add-place" asp-action="Add" method="post">
+                        <input type="hidden" name="Kind" value="@kind">
+                        <div class="field">
+                            <label for="@id">@(kind == PlaceKind.Room ? L["Seats in the new room"] : L["Seats at the new table"])</label>
+                            <select id="@id" name="Seats">
+                                @for (var seats = min; seats <= max; seats++)
+                                {
+                                    <option value="@seats" selected="@(seats == (kind == PlaceKind.Room ? 8 : 2))">@F.Number(seats)</option>
+                                }
+                            </select>
+                        </div>
+                        <button class="btn btn--primary" type="submit">@(kind == PlaceKind.Room ? L["Add a room"] : L["Add a table"])</button>
+                    </form>
+                }
+
+                <h2>@L["All tables and rooms"]</h2>
+                <p class="muted">@L["{0} and {1}: {2} in all.", F.Count("table", tables), F.Count("room", Model.Places.Count - tables), F.Count("seat", Model.Places.Sum(p => p.Seats))]</p>
+                <ul class="place-list">
+                    @foreach (var place in Model.Places)
+                    {
+                        <li><a class="link" href="/site/tables?place=@place.Id#change">@L.PlaceName(F, place)</a> <span class="muted">@F.Count("seat", place.Seats)</span></li>
+                    }
+                </ul>
+            }
+        </aside>
+    </div>
+</div>

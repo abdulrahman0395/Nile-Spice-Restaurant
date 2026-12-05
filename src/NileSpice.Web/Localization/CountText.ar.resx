@@ -40,4 +40,22 @@
   <data name="text.few" xml:space="preserve"><value>{0} نصوص</value></data>
   <data name="text.many" xml:space="preserve"><value>{0} نص</value></data>
   <data name="text.other" xml:space="preserve"><value>{0} نص</value></data>
+  <data name="seat.zero" xml:space="preserve"><value>مفيش كراسي</value></data>
+  <data name="seat.one" xml:space="preserve"><value>كرسي واحد</value></data>
+  <data name="seat.two" xml:space="preserve"><value>كرسيين</value></data>
+  <data name="seat.few" xml:space="preserve"><value>{0} كراسي</value></data>
+  <data name="seat.many" xml:space="preserve"><value>{0} كرسي</value></data>
+  <data name="seat.other" xml:space="preserve"><value>{0} كرسي</value></data>
+  <data name="table.zero" xml:space="preserve"><value>مفيش ترابيزات</value></data>
+  <data name="table.one" xml:space="preserve"><value>ترابيزة واحدة</value></data>
+  <data name="table.two" xml:space="preserve"><value>ترابيزتين</value></data>
+  <data name="table.few" xml:space="preserve"><value>{0} ترابيزات</value></data>
+  <data name="table.many" xml:space="preserve"><value>{0} ترابيزة</value></data>
+  <data name="table.other" xml:space="preserve"><value>{0} ترابيزة</value></data>
+  <data name="room.zero" xml:space="preserve"><value>مفيش أوض عيلة</value></data>
+  <data name="room.one" xml:space="preserve"><value>أوضة عيلة واحدة</value></data>
+  <data name="room.two" xml:space="preserve"><value>أوضتين عيلة</value></data>
+  <data name="room.few" xml:space="preserve"><value>{0} أوض عيلة</value></data>
+  <data name="room.many" xml:space="preserve"><value>{0} أوضة عيلة</value></data>
+  <data name="room.other" xml:space="preserve"><value>{0} أوضة عيلة</value></data>
 </root>

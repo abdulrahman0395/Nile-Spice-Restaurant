@@ -83,6 +83,9 @@ public partial class LanguageTests(Site site)
     [InlineData("/site/emails")]
     [InlineData("/site/words")]
     [InlineData("/site/words/edit?area=Message&key=word.placeholders")]
+    [InlineData("/site/tables")]
+    [InlineData("/site/tables?place=1")]
+    [InlineData("/site/tables?place=14")]
     [InlineData("/credits")]
     public async Task Arabic_pages_have_no_English_left(string path)
     {

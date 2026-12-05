@@ -38,6 +38,9 @@ public enum ActivityKind
     EditLook,
     EditFooter,
     EditWords,
+    AddPlace,
+    EditPlace,
+    DeletePlace,
     AccessDenied
 }
 

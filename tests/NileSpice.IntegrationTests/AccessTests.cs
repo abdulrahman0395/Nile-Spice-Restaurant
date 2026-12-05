@@ -41,6 +41,8 @@ public class AccessTests(Site site)
     [InlineData("/site/footer", "in", "no", "no", "ok")]
     [InlineData("/site/emails", "in", "no", "no", "ok")]
     [InlineData("/site/words", "in", "no", "no", "ok")]
+    [InlineData("/site/tables", "in", "no", "no", "ok")]
+    [InlineData("/site/tables?place=1", "in", "no", "no", "ok")]
     [InlineData("/site/words/edit?area=Page&key=Our%20story", "in", "no", "no", "ok")]
     public async Task Each_page_opens_only_for_the_right_people(string path, string visitor, string customer, string employee, string admin)
     {
@@ -81,6 +83,10 @@ public class AccessTests(Site site)
     [InlineData("/site/look")]
     [InlineData("/site/footer")]
     [InlineData("/site/emails")]
+    [InlineData("/site/tables/add")]
+    [InlineData("/site/tables/1/edit")]
+    [InlineData("/site/tables/1/move")]
+    [InlineData("/site/tables/1/remove")]
     [InlineData("/site/reset")]
     [InlineData("/site/words/edit")]
     [InlineData("/site/words/reset")]
@@ -91,7 +97,8 @@ public class AccessTests(Site site)
             ("NameEn", "Hacked"), ("IngredientsEn", "Hacked"), ("Price", "1"), ("CourseId", "2"), ("Photo", "/x.jpg"),
             ("FullName", "Hacked"), ("Email", "hacked@nilespice.test"), ("BirthDate", "2000-01-01"),
             ("Password", "hacked-hacked"), ("ConfirmPassword", "hacked-hacked"), ("Role", "Admin"),
-            ("part", "Story"), ("area", "Page"), ("key", "Our story"), ("English", "Hacked"), ("Arabic", "Hacked")
+            ("part", "Story"), ("area", "Page"), ("key", "Our story"), ("English", "Hacked"), ("Arabic", "Hacked"),
+            ("Kind", "Room"), ("Seats", "4"), ("Number", "50"), ("X", "500"), ("Y", "400")
         ];
 
         Assert.Equal("in", Describe(await site.Open().Send("/", action, fields)));
@@ -105,6 +112,8 @@ public class AccessTests(Site site)
         Assert.False(await site.Db(db => db.Dishes.AnyAsync(d => d.Photo == "/x.jpg")));
         Assert.False(await site.Db(db => db.SiteParts.AnyAsync()));
         Assert.False(await site.Db(db => db.SiteWords.AnyAsync()));
+        Assert.Equal(14, await site.Db(db => db.Places.CountAsync()));
+        Assert.False(await site.Db(db => db.Places.AnyAsync(p => p.Number == 50 || p.X == 500 || p.RemovedAt != null)));
         Assert.Equal(["Employee"], await site.RolesOf(Site.Employee));
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Id == 2 && u.LockoutEnd != null)));
     }

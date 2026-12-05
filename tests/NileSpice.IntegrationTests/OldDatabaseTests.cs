@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using NileSpice.Domain.Activities;
+using NileSpice.Domain.Bookings;
 
 namespace NileSpice.IntegrationTests;
 
@@ -120,6 +121,18 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
 
             // And the update can be undone.
             await migrator.MigrateAsync("CommentsAreRatings");
+            await migrator.MigrateAsync();
+
+            // The restaurant gets its tables and family rooms, and they can be taken away again.
+            var floor = await db.Places.AsNoTracking().ToListAsync();
+            Assert.Equal(
+                [(PlaceKind.Table, 2, 5), (PlaceKind.Table, 3, 4), (PlaceKind.Table, 5, 3), (PlaceKind.Room, 8, 1), (PlaceKind.Room, 12, 1)],
+                floor.GroupBy(p => (p.Kind, p.Seats)).Select(g => (g.Key.Kind, g.Key.Seats, g.Count())));
+            Assert.Equal([.. Enumerable.Range(1, 12), 1, 2], floor.Select(p => p.Number));
+            Assert.All(floor, p => Assert.Equal((p.X, p.Y), FloorPlan.Keep(p.Shape, p.X, p.Y)));
+            Assert.DoesNotContain(floor, a => floor.Exists(b => b != a && PlaceShape.Overlap(a.Shape, a.X, a.Y, b.Shape, b.X, b.Y)));
+            await migrator.MigrateAsync("UniquePhoneNumbers");
+            Assert.DoesNotContain("Places", await db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM sys.tables").ToListAsync());
             await migrator.MigrateAsync();
             return 0;
         });

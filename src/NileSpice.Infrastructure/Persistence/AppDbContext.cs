@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NileSpice.Application.Abstractions;
 using NileSpice.Domain.Activities;
+using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Dishes;
 using NileSpice.Domain.Reviews;
 using NileSpice.Infrastructure.Identity;
@@ -18,6 +19,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Course> Courses => Set<Course>();
 
     public DbSet<Rating> Ratings => Set<Rating>();
+
+    public DbSet<Place> Places => Set<Place>();
 
     public DbSet<ActivityEntry> Activities => Set<ActivityEntry>();
 

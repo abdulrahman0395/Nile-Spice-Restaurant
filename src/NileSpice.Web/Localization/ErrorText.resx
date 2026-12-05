@@ -71,4 +71,10 @@
   <data name="line.too-many" xml:space="preserve"><value>Use at most 4 numbers</value></data>
   <data name="line.invalid" xml:space="preserve"><value>Enter a phone number, for example 0237022421 or 19019</value></data>
   <data name="credits.too-long" xml:space="preserve"><value>Use at most 20,000 characters</value></data>
+  <data name="place.number.out-of-range" xml:space="preserve"><value>Use a number from 1 to 99</value></data>
+  <data name="place.table-seats.out-of-range" xml:space="preserve"><value>A table has 2 to 10 seats</value></data>
+  <data name="place.room-seats.out-of-range" xml:space="preserve"><value>A family room has 4 to 20 seats</value></data>
+  <data name="place.table-number.taken" xml:space="preserve"><value>There is already a table with this number</value></data>
+  <data name="place.room-number.taken" xml:space="preserve"><value>There is already a family room with this number</value></data>
+  <data name="place.not-found" xml:space="preserve"><value>This table or room isn't there anymore</value></data>
 </root>

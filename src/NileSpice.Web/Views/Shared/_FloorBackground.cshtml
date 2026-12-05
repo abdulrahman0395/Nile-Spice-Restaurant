@@ -1,0 +1,12 @@
+﻿@* The restaurant the tables and rooms stand in: the Nile, the walls with their windows, and the way in. *@
+<path class="nile" d="M0 0H1000V36Q500 76 0 36Z" />
+<path class="nile__wave" d="M40 20Q500 58 960 20" />
+<text class="nile__name" x="500" y="32">@L["The Nile"]</text>
+<rect class="ground" x="20" y="84" width="960" height="620" />
+<path class="walls" d="M410 704H34Q20 704 20 690V98Q20 84 34 84H966Q980 84 980 98V690Q980 704 966 704H490" />
+@foreach (var (from, to) in new[] { (50, 190), (230, 370), (410, 550), (590, 670), (740, 950) })
+{
+    <line class="window" x1="@from" y1="84" x2="@to" y2="84" />
+}
+<path class="way-in" d="M450 730V694M438 706L450 694L462 706" />
+<text class="place-name" x="474" y="728">@L["Entrance"]</text>

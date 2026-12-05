@@ -356,7 +356,6 @@
   <data name="Back to editing the site" xml:space="preserve"><value>ارجع لتعديل الموقع</value></data>
   <data name="Home page" xml:space="preserve"><value>أول صفحة</value></data>
   <data name="Every page" xml:space="preserve"><value>كل الصفحات</value></data>
-  <data name="Menu and people" xml:space="preserve"><value>المنيو والناس</value></data>
   <data name="Welcome" xml:space="preserve"><value>الترحيب</value></data>
   <data name="The top of the home page: big word, title, opening line, buttons and picture." xml:space="preserve"><value>أول حاجة في الموقع: الكلمة الكبيرة والعنوان وسطر الترحيب والزراير والصورة.</value></data>
   <data name="Dishes on the home page" xml:space="preserve"><value>الأطباق في أول صفحة</value></data>
@@ -499,4 +498,36 @@
   <data name="Editing the name and look" xml:space="preserve"><value>تعديل الاسم والشكل</value></data>
   <data name="Editing the bottom of the pages" xml:space="preserve"><value>تعديل آخر الصفحات</value></data>
   <data name="Editing words" xml:space="preserve"><value>تعديل كلام</value></data>
+  <data name="Tables and rooms" xml:space="preserve"><value>الترابيزات والأوض</value></data>
+  <data name="Where the tables and family rooms are, their numbers and their seats." xml:space="preserve"><value>مكان الترابيزات وأوض العيلة، وأرقامها وعدد كراسيها.</value></data>
+  <data name="Menu, tables and people" xml:space="preserve"><value>المنيو والترابيزات والناس</value></data>
+  <data name="Press a table or room to change it. Drag it, or use the arrow keys, to move it." xml:space="preserve"><value>دوس على ترابيزة أو أوضة عشان تغيّرها. اسحبها، أو استعمل الأسهم، عشان تنقلها.</value></data>
+  <data name="Floor plan" xml:space="preserve"><value>رسمة المطعم</value></data>
+  <data name="The Nile" xml:space="preserve"><value>النيل</value></data>
+  <data name="Entrance" xml:space="preserve"><value>المدخل</value></data>
+  <data name="Table {0}" xml:space="preserve"><value>ترابيزة {0}</value></data>
+  <data name="Family room {0}" xml:space="preserve"><value>أوضة العيلة {0}</value></data>
+  <data name="Up to {0}" xml:space="preserve"><value>لحد {0}</value></data>
+  <data name="{0}, {1}" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="Number" xml:space="preserve"><value>الرقم</value></data>
+  <data name="Seats" xml:space="preserve"><value>الكراسي</value></data>
+  <data name="Done" xml:space="preserve"><value>خلصت</value></data>
+  <data name="Move it" xml:space="preserve"><value>حرّكها</value></data>
+  <data name="Move {0} left" xml:space="preserve"><value>حرّك {0} شمال</value></data>
+  <data name="Move {0} right" xml:space="preserve"><value>حرّك {0} يمين</value></data>
+  <data name="Remove {0}?" xml:space="preserve"><value>تشيل {0}؟</value></data>
+  <data name="Guests can no longer book it." xml:space="preserve"><value>الزباين مش هيقدروا يحجزوها تاني.</value></data>
+  <data name="Add a table or room" xml:space="preserve"><value>ضيف ترابيزة أو أوضة</value></data>
+  <data name="Seats at the new table" xml:space="preserve"><value>كراسي الترابيزة الجديدة</value></data>
+  <data name="Seats in the new room" xml:space="preserve"><value>كراسي الأوضة الجديدة</value></data>
+  <data name="Add a table" xml:space="preserve"><value>ضيف ترابيزة</value></data>
+  <data name="Add a room" xml:space="preserve"><value>ضيف أوضة</value></data>
+  <data name="All tables and rooms" xml:space="preserve"><value>كل الترابيزات والأوض</value></data>
+  <data name="{0} and {1}: {2} in all." xml:space="preserve"><value>{0} و{1}: {2} على بعض.</value></data>
+  <data name="{0} added." xml:space="preserve"><value>{0} اتضاف.</value></data>
+  <data name="{0} added. There was no empty space, so drag it where it goes." xml:space="preserve"><value>{0} اتضاف. مكانش فيه مكان فاضي، فاسحبه للمكان بتاعه.</value></data>
+  <data name="{0} removed." xml:space="preserve"><value>{0} اتشال.</value></data>
+  <data name="Adding a table or room" xml:space="preserve"><value>إضافة ترابيزة أو أوضة</value></data>
+  <data name="Editing a table or room" xml:space="preserve"><value>تعديل ترابيزة أو أوضة</value></data>
+  <data name="Removing a table or room" xml:space="preserve"><value>شيل ترابيزة أو أوضة</value></data>
 </root>

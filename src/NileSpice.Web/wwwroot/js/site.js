@@ -362,6 +362,96 @@
         });
     }
 
+    // Tables and rooms: drag one, or move the one in focus with the arrow keys. Each move is saved at once.
+    const editor = $('[data-floor-editor]');
+    if (editor) {
+        const map = $('svg', editor);
+        const [left, top, right, bottom] = JSON.parse(map.dataset.inside);
+        const token = $('input[name="__RequestVerificationToken"]', editor).value;
+        const SNAP = 10;
+        const keep = (spot, x, y) => {
+            const w = Number(spot.dataset.halfWidth), h = Number(spot.dataset.halfHeight);
+            return [Math.min(Math.max(x, left + w), right - w), Math.min(Math.max(y, top + h), bottom - h)];
+        };
+        const put = (spot, [x, y]) => {
+            spot.dataset.x = x;
+            spot.dataset.y = y;
+            spot.setAttribute('transform', `translate(${x} ${y})`);
+        };
+        const save = async spot => {
+            const body = new FormData();
+            body.append('X', spot.dataset.x);
+            body.append('Y', spot.dataset.y);
+            body.append('__RequestVerificationToken', token);
+            try {
+                const answer = await fetch(spot.dataset.move, { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!answer.ok) throw new Error(answer.status);
+                const kept = await answer.json();
+                put(spot, [kept.x, kept.y]);
+            } catch {
+                location.reload();
+            }
+        };
+        const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(map.getScreenCTM().inverse());
+
+        // On a narrow screen the floor scrolls sideways, so bring the chosen place into view
+        const chosen = $('.spot--chosen', map);
+        if (chosen) {
+            const scroller = map.parentElement;
+            const place = chosen.getBoundingClientRect(), view = scroller.getBoundingClientRect();
+            scroller.scrollLeft += place.left + place.width / 2 - (view.left + view.width / 2);
+        }
+
+        let drag = null;
+        map.addEventListener('pointerdown', e => {
+            const spot = e.target.closest('[data-move]');
+            if (!spot || e.button !== 0) return;
+            const at = point(e);
+            delete spot.dataset.dragged;
+            drag = { spot, from: at, dx: at.x - spot.dataset.x, dy: at.y - spot.dataset.y, moved: false };
+            spot.setPointerCapture(e.pointerId);
+        });
+        map.addEventListener('pointermove', e => {
+            if (!drag) return;
+            const at = point(e);
+            if (!drag.moved && Math.hypot(at.x - drag.from.x, at.y - drag.from.y) < 6) return;
+            drag.moved = true;
+            drag.spot.classList.add('spot--moving');
+            const snap = n => Math.round(n / SNAP) * SNAP;
+            put(drag.spot, keep(drag.spot, snap(at.x - drag.dx), snap(at.y - drag.dy)));
+        });
+        const drop = () => {
+            if (!drag) return;
+            const { spot, moved } = drag;
+            drag = null;
+            spot.classList.remove('spot--moving');
+            if (!moved) return;
+            spot.dataset.dragged = 'yes';
+            save(spot);
+        };
+        // The click that ends a drag doesn't open the place
+        map.addEventListener('click', e => {
+            const spot = e.target.closest('[data-dragged]');
+            if (!spot) return;
+            e.preventDefault();
+            delete spot.dataset.dragged;
+        });
+        map.addEventListener('pointerup', drop);
+        map.addEventListener('pointercancel', drop);
+
+        const waiting = new Map();
+        map.addEventListener('keydown', e => {
+            const spot = e.target.closest('[data-move]');
+            const way = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+            if (!spot || !way) return;
+            e.preventDefault();
+            const by = e.shiftKey ? 5 * SNAP : SNAP;
+            put(spot, keep(spot, Number(spot.dataset.x) + way[0] * by, Number(spot.dataset.y) + way[1] * by));
+            clearTimeout(waiting.get(spot));
+            waiting.set(spot, setTimeout(() => save(spot), 500));
+        });
+    }
+
     // The eye in password fields
     document.querySelectorAll('.password__show').forEach(button => {
         const input = $('input', button.parentElement);

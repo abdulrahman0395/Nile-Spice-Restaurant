@@ -556,6 +556,54 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .confirm p { margin-block: .6rem 1.6rem; }
 .confirm__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; }
 
+/* The floor plan of tables and rooms */
+.floor-editor { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--gap); align-items: start; margin-top: 2rem; }
+.floor__scroll { overflow-x: auto; border-radius: 16px; background: var(--white); }
+.floor__map { display: block; width: 100%; min-width: 40rem; height: auto; user-select: none; -webkit-user-select: none; }
+.floor__map text { font-family: var(--body); fill: var(--ink); }
+.nile { fill: var(--nile); }
+.nile__wave { fill: none; stroke: rgb(255 255 255 / .45); stroke-width: 2; stroke-dasharray: 10 8; }
+.floor__map .nile__name { font: var(--display-weight) 24px var(--display); fill: var(--white); text-anchor: middle; }
+.ground { fill: #fdfafb; }
+.walls { fill: none; stroke: var(--karkadeh-deep); stroke-width: 8; stroke-linecap: square; stroke-linejoin: round; }
+.window { stroke: #a9dbe3; stroke-width: 8; }
+.door { fill: none; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 5 5; }
+.door-leaf { stroke: var(--karkadeh-deep); stroke-width: 4; }
+.floor__map .place-name { font-size: 17px; font-weight: 700; fill: var(--muted); }
+.way-in { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tb__shape { fill: var(--white); stroke: var(--ink); stroke-width: 2.5; }
+.chair { fill: var(--nile); }
+.floor__map .tb__no { font: var(--display-weight) 21px var(--display); text-anchor: middle; dominant-baseline: central; }
+.room__floor { fill: rgb(255 255 255 / .7); }
+.room__walls { fill: none; stroke: var(--karkadeh-deep); stroke-width: 6; stroke-linejoin: round; }
+.floor__map .room__name { font: var(--display-weight) 25px var(--display); text-anchor: middle; }
+.floor__map .room__size { font-size: 17px; fill: var(--muted); text-anchor: middle; }
+.spot { cursor: pointer; outline: none; }
+.js .spot { cursor: grab; touch-action: none; }
+.spot__hit { fill: transparent; }
+.spot:hover .tb__shape { stroke: var(--karkadeh); stroke-width: 3.5; }
+.spot:focus-visible .tb__shape { stroke: var(--nile); stroke-width: 5; }
+.spot:focus-visible .room__walls { stroke: var(--nile); }
+.spot--chosen .tb__shape { fill: var(--turmeric); stroke-width: 3; }
+.spot--chosen .room__floor { fill: rgb(245 179 36 / .18); }
+.spot--moving { cursor: grabbing; opacity: .85; }
+.floor-panel { padding: 1.5rem; border-radius: 18px; background: var(--linen); }
+.floor-panel > * + * { margin-top: 1.25rem; }
+.floor-panel h2 { font-size: var(--step-1); }
+.add-place { display: flex; align-items: end; gap: .75rem; }
+.add-place .field { flex: 1; }
+.nudge__title { margin-bottom: .4rem; font-weight: 700; }
+.nudge__pad { display: grid; grid-template-columns: repeat(3, auto); grid-template-areas: ". up ." "left down right"; justify-content: start; gap: .3rem; }
+.nudge__up { grid-area: up; }
+.nudge__left { grid-area: left; }
+.nudge__right { grid-area: right; }
+.nudge__down { grid-area: down; }
+.place-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .4rem 1rem; }
+.place-list li { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
+@media (max-width: 60rem) {
+    .floor-editor { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 70rem) {
     .site-nav ul { gap: 0; }
     .site-nav a:not(.btn) { padding-inline: .4rem; }

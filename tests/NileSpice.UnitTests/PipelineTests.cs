@@ -5,6 +5,7 @@ using NileSpice.Application.Abstractions;
 using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Accounts;
+using NileSpice.Application.Bookings;
 using NileSpice.Application.Dashboard;
 using NileSpice.Application.Menu;
 using NileSpice.Application.Reviews;
@@ -265,7 +266,8 @@ public class PipelineTests
              typeof(SaveHoursCommand), typeof(SaveLookCommand), typeof(SaveFooterCommand), typeof(ResetPartCommand),
              typeof(ListWordsQuery), typeof(GetWordQuery), typeof(SaveWordsCommand), typeof(ResetWordCommand),
              typeof(GetPersonQuery), typeof(AddPersonCommand), typeof(EditPersonCommand), typeof(ChangeRoleCommand),
-             typeof(LockPersonCommand), typeof(UnlockPersonCommand), typeof(DeletePersonCommand)],
+             typeof(LockPersonCommand), typeof(UnlockPersonCommand), typeof(DeletePersonCommand),
+             typeof(ListPlacesQuery), typeof(AddPlaceCommand), typeof(EditPlaceCommand), typeof(MovePlaceCommand), typeof(RemovePlaceCommand)],
             t => Assert.Equal([Roles.Admin], Allowed(t)));
         Assert.All([typeof(RateCommand), typeof(RemoveRatingCommand)], t => Assert.Equal([Roles.Customer], Allowed(t)));
         Assert.All([typeof(GetTeamQuery), typeof(GetStaffSummaryQuery)], t => Assert.Equal([Roles.Admin, Roles.Employee], Allowed(t)));

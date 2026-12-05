@@ -19,6 +19,7 @@
     [
         ("/menu", L["Dishes and prices"], L["Add, edit or delete dishes."]),
         ("/menu/courses", L["Courses"], L["Add, rename, move or delete courses."]),
+        ("/site/tables", L["Tables and rooms"], L["Where the tables and family rooms are, their numbers and their seats."]),
         ("/dashboard/users", L["Accounts"], L["Add people, edit them, change what they may do, lock or delete them."])
     ];
 }
@@ -30,7 +31,7 @@
         </div>
         <a class="btn btn--quiet" href="/">@L["See the home page"]</a>
     </div>
-    @foreach (var (title, id, parts) in new[] { (L["Home page"].Value, "home", home), (L["Every page"].Value, "everywhere", everywhere), (L["Menu and people"].Value, "elsewhere", elsewhere) })
+    @foreach (var (title, id, parts) in new[] { (L["Home page"].Value, "home", home), (L["Every page"].Value, "everywhere", everywhere), (L["Menu, tables and people"].Value, "elsewhere", elsewhere) })
     {
         <section class="parts" aria-labelledby="@id-title">
             <h2 id="@id-title">@title</h2>

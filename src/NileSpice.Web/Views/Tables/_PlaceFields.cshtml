@@ -1,0 +1,19 @@
+﻿@model PlaceForm
+<partial name="_FormErrors" />
+<div class="field-pair">
+    <div class="field">
+        <label asp-for="Number">@L["Number"]</label>
+        <input asp-for="Number" type="number" min="1" max="@NileSpice.Domain.Bookings.Place.MaxNumber" inputmode="numeric">
+        <span asp-validation-for="Number" class="field__error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Seats">@L["Seats"]</label>
+        <select asp-for="Seats">
+            @for (var seats = Model.SeatChoices.Min; seats <= Model.SeatChoices.Max; seats++)
+            {
+                <option value="@seats">@F.Number(seats)</option>
+            }
+        </select>
+        <span asp-validation-for="Seats" class="field__error"></span>
+    </div>
+</div>

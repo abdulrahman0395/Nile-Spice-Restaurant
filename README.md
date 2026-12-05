@@ -25,7 +25,7 @@ The people in these pictures are made up.
 | Visitor | Read the home page and menu, open a dish to see a bigger photo, read what customers said, search and sort dishes, switch language, create an account |
 | Customer | Everything above, plus a profile with a photo and mobile number, and give each dish and the restaurant 1 to 5 stars, with a comment if they like |
 | Employee | Their own profile, the staff home page and the team |
-| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
+| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Lay out the tables and family rooms. Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
 
 People sign in with their email or mobile number and a password, or with Google. Forgotten passwords are reset by email.
 
@@ -48,6 +48,15 @@ Sign in as an admin and open Edit site in the top bar (`/site`), or press "Edit 
 Each part has a button that puts it back the way it was at first. The site refuses colors that would make text hard to read, and opening hours that overlap. Some texts keep parts in curly brackets, such as `{0}`, where the page puts a name or a number.
 
 The photos the site came with may only be used if their makers are named. Keep them in the photo credits for as long as those photos are used.
+
+### Tables and rooms
+
+Edit site has a Tables and rooms page (`/site/tables`) with a drawing of the restaurant. It starts with twelve tables (five for 2 by the windows, four for 3 and three for 5) and two family rooms (for 8 and 12). Admins can:
+
+- drag a table or room to move it, or move it with the arrow keys or the arrow buttons. It stops at the walls;
+- press one to change its number or seats. Tables have 2 to 10 seats and family rooms 4 to 20. Two tables can't share a number, but a table and a room can;
+- add a table or room. It gets the next free number and the first empty spot. If there is no empty spot, it goes where it is least in the way, and the site asks to drag it into place;
+- remove one. Guests can't book it anymore, but it stays in the database so past bookings still name it.
 
 ### Accounts
 
@@ -184,7 +193,7 @@ The project follows clean architecture. Each part may only use the parts above i
 
 | Project | What is inside |
 | --- | --- |
-| `src/NileSpice.Domain` | The rules of the restaurant: dishes, courses, prices, phone numbers, opening hours, what counts as an activity |
+| `src/NileSpice.Domain` | The rules of the restaurant: dishes, courses, prices, phone numbers, opening hours, tables and rooms, what counts as an activity |
 | `src/NileSpice.Application` | Everything people can do, one small class per action |
 | `src/NileSpice.Infrastructure` | The database, Identity accounts, Google, email, photo files, the activity history |
 | `src/NileSpice.Web` | Pages, forms, both languages and the log files |

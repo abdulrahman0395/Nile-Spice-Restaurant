@@ -8,6 +8,7 @@ using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Dashboard;
 using NileSpice.Application.Menu;
 using NileSpice.Application.Reviews;
+using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Dishes;
 using NileSpice.Domain.Reviews;
 using NileSpice.Infrastructure.Activities;
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IDishRepository, DishRepository>();
         services.AddScoped<IRatingRepository, RatingRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
+        services.AddScoped<IPlaceRepository, PlaceRepository>();
         services.AddScoped<IMenuReader, MenuReader>();
         services.AddScoped<IReviewReader, ReviewReader>();
         services.AddScoped<DatabaseInitializer>();

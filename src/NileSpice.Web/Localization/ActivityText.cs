@@ -47,6 +47,9 @@ public static class ActivityText
         ActivityKind.EditLook => text["Editing the name and look"],
         ActivityKind.EditFooter => text["Editing the bottom of the pages"],
         ActivityKind.EditWords => text["Editing words"],
+        ActivityKind.AddPlace => text["Adding a table or room"],
+        ActivityKind.EditPlace => text["Editing a table or room"],
+        ActivityKind.DeletePlace => text["Removing a table or room"],
         ActivityKind.AccessDenied => text["Blocked page"],
         _ => entry.Kind.ToString()
     };

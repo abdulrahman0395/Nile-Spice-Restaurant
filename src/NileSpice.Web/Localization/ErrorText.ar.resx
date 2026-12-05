@@ -71,4 +71,10 @@
   <data name="line.too-many" xml:space="preserve"><value>أقصى حاجة ٤ أرقام</value></data>
   <data name="line.invalid" xml:space="preserve"><value>اكتب رقم تليفون مظبوط، زي 0237022421 أو 19019</value></data>
   <data name="credits.too-long" xml:space="preserve"><value>أقصى حاجة ٢٠ ألف حرف</value></data>
+  <data name="place.number.out-of-range" xml:space="preserve"><value>اختار رقم من 1 لـ 99</value></data>
+  <data name="place.table-seats.out-of-range" xml:space="preserve"><value>الترابيزة بيبقى فيها من 2 لـ 10 كراسي</value></data>
+  <data name="place.room-seats.out-of-range" xml:space="preserve"><value>أوضة العيلة بيبقى فيها من 4 لـ 20 كرسي</value></data>
+  <data name="place.table-number.taken" xml:space="preserve"><value>فيه ترابيزة تانية بالرقم ده</value></data>
+  <data name="place.room-number.taken" xml:space="preserve"><value>فيه أوضة تانية بالرقم ده</value></data>
+  <data name="place.not-found" xml:space="preserve"><value>الترابيزة أو الأوضة دي مش موجودة خلاص</value></data>
 </root>
