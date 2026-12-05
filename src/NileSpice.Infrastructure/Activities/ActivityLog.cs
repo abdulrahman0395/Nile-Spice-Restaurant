@@ -50,12 +50,14 @@ internal sealed class ActivityLog(IServiceScopeFactory scopes, IHttpContextAcces
     private static async Task<(int? UserId, string? Email)> FindPersonAsync(AppDbContext db, TrackedAction action)
     {
         var email = action.Email?.Trim();
-        if (action.UserId is null && email is null) return (null, null);
+        if (action.UserId is null && email is null && action.Phone is null) return (null, null);
 
         var normalized = email?.ToUpperInvariant();
         var people = action.UserId is { } id
             ? db.Users.Where(u => u.Id == id)
-            : db.Users.Where(u => u.NormalizedEmail == normalized);
+            : action.Phone is { } phone
+                ? db.Users.Where(u => u.PhoneNumber == phone)
+                : db.Users.Where(u => u.NormalizedEmail == normalized);
         var person = await people.Select(u => new { u.Id, u.Email }).FirstOrDefaultAsync();
         return (person?.Id ?? action.UserId, person?.Email ?? email);
     }

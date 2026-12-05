@@ -27,7 +27,7 @@ The people in these pictures are made up.
 | Employee | Their own profile, the staff home page and the team |
 | Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
 
-People sign in with an email and password, or with Google. Forgotten passwords are reset by email.
+People sign in with their email or mobile number and a password, or with Google. Forgotten passwords are reset by email.
 
 ### Editing the site
 
@@ -69,7 +69,7 @@ Photos are kept in `src/NileSpice.Web/App_Data/photos`, not in the database. Bac
 
 ### Mobile numbers
 
-They are optional, and nothing uses them yet. Egyptian mobile numbers can be typed in any common way. Numbers from other countries start with + and the country code. All are saved in one form, such as `+201012345678`. Only the person and admins see a number. The site doesn't check who owns it, and never writes it to the logs or the activity history.
+They are optional. People can sign in with theirs instead of their email, so no two accounts can have the same number. Egyptian mobile numbers can be typed in any common way. Numbers from other countries start with + and the country code. All are saved in one form, such as `+201012345678`. Only the person and admins see a number. The site doesn't check who owns it, and never writes it to the logs or the activity history.
 
 ## Run it on your computer
 

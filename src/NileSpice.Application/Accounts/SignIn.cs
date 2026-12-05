@@ -4,12 +4,16 @@ using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Common;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.Application.Accounts;
 
-public sealed record SignInCommand(string Email, string Password, bool Remember) : ICommand, ITracked
+/// <param name="Login">An email or a mobile number.</param>
+public sealed record SignInCommand(string Login, string Password, bool Remember) : ICommand, ITracked
 {
-    public TrackedAction Describe(Result result) => new(ActivityKind.SignIn, Email: Email, Method: SignInMethods.Password);
+    public TrackedAction Describe(Result result) => PhoneNumber.Normalize(Login) is { } phone
+        ? new(ActivityKind.SignIn, Phone: phone, Method: SignInMethods.Password)
+        : new(ActivityKind.SignIn, Email: Login, Method: SignInMethods.Password);
 }
 
 public sealed record SignOutCommand : ICommand, ITracked
@@ -21,7 +25,7 @@ internal sealed class SignInValidator : AbstractValidator<SignInCommand>
 {
     public SignInValidator()
     {
-        RuleFor(c => c.Email).NotEmpty().WithErrorCode("account.email.required");
+        RuleFor(c => c.Login).NotEmpty().WithErrorCode("account.login.required");
         RuleFor(c => c.Password).NotEmpty().WithErrorCode("account.password.required");
     }
 }
@@ -29,7 +33,7 @@ internal sealed class SignInValidator : AbstractValidator<SignInCommand>
 internal sealed class SignInHandler(ISignInService signIn) : IRequestHandler<SignInCommand, Result>
 {
     public async Task<Result> Handle(SignInCommand request, CancellationToken cancellationToken) =>
-        await signIn.SignInAsync(request.Email, request.Password, request.Remember, cancellationToken) switch
+        await signIn.SignInAsync(request.Login, request.Password, request.Remember, cancellationToken) switch
         {
             SignInOutcome.SignedIn => Result.Success(),
             SignInOutcome.LockedOut => Result.Failure(AccountErrors.LockedOut),

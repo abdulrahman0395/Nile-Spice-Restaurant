@@ -109,7 +109,7 @@ public partial class LanguageTests(Site site)
         Assert.All(page.Errors, e => Assert.DoesNotMatch("[A-Za-z]", e));
 
         var failed = await site.Open("ar").SignIn(Site.Admin, "wrong-password");
-        Assert.Equal(["الإيميل أو الباسورد غلط."], failed.Errors);
+        Assert.Equal(["الإيميل أو رقم الموبايل أو الباسورد غلط."], failed.Errors);
     }
 
     [Fact]

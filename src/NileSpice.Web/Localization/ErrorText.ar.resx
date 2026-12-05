@@ -21,6 +21,7 @@
   <data name="photo.too-many-pixels" xml:space="preserve"><value>أبعاد الصورة دي كبيرة أوي. اختار صورة أصغر.</value></data>
   <data name="photo.unreadable" xml:space="preserve"><value>الملف ده مش صورة نعرف نفتحها. استخدم صورة JPG أو PNG أو WebP.</value></data>
   <data name="person.phone.invalid" xml:space="preserve"><value>اكتب رقم موبايل زي 01012345678، أو ابدأ بعلامة + وكود البلد</value></data>
+  <data name="person.phone.taken" xml:space="preserve"><value>رقم الموبايل ده ليه حساب قبل كده</value></data>
   <data name="rating.range" xml:space="preserve"><value>اختار من نجمة لـ ٥ نجوم.</value></data>
   <data name="rating.comment.too-long" xml:space="preserve"><value>أقصى حاجة ٥٠٠ حرف</value></data>
   <data name="dish.not-found" xml:space="preserve"><value>الطبق ده مش موجود.</value></data>
@@ -31,6 +32,7 @@
   <data name="person.birth-date.range" xml:space="preserve"><value>تاريخ الميلاد ده مش مظبوط</value></data>
   <data name="employee.not-found" xml:space="preserve"><value>الموظف ده مش موجود.</value></data>
   <data name="account.not-found" xml:space="preserve"><value>الحساب ده مش موجود.</value></data>
+  <data name="account.login.required" xml:space="preserve"><value>اكتب الإيميل أو رقم الموبايل</value></data>
   <data name="account.email.required" xml:space="preserve"><value>اكتب الإيميل</value></data>
   <data name="account.email.invalid" xml:space="preserve"><value>اكتب إيميل مظبوط</value></data>
   <data name="account.email.taken" xml:space="preserve"><value>الإيميل ده ليه حساب قبل كده</value></data>
@@ -38,7 +40,7 @@
   <data name="account.password.short" xml:space="preserve"><value>أقل حاجة ٨ حروف</value></data>
   <data name="account.password.long" xml:space="preserve"><value>أقصى حاجة ١٢٨ حرف</value></data>
   <data name="account.password.wrong" xml:space="preserve"><value>ده مش الباسورد الحالي بتاعك</value></data>
-  <data name="account.sign-in.failed" xml:space="preserve"><value>الإيميل أو الباسورد غلط.</value></data>
+  <data name="account.sign-in.failed" xml:space="preserve"><value>الإيميل أو رقم الموبايل أو الباسورد غلط.</value></data>
   <data name="account.locked" xml:space="preserve"><value>جرّبت غلط كتير. استنى ١٠ دقايق وجرّب تاني.</value></data>
   <data name="account.reset.invalid" xml:space="preserve"><value>اللينك ده قديم أو اتستخدم قبل كده. اطلب لينك جديد من تحت.</value></data>
   <data name="account.external.failed" xml:space="preserve"><value>تسجيل الدخول ماكملش. جرّب تاني.</value></data>

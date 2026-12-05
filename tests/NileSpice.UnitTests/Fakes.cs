@@ -24,7 +24,7 @@ internal sealed class FakeSignIn : ISignInService
 
     public Task<bool> IsSessionGoodAsync(CancellationToken cancellationToken) => Task.FromResult(!SessionEnded);
 
-    public Task<SignInOutcome> SignInAsync(string email, string password, bool remember, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<SignInOutcome> SignInAsync(string login, string password, bool remember, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task SignInAsync(int userId, CancellationToken cancellationToken) => throw new NotSupportedException();
 

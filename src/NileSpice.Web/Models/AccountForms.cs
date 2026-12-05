@@ -6,9 +6,8 @@ namespace NileSpice.Web.Models;
 
 public sealed class SignInForm
 {
-    [Required(ErrorMessage = "Enter your email")]
-    [EmailAddress(ErrorMessage = "Enter a valid email")]
-    public string Email { get; set; } = "";
+    [Required(ErrorMessage = "Enter your email or mobile number")]
+    public string Login { get; set; } = "";
 
     [Required(ErrorMessage = "Enter your password")]
     [DataType(DataType.Password)]

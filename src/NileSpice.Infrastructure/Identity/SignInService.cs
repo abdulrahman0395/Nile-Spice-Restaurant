@@ -1,13 +1,17 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using NileSpice.Application.Abstractions.Identity;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.Infrastructure.Identity;
 
 internal sealed class SignInService(SignInManager<ApplicationUser> signIn, UserManager<ApplicationUser> users) : ISignInService
 {
-    public async Task<SignInOutcome> SignInAsync(string email, string password, bool remember, CancellationToken cancellationToken)
+    public async Task<SignInOutcome> SignInAsync(string login, string password, bool remember, CancellationToken cancellationToken)
     {
-        var user = await users.FindByNameAsync(email.Trim());
+        var user = PhoneNumber.Normalize(login) is { } phone
+            ? await users.Users.FirstOrDefaultAsync(u => u.PhoneNumber == phone, cancellationToken)
+            : await users.FindByNameAsync(login.Trim());
         if (user is null) return SignInOutcome.WrongDetails;
 
         var result = await signIn.PasswordSignInAsync(user, password, remember, lockoutOnFailure: true);

@@ -48,9 +48,10 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         var id = await IdOf(email);
 
         // Someone who joined with Google has no date of birth, and that's fine.
-        Assert.Equal($"/dashboard/users/{id}", (await admin.Fill($"/dashboard/users/{id}/edit", ("FullName", "Hana T."), ("Email", other), ("BirthDate", ""), ("Phone", "01012345678"))).Location);
+        var phone = Site.NewPhone();
+        Assert.Equal($"/dashboard/users/{id}", (await admin.Fill($"/dashboard/users/{id}/edit", ("FullName", "Hana T."), ("Email", other), ("BirthDate", ""), ("Phone", phone))).Location);
         var person = await site.Db(db => db.Users.SingleAsync(u => u.Id == id));
-        Assert.Equal(("Hana T.", other, null, "+201012345678"), (person.FullName, person.Email, person.BirthDate, person.PhoneNumber));
+        Assert.Equal(("Hana T.", other, null, "+2" + phone), (person.FullName, person.Email, person.BirthDate, person.PhoneNumber));
         await site.OpenAs(other, Password);
 
         await admin.Fill($"/dashboard/users/{id}/edit", ("NewPassword", "another horse"));
@@ -295,7 +296,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         var left = await site.Db(db => db.Ratings.SingleAsync());
         Assert.Equal((dish, null, 5), (left.DishId, left.UserId, left.Stars));
         await site.Db(db => db.Ratings.ExecuteDeleteAsync());
-        Assert.Equal(["The email or password is wrong."], (await site.Open().SignIn(email, Password)).Errors);
+        Assert.Equal(["The email, mobile number or password is wrong."], (await site.Open().SignIn(email, Password)).Errors);
         Assert.Equal(404, (await admin.Send("/staff", $"/dashboard/users/{id}/delete")).Code);
     }
 

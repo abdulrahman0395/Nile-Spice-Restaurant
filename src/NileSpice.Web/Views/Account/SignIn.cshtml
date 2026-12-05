@@ -10,9 +10,9 @@
             <partial name="_FormErrors" />
             <input type="hidden" asp-for="ReturnUrl">
             <div class="field">
-                <label asp-for="Email">@L["Email"]</label>
-                <input asp-for="Email" autocomplete="email" dir="ltr">
-                <span asp-validation-for="Email" class="field__error"></span>
+                <label asp-for="Login">@L["Email or mobile number"]</label>
+                <input asp-for="Login" autocomplete="username" dir="ltr">
+                <span asp-validation-for="Login" class="field__error"></span>
             </div>
             <div class="field">
                 <label asp-for="Password">@L["Password"]</label>

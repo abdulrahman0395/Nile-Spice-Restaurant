@@ -46,7 +46,7 @@ public sealed class AccountController(
     {
         if (!ModelState.IsValid) return View(form);
 
-        var result = await Sender.Send(new SignInCommand(form.Email, form.Password, form.Remember), cancellationToken);
+        var result = await Sender.Send(new SignInCommand(form.Login, form.Password, form.Remember), cancellationToken);
         if (result.IsSuccess) return RedirectToLocal(form.ReturnUrl, "/account/start");
 
         AddErrors(result);

@@ -143,7 +143,7 @@ public class AccessTests(Site site)
     [Fact]
     public async Task A_form_without_its_secret_token_is_refused()
     {
-        var page = await site.Open().SendRaw("/account/sign-in", ("Email", Site.Admin), ("Password", Site.AdminPassword));
+        var page = await site.Open().SendRaw("/account/sign-in", ("Login", Site.Admin), ("Password", Site.AdminPassword));
 
         Assert.Equal(400, page.Code);
         Assert.Equal("That didn't work", page.Heading);

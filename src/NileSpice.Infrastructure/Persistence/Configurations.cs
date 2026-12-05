@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Dishes;
 using NileSpice.Domain.Reviews;
+using NileSpice.Domain.Users;
 using NileSpice.Application.Site;
 using NileSpice.Infrastructure.Identity;
 using NileSpice.Infrastructure.Site;
@@ -64,6 +65,10 @@ internal sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Ap
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
         builder.Property(u => u.FullName).HasMaxLength(256);
+
+        // People sign in with it, so no two accounts can share one.
+        builder.Property(u => u.PhoneNumber).HasMaxLength(PhoneNumber.MaxLength);
+        builder.HasIndex(u => u.PhoneNumber).IsUnique().HasFilter("[PhoneNumber] IS NOT NULL");
 
         // Saving a user never changes these two. The database sets the first; the activity log sets the second.
         builder.Property(u => u.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()").Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);

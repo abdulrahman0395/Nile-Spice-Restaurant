@@ -107,6 +107,20 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
             await db.Database.ExecuteSqlRawAsync("UPDATE TOP (1) Activities SET Kind = 'CommentOnDish' WHERE Kind = 'SignIn'");
             await migrator.MigrateAsync();
             Assert.Equal(1, await db.Activities.CountAsync(a => a.Kind == ActivityKind.RateDish));
+
+            // Accounts could share a mobile number before people signed in with it. The oldest account keeps it.
+            await migrator.MigrateAsync("CommentsAreRatings");
+            await db.Database.ExecuteSqlRawAsync(
+                "UPDATE AspNetUsers SET PhoneNumber = IIF(Id = 7, '+201000000002', '+201000000001'), PhoneNumberConfirmed = 1");
+            await migrator.MigrateAsync();
+            var phones = await db.Users.AsNoTracking().OrderBy(u => u.Id).Select(u => new { u.PhoneNumber, u.PhoneNumberConfirmed }).ToListAsync();
+            Assert.Equal(
+                [("+201000000001", true), ("+201000000002", true), (null, false), (null, false)],
+                phones.Select(p => (p.PhoneNumber, p.PhoneNumberConfirmed)));
+
+            // And the update can be undone.
+            await migrator.MigrateAsync("CommentsAreRatings");
+            await migrator.MigrateAsync();
             return 0;
         });
 

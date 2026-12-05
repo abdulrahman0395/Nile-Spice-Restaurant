@@ -40,6 +40,7 @@ internal static class IdentityMapping
         nameof(IdentityErrorDescriber.PasswordMismatch) => AccountErrors.CurrentPasswordWrong,
         nameof(IdentityErrorDescriber.InvalidToken) => AccountErrors.ResetLinkInvalid,
         nameof(IdentityErrorDescriber.LoginAlreadyAssociated) => AccountErrors.ExternalTaken,
+        UniquePhoneValidator.Code => AccountErrors.PhoneTaken,
         _ => AccountErrors.Unknown
     };
 }

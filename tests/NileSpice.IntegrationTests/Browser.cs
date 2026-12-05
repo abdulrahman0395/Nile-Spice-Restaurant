@@ -112,8 +112,9 @@ public sealed class Browser
     public async Task<Page> SendRaw(string action, params (string Name, string Value)[] fields) =>
         await Read(await _client.PostAsync(action, Form(fields)));
 
-    public Task<Page> SignIn(string email, string password, string returnUrl = "") =>
-        Send("/account/sign-in", ("Email", email), ("Password", password), ("ReturnUrl", returnUrl));
+    /// <param name="login">An email or a mobile number.</param>
+    public Task<Page> SignIn(string login, string password, string returnUrl = "") =>
+        Send("/account/sign-in", ("Login", login), ("Password", password), ("ReturnUrl", returnUrl));
 
     public Task<Page> Register(string email, params (string Name, string Value)[] extra) => Send("/account/register",
     [

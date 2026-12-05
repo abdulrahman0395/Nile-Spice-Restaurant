@@ -100,7 +100,7 @@ public class AccountTests(Site site)
         var unknown = await site.Open().SignIn(NewEmail(), "wrong-password");
 
         // The same answer for both, so nobody can find out which emails have accounts.
-        Assert.Equal(["The email or password is wrong."], wrong.Errors);
+        Assert.Equal(["The email, mobile number or password is wrong."], wrong.Errors);
         Assert.Equal(wrong.Errors, unknown.Errors);
     }
 

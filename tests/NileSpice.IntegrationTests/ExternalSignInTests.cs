@@ -27,8 +27,9 @@ public class ExternalSignInTests(Site site)
         Assert.Equal(["Enter your date of birth"], missing.Errors);
         Assert.StartsWith("Enter a mobile number", Assert.Single((await Complete(browser, person.Email, phone: "nope")).Errors));
 
-        Assert.Equal("/menu", (await Complete(browser, person.Email, phone: "01012345678")).Location);
-        Assert.Equal("+201012345678", await site.Db(db => db.Users.Where(u => u.Email == person.Email).Select(u => u.PhoneNumber).SingleAsync()));
+        var phone = Site.NewPhone();
+        Assert.Equal("/menu", (await Complete(browser, person.Email, phone: phone)).Location);
+        Assert.Equal("+2" + phone, await site.Db(db => db.Users.Where(u => u.Email == person.Email).Select(u => u.PhoneNumber).SingleAsync()));
         Assert.Equal(["Customer"], await site.RolesOf(person.Email));
         Assert.Contains(person.Email, (await browser.Get("/account/profile")).Text);
 

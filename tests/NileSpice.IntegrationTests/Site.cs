@@ -128,6 +128,9 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
     public Task<string[]> History(string email) => Db(async db =>
         (await db.Activities.Where(a => a.Email == email).OrderBy(a => a.Id).ToListAsync()).Select(Describe).ToArray());
 
+    /// <summary>A mobile number such as 01012345678 that no other test uses, since no two accounts can share one.</summary>
+    public static string NewPhone(string network = "10") => $"0{network}{Random.Shared.Next(100_000_000):D8}";
+
     public static string Describe(ActivityEntry entry) => $"{entry.Kind} {(entry.Succeeded ? "ok" : entry.Reason)}";
 
     /// <summary>The tests share one site, so each removes the dishes it made.</summary>

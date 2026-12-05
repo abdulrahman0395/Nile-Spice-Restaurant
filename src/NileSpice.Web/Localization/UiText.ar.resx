@@ -136,6 +136,7 @@
   <data name="Full name" xml:space="preserve"><value>الاسم بالكامل</value></data>
   <data name="Name" xml:space="preserve"><value>الاسم</value></data>
   <data name="Email" xml:space="preserve"><value>الإيميل</value></data>
+  <data name="Email or mobile number" xml:space="preserve"><value>الإيميل أو رقم الموبايل</value></data>
   <data name="Date of birth" xml:space="preserve"><value>تاريخ الميلاد</value></data>
   <data name="Photo" xml:space="preserve"><value>الصورة</value></data>
   <data name="Photo (optional)" xml:space="preserve"><value>الصورة (اختياري)</value></data>
@@ -225,6 +226,7 @@
   <data name="Enter the price" xml:space="preserve"><value>اكتب السعر</value></data>
   <data name="Enter a price from {1} to {2}" xml:space="preserve"><value>اكتب سعر من {1} لـ {2}</value></data>
   <data name="Enter your email" xml:space="preserve"><value>اكتب الإيميل بتاعك</value></data>
+  <data name="Enter your email or mobile number" xml:space="preserve"><value>اكتب الإيميل أو رقم الموبايل بتاعك</value></data>
   <data name="Enter a valid email" xml:space="preserve"><value>اكتب إيميل مظبوط</value></data>
   <data name="Enter your password" xml:space="preserve"><value>اكتب الباسورد بتاعك</value></data>
   <data name="Enter your name" xml:space="preserve"><value>اكتب اسمك</value></data>

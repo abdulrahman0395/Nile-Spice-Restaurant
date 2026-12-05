@@ -5,6 +5,9 @@ namespace NileSpice.Domain.Users;
 /// <summary>Every number is kept in one form, such as +201012345678, however it was typed.</summary>
 public static class PhoneNumber
 {
+    /// <summary>A + and at most 15 digits.</summary>
+    public const int MaxLength = 16;
+
     private const string Egypt = "20";
     private const string Separators = " -().\u00A0";
 

@@ -21,6 +21,7 @@
   <data name="photo.too-many-pixels" xml:space="preserve"><value>This photo is too large. Choose a smaller one.</value></data>
   <data name="photo.unreadable" xml:space="preserve"><value>This file isn't a photo we can open. Use a JPG, PNG or WebP photo.</value></data>
   <data name="person.phone.invalid" xml:space="preserve"><value>Enter a mobile number like 01012345678, or start with + and the country code</value></data>
+  <data name="person.phone.taken" xml:space="preserve"><value>This mobile number already has an account</value></data>
   <data name="rating.range" xml:space="preserve"><value>Choose from 1 to 5 stars.</value></data>
   <data name="rating.comment.too-long" xml:space="preserve"><value>Use at most 500 characters</value></data>
   <data name="dish.not-found" xml:space="preserve"><value>This dish was not found.</value></data>
@@ -31,6 +32,7 @@
   <data name="person.birth-date.range" xml:space="preserve"><value>This date of birth can't be right</value></data>
   <data name="employee.not-found" xml:space="preserve"><value>This employee was not found.</value></data>
   <data name="account.not-found" xml:space="preserve"><value>This account was not found.</value></data>
+  <data name="account.login.required" xml:space="preserve"><value>Enter an email or mobile number</value></data>
   <data name="account.email.required" xml:space="preserve"><value>Enter an email</value></data>
   <data name="account.email.invalid" xml:space="preserve"><value>Enter a valid email</value></data>
   <data name="account.email.taken" xml:space="preserve"><value>This email already has an account</value></data>
@@ -38,7 +40,7 @@
   <data name="account.password.short" xml:space="preserve"><value>Use at least 8 characters</value></data>
   <data name="account.password.long" xml:space="preserve"><value>Use at most 128 characters</value></data>
   <data name="account.password.wrong" xml:space="preserve"><value>This is not your current password</value></data>
-  <data name="account.sign-in.failed" xml:space="preserve"><value>The email or password is wrong.</value></data>
+  <data name="account.sign-in.failed" xml:space="preserve"><value>The email, mobile number or password is wrong.</value></data>
   <data name="account.locked" xml:space="preserve"><value>Too many wrong tries. Wait 10 minutes, then try again.</value></data>
   <data name="account.reset.invalid" xml:space="preserve"><value>This link is too old or was already used. Get a new one below.</value></data>
   <data name="account.external.failed" xml:space="preserve"><value>That sign-in didn't finish. Try again.</value></data>

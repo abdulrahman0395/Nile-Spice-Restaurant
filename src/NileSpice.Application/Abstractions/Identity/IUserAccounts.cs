@@ -44,7 +44,8 @@ public interface IUserAccounts
 
 public interface ISignInService
 {
-    Task<SignInOutcome> SignInAsync(string email, string password, bool remember, CancellationToken cancellationToken);
+    /// <summary>Signs in with an email or a mobile number, and the password.</summary>
+    Task<SignInOutcome> SignInAsync(string login, string password, bool remember, CancellationToken cancellationToken);
 
     Task SignInAsync(int userId, CancellationToken cancellationToken);
 

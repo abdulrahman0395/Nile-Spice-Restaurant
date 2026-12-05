@@ -169,7 +169,7 @@ public class PhotoTests(Site site)
         Assert.Equal((false, true), (site.HasPhoto(first!), site.HasPhoto(second!)));
 
         // Saving a mobile number leaves the photo alone.
-        await browser.Send("/account/phone", ("Phone", "01012345678"));
+        await browser.Send("/account/phone", ("Phone", Site.NewPhone()));
         Assert.Equal(second, await PhotoOf(email));
 
         // Sending nothing doesn't delete it.
@@ -326,7 +326,7 @@ public class PhotoTests(Site site)
         await browser.Register(email);
         await browser.SendOwnPhoto(Photo);
         await browser.SendOwnPhoto([1, 2, 3]);
-        await browser.Send("/account/phone", ("Phone", "01012345678"));
+        await browser.Send("/account/phone", ("Phone", Site.NewPhone()));
         await browser.Press("/account/profile", "Delete photo");
 
         Assert.Equal(["SignUp ok", "EditProfile ok", "EditProfile photo.unreadable", "EditProfile ok", "EditProfile ok"], await site.History(email));

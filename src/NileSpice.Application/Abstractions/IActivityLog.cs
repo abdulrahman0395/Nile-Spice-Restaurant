@@ -3,8 +3,12 @@ using NileSpice.Domain.Common;
 
 namespace NileSpice.Application.Abstractions;
 
-/// <summary>What someone did. With only an email or only a user id, the log finds the other one.</summary>
-public sealed record TrackedAction(ActivityKind Kind, int? UserId = null, string? Email = null, string? Method = null, string? Subject = null);
+/// <summary>
+/// What someone did. With only an email, a mobile number or a user id, the log finds the account.
+/// The mobile number is never saved: numbers stay out of the history.
+/// </summary>
+public sealed record TrackedAction(
+    ActivityKind Kind, int? UserId = null, string? Email = null, string? Method = null, string? Subject = null, string? Phone = null);
 
 public interface IActivityLog
 {
