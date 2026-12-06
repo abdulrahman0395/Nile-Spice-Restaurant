@@ -169,6 +169,10 @@ public class RoleTests(Site site) : IClassFixture<Site>
             (await chef.Send("/menu/add", ("NameEn", "Outside dish"), ("IngredientsEn", "x"), ("Price", "75"), ("CourseId", "2"), ("Photo", "https://example.com/x.jpg"))).Errors);
         Assert.Contains("A path on this site, such as", (await chef.Get($"/menu/{dish.Id}/edit")).Text);
 
+        // Nor through a path a browser would read as another site.
+        Assert.Equal(["Enter a web address that starts with https://, or a path that starts with /"], (await EditDish(chef, dish.Id, "Koshari again", dish.Price, "/\t/example.com/x.jpg")).Errors);
+        Assert.Equal("https://example.com/koshari.jpg", await site.Db(db => db.Dishes.Where(d => d.Id == dish.Id).Select(d => d.Photo).SingleAsync()));
+
         // Deleting takes the ratings too, so it's not theirs either.
         Assert.Empty((await chef.Get("/menu")).Html.QuerySelectorAll("form[action$='/delete']"));
         Assert.StartsWith("/account/denied", (await chef.Send("/menu", $"/menu/{dish.Id}/delete")).Location);

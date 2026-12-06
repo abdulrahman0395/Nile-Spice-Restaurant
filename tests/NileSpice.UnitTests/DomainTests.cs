@@ -135,7 +135,27 @@ public class DomainTests
     [InlineData("javascript:alert(1)", false)]
     [InlineData("data:text/html,hi", false)]
     [InlineData("img/a.jpg", false)]
+    [InlineData("  /img/a.jpg  ", true)]
+    // Browsers drop tabs and line breaks and read a backslash as a slash, so these would load from evil.com.
+    [InlineData("/\t/evil.com/a.jpg", false)]
+    [InlineData("/\n/evil.com/a.jpg", false)]
+    [InlineData("/\r\n/evil.com/a.jpg", false)]
+    [InlineData("/\t\\evil.com/a.jpg", false)]
+    [InlineData("/img\\a.jpg", false)]
+    [InlineData("/img/a b.jpg", false)]
     public void Photo_links_are_checked(string link, bool valid) => Assert.Equal(valid, PhotoLink.IsValid(link));
+
+    [Theory]
+    [InlineData("https://example.com/a.jpg", true)]
+    [InlineData("HTTP://EXAMPLE.COM/a.jpg", true)]
+    [InlineData(" https://example.com/a.jpg ", true)]
+    [InlineData("/img/a.jpg", false)]
+    [InlineData("data:image/png;base64,AAAA", false)]
+    [InlineData("/\t/evil.com/a.jpg", false)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Only_web_addresses_are_photos_from_elsewhere(string? link, bool elsewhere) => Assert.Equal(elsewhere, PhotoLink.IsElsewhere(link));
 
     [Theory]
     [InlineData("01012345678", "+201012345678")]
