@@ -64,6 +64,18 @@ public partial class LanguageTests
     public void English_counts_use_the_right_plural(int count, string expected) =>
         Assert.Equal(expected, In("en", () => English().Count("dish", count)));
 
+    [Theory]
+    [InlineData(60, "1 hour", "ساعة")]
+    [InlineData(90, "1½ hours", "ساعة ونص")]
+    [InlineData(120, "2 hours", "ساعتين")]
+    [InlineData(150, "2½ hours", "ساعتين ونص")]
+    [InlineData(180, "3 hours", "٣ ساعات")]
+    [InlineData(630, "10½ hours", "١٠ ساعات ونص")]
+    [InlineData(660, "11 hours", "١١ ساعة")]
+    [InlineData(810, "13½ hours", "١٣ ساعة ونص")]
+    public void Stays_are_said_in_hours_and_halves(int minutes, string english, string arabic) =>
+        Assert.Equal((english, arabic), (In("en", () => English().Length(minutes)), In("ar", () => Arabic().Length(minutes))));
+
     [Fact]
     public void Each_language_writes_numbers_its_own_way()
     {

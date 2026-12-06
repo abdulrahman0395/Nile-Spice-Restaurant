@@ -4,14 +4,13 @@ using NileSpice.Domain.Common;
 namespace NileSpice.Domain.Bookings;
 
 /// <summary>
-/// A customer's table, family room, or tables pushed together, from one time to another. Cancelling keeps it, so the
-/// restaurant can see what happened. It goes when the customer's account is deleted.
+/// A customer's table, family room, tables pushed together or family rooms together, from one time to another. Cancelling
+/// keeps it, so the restaurant can see what happened, and so does nobody coming. It goes when the customer's account is deleted.
 /// </summary>
 public sealed class Booking
 {
     public const int CodeLength = 8;
     public const int MinGuests = 1;
-    public const int MaxGuests = 20;
     public const int MaxNoteLength = 300;
 
     /// <summary>How many bookings a customer can have coming up at once.</summary>
@@ -19,6 +18,12 @@ public sealed class Booking
 
     /// <summary>Guests who come early can be let in from this many minutes before their time.</summary>
     public const int EarlyArrival = 60;
+
+    /// <summary>
+    /// If nobody has come this many minutes after the start, the booking cancels itself and its places are free again. Guests
+    /// who come late still leave at the time they booked until.
+    /// </summary>
+    public const int NoShowAfter = 30;
 
     // No 0, O, 1 or I, so a code read out on the phone can't be mistaken.
     private const string CodeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -52,15 +57,24 @@ public sealed class Booking
     /// <summary>When the staff let the guests in.</summary>
     public DateTimeOffset? ArrivedAt { get; private set; }
 
+    /// <summary>When the booking cancels itself if nobody has come.</summary>
+    public DateTimeOffset NoShowAt => StartsAt.AddMinutes(NoShowAfter);
+
     public IReadOnlyList<BookedPlace> Places => _places;
 
     public static string NewCode() => RandomNumberGenerator.GetString(CodeLetters, CodeLength);
 
-    /// <summary>The guests and the note. Whether the places and the time are free is the <see cref="Floor"/>'s call.</summary>
+    /// <summary>Nobody came by <see cref="NoShowAt"/>. Nothing is saved then: the booking counts as cancelled from that moment.</summary>
+    public bool NobodyCame(DateTimeOffset now) => CancelledAt is null && ArrivedAt is null && now >= NoShowAt;
+
+    /// <summary>
+    /// The guests and the note. How many the site books, and whether the places and the time are free, is the
+    /// <see cref="Floor"/>'s call.
+    /// </summary>
     public static Result Check(int guests, string? note)
     {
         List<Error> errors = [];
-        if (guests is < MinGuests or > MaxGuests) errors.Add(BookingErrors.GuestsOutOfRange);
+        if (guests < MinGuests) errors.Add(BookingErrors.GuestsOutOfRange);
         if (FreeText.Clean(note)?.Length > MaxNoteLength) errors.Add(BookingErrors.NoteTooLong);
         return errors.Count > 0 ? Result.Failure(errors) : Result.Success();
     }
@@ -87,23 +101,25 @@ public sealed class Booking
         return booking;
     }
 
-    /// <summary>Customers can cancel until it starts. Staff can until it ends, for guests who call to say they can't come.</summary>
+    /// <summary>
+    /// Customers can cancel until it starts. Staff can until it cancels itself, for guests who call to say they can't come.
+    /// </summary>
     public Result Cancel(DateTimeOffset at, bool byStaff)
     {
-        if (CancelledAt is not null) return Result.Failure(BookingErrors.AlreadyCancelled);
-        if (ArrivedAt is not null || at >= (byStaff ? EndsAt : StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
+        if (CancelledAt is not null || NobodyCame(at)) return Result.Failure(BookingErrors.AlreadyCancelled);
+        if (ArrivedAt is not null || (!byStaff && at >= StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
 
         CancelledAt = at;
         return Result.Success();
     }
 
-    /// <summary>The staff let the guests in, from an hour before their time until it ends.</summary>
+    /// <summary>The staff let the guests in, from an hour before their time until half an hour after it.</summary>
     public Result MarkArrived(DateTimeOffset at)
     {
         if (CancelledAt is not null) return Result.Failure(BookingErrors.ArrivedButCancelled);
         if (ArrivedAt is not null) return Result.Failure(BookingErrors.AlreadyArrived);
         if (at < StartsAt.AddMinutes(-EarlyArrival)) return Result.Failure(BookingErrors.TooEarlyToArrive);
-        if (at >= EndsAt) return Result.Failure(BookingErrors.ArrivedTooLate);
+        if (at >= NoShowAt) return Result.Failure(BookingErrors.NobodyCame);
 
         ArrivedAt = at;
         return Result.Success();

@@ -25,7 +25,7 @@
             <dt>@L["Time"]</dt>
             <dd>@L.Span(F, booking)</dd>
             <dt>@L["Stay"]</dt>
-            <dd>@L.Length(F, booking.Minutes)</dd>
+            <dd>@F.Length(booking.Minutes)</dd>
             <dt>@L["Guests"]</dt>
             <dd>@F.Count("person", booking.Guests)</dd>
             @if (isStaff)
@@ -58,6 +58,10 @@
         @if (showCode)
         {
             <p class="muted">@L["Show this ticket at the door."]</p>
+        }
+        @if (booking.IsWaiting(now))
+        {
+            <p class="ticket__late muted">@L.LateRule(F, booking)</p>
         }
         @* A cancelled booking has no ticket, and nothing left to do. *@
         @if (!booking.IsCancelled)

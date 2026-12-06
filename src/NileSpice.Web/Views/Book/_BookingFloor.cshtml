@@ -10,6 +10,10 @@
     var isCustomer = User.IsInRole(Roles.Customer);
     var isStaff = User.Can(Permission.SeeStaffPages);
     var seated = 0;
+    var tablesOpen = floor.Places.Any(p => p.Place.Kind == PlaceKind.Table && p.State == PlaceState.Open);
+    var roomsOpen = floor.Places.Any(p => p.Place.Kind == PlaceKind.Room && p.State == PlaceState.Open);
+    // Places picked together are all tables or all family rooms.
+    var rooms = picked.Count > 0 && picked[0].Kind == PlaceKind.Room;
 }
 <section class="when" id="when" aria-labelledby="when-title">
     <h2 class="step-title" id="when-title"><span class="step-title__n" aria-hidden="true">@F.Number(1)</span>@L["When are you coming?"]</h2>
@@ -17,7 +21,8 @@
     <div class="pick-row">
         <span class="pick-row__label" id="guests-label">@L["How many are you?"]</span>
         <div class="guests-pick">
-            <div class="stepper" role="group" aria-labelledby="guests-label">
+            @* The number can be typed too. The form sends the other choices with it, so they stay. *@
+            <form class="stepper" role="group" aria-labelledby="guests-label" action="/book#when" method="get" data-swap>
                 @if (floor.Guests > Booking.MinGuests)
                 {
                     <a class="stepper__button" href="@Model.Link(guests: floor.Guests - 1)" data-swap data-key="fewer" aria-label="@L["One person fewer"]">&minus;</a>
@@ -26,8 +31,22 @@
                 {
                     <span class="stepper__button" aria-hidden="true">&minus;</span>
                 }
-                <output aria-live="polite">@F.Number(floor.Guests)</output>
-                @if (floor.Guests < Booking.MaxGuests)
+                @if (floor.Day is { } shownDay)
+                {
+                    <input type="hidden" name="day" value="@shownDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                }
+                @if (floor.Time is { } shownTime)
+                {
+                    <input type="hidden" name="time" value="@shownTime">
+                }
+                <input type="hidden" name="length" value="@floor.Length">
+                @foreach (var id in floor.Pick)
+                {
+                    <input type="hidden" name="pick" value="@id">
+                }
+                <input class="stepper__input" id="guests" name="guests" value="@F.Number(floor.Guests)" inputmode="numeric" autocomplete="off" maxlength="4"
+                       aria-labelledby="guests-label" aria-describedby="guests-hint" data-key="guests">
+                @if (floor.Guests < floor.MaxGuests)
                 {
                     <a class="stepper__button" href="@Model.Link(guests: floor.Guests + 1)" data-swap data-key="more" aria-label="@L["One person more"]">+</a>
                 }
@@ -35,8 +54,8 @@
                 {
                     <span class="stepper__button" aria-hidden="true">+</span>
                 }
-            </div>
-            <span class="field__hint">@L["More than {0}? Call us and we'll set it up.", F.Number(Booking.MaxGuests)]</span>
+            </form>
+            <span class="field__hint" id="guests-hint">@L["More than {0}? Call us and we'll set it up.", F.Number(floor.MaxGuests)]</span>
         </div>
     </div>
 
@@ -69,8 +88,8 @@
                 {
                     <span class="stepper__button" aria-hidden="true">&minus;</span>
                 }
-                <output aria-live="polite">@L.Length(F, floor.Length)</output>
-                @if (floor.Length < BookingTimes.MaxLength)
+                <output aria-live="polite">@F.Length(floor.Length)</output>
+                @if (floor.CanStayLonger)
                 {
                     <a class="stepper__button" href="@Model.Link(length: floor.Length + BookingTimes.Step)" data-swap data-key="longer" aria-label="@L["Half an hour more"]">+</a>
                 }
@@ -85,7 +104,7 @@
             <span class="pick-row__label" id="time-label">@L["Time"]</span>
             @if (floor.Times.Count == 0)
             {
-                <p class="muted">@L["No time is left that day for {0}. Pick a shorter stay or another day.", L.Length(F, floor.Length)]</p>
+                <p class="muted">@L["No time is left that day for {0}. Pick a shorter stay or another day.", F.Length(floor.Length)]</p>
             }
             else
             {
@@ -111,7 +130,7 @@
 <div class="booking__body">
     <section class="floor" id="floor" aria-labelledby="floor-title">
         <div class="floor__head">
-            <h2 class="step-title" id="floor-title"><span class="step-title__n" aria-hidden="true">@F.Number(2)</span>@(floor.Combining && floor.CanBook ? L["Pick tables to push together"] : L["Pick your table"])</h2>
+            <h2 class="step-title" id="floor-title"><span class="step-title__n" aria-hidden="true">@F.Number(2)</span>@(!floor.Combining || !floor.CanBook ? L["Pick your table"] : !roomsOpen ? L["Pick tables to push together"] : !tablesOpen ? L["Pick family rooms"] : L["Pick tables or family rooms"])</h2>
             <ul class="key">
                 @foreach (var (css, words) in new[] { ("free", L["Free"]), ("picked", L["Your choice"]), ("taken", L["Booked, with when it's free"]), ("big", L["Kept for bigger groups"]), ("small", L["Too small for {0}", guests]) })
                 {
@@ -128,7 +147,9 @@
         }
         else if (floor.Combining)
         {
-            <p class="booking__say">@L["No single table or room is free for {0} then, so pick tables and we'll push them together.", guests]</p>
+            <p class="booking__say">@(!roomsOpen ? L["No single table or room is free for {0} then, so pick tables and we'll push them together.", guests]
+                : !tablesOpen ? L["No single table or room is free for {0} then, so pick family rooms that seat you all.", guests]
+                : L["No single table or room is free for {0} then. Pick tables and we'll push them together, or pick family rooms that seat you all.", guests])</p>
         }
         <div class="floor__scroll" dir="ltr">
             <svg class="floor__map" viewBox="0 0 @FloorPlan.Width @FloorPlan.Height" role="group" aria-labelledby="floor-title">
@@ -191,7 +212,7 @@
     </section>
 
     <aside class="ticket" id="ticket" aria-labelledby="ticket-title" tabindex="-1">
-        <h2 class="step-title" id="ticket-title"><span class="step-title__n" aria-hidden="true">@F.Number(3)</span>@(picked.Count > 1 ? L["Your tables"] : L["Your table"])</h2>
+        <h2 class="step-title" id="ticket-title"><span class="step-title__n" aria-hidden="true">@F.Number(3)</span>@(picked.Count > 1 ? (rooms ? L["Your rooms"] : L["Your tables"]) : L["Your table"])</h2>
         @if (Model.Problem is not null)
         {
             <p class="ticket__problem" role="alert">@Model.Problem</p>
@@ -202,7 +223,10 @@
         }
         else if (picked.Count == 0)
         {
-            <p class="muted">@(floor.Combining ? L["Pick the tables on the map that seat {0} together.", guests] : L["Pick a table on the map. The white ones are free and right for {0}. A booked one says when it's free.", guests])</p>
+            <p class="muted">@(!floor.Combining ? L["Pick a table on the map. The white ones are free and right for {0}. A booked one says when it's free.", guests]
+                : !roomsOpen ? L["Pick the tables on the map that seat {0} together.", guests]
+                : !tablesOpen ? L["Pick the family rooms on the map that seat {0} together.", guests]
+                : L["Pick the tables or the family rooms on the map that seat {0} together.", guests])</p>
         }
         else
         {
@@ -216,10 +240,12 @@
                 <dt>@L["Guests"]</dt>
                 <dd>@guests</dd>
             </dl>
+            <p class="ticket__late muted">@L.LateRule(F, chosenTime + Booking.NoShowAfter, chosenTime + floor.Length)</p>
             <div class="ticket__tear" aria-hidden="true"></div>
             @if (!floor.Ready)
             {
-                <p class="ticket__notice">@L["{0} so far. Pick more tables until there's room for {1}.", F.Count("seat", floor.PickedSeats), guests]</p>
+                <p class="ticket__notice">@(rooms ? L["{0} so far. Pick more rooms until they seat {1}.", F.Count("seat", floor.PickedSeats), guests]
+                    : L["{0} so far. Pick more tables until there's room for {1}.", F.Count("seat", floor.PickedSeats), guests])</p>
             }
             else if (isCustomer)
             {
@@ -237,7 +263,7 @@
                         <textarea id="Note" name="Note" rows="3" maxlength="@Booking.MaxNoteLength" aria-describedby="note-hint" dir="auto">@Model.Note</textarea>
                         <p class="field__hint" id="note-hint">@L["A birthday, a high chair, a wheelchair."]</p>
                     </div>
-                    <button type="submit" class="btn btn--primary btn--wide">@(picked.Count > 1 ? L["Book these tables"] : picked[0].Kind == PlaceKind.Room ? L["Book this room"] : L["Book this table"])</button>
+                    <button type="submit" class="btn btn--primary btn--wide">@(picked.Count > 1 ? (rooms ? L["Book these rooms"] : L["Book these tables"]) : picked[0].Kind == PlaceKind.Room ? L["Book this room"] : L["Book this table"])</button>
                 </form>
             }
             else if (isStaff)
@@ -251,7 +277,7 @@
                 <a class="btn btn--primary btn--wide" href="/account/sign-in?returnUrl=@back">@L["Sign in to book"]</a>
                 <p class="ticket__new">@L["New here?"] <a class="link" href="/account/register?returnUrl=@back">@L["Create an account"]</a></p>
             }
-            <a class="ticket__again link" href="@Model.Link(pick: [], part: "floor")" data-swap data-key="unpick">@(picked.Count > 1 ? L["Pick other tables"] : L["Pick another table"])</a>
+            <a class="ticket__again link" href="@Model.Link(pick: [], part: "floor")" data-swap data-key="unpick">@(picked.Count > 1 ? (rooms ? L["Pick other rooms"] : L["Pick other tables"]) : L["Pick another table"])</a>
         }
     </aside>
 </div>

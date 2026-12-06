@@ -14,24 +14,39 @@ public sealed record BookingDto(
     string Code, DateTimeOffset StartsAt, DateTimeOffset EndsAt, int Guests, string? Note, IReadOnlyList<PlaceDto> Places,
     DateTimeOffset CreatedAt, DateTimeOffset? CancelledAt, DateTimeOffset? ArrivedAt, int CustomerId, string CustomerName, string? CustomerPhone)
 {
+    /// <summary>True as well when nobody came, so it cancelled itself. <see cref="CancelledAt"/> is then when that happened.</summary>
     public bool IsCancelled => CancelledAt is not null;
+
+    /// <summary>Nobody came by <see cref="NoShowAt"/>, so the booking cancelled itself.</summary>
+    public bool NobodyCame { get; init; }
 
     public bool HasArrived => ArrivedAt is not null;
 
     public int Minutes => (int)(EndsAt - StartsAt).TotalMinutes;
 
-    /// <summary>The same rule as <see cref="Booking.Cancel"/>: customers until it starts, admins until it ends, nobody once the guests are in.</summary>
-    public bool CanCancel(DateTimeOffset now, bool byStaff) => !IsCancelled && !HasArrived && now < (byStaff ? EndsAt : StartsAt);
+    /// <summary>The same as <see cref="Booking.NoShowAt"/>.</summary>
+    public DateTimeOffset NoShowAt => StartsAt.AddMinutes(Booking.NoShowAfter);
+
+    /// <summary>Still waiting for the guests, who can come until <see cref="NoShowAt"/>.</summary>
+    public bool IsWaiting(DateTimeOffset now) => !IsCancelled && !HasArrived && now < NoShowAt;
+
+    /// <summary>
+    /// The same rule as <see cref="Booking.Cancel"/>: customers until it starts, the staff until it cancels itself, nobody once
+    /// the guests are in.
+    /// </summary>
+    public bool CanCancel(DateTimeOffset now, bool byStaff) => IsWaiting(now) && (byStaff || now < StartsAt);
 
     /// <summary>The same rule as <see cref="Booking.MarkArrived"/>.</summary>
-    public bool CanMarkArrived(DateTimeOffset now) =>
-        !IsCancelled && !HasArrived && now >= StartsAt.AddMinutes(-Booking.EarlyArrival) && now < EndsAt;
+    public bool CanMarkArrived(DateTimeOffset now) => IsWaiting(now) && now >= StartsAt.AddMinutes(-Booking.EarlyArrival);
 
     /// <summary>How the history names it.</summary>
     public string EnglishName => $"{string.Join(" + ", Places.Select(p => p.EnglishName))} ({Code})";
 }
 
-/// <summary>Reads bookings with the names of their places and customers. Changes go through the repository instead.</summary>
+/// <summary>
+/// Reads bookings with the names of their places and customers. One nobody came to reads as cancelled. Changes go through the
+/// repository instead.
+/// </summary>
 public interface IBookingReader
 {
     Task<BookingDto?> FindAsync(string code, CancellationToken cancellationToken);
@@ -51,11 +66,13 @@ public sealed record PlaceOption(PlaceDto Place, PlaceState State, int? FreeAt);
 
 /// <summary>What a group can book on one day, for one length of time, at one start time.</summary>
 /// <param name="Day">Null when no day has a time left to book.</param>
+/// <param name="MaxGuests">The biggest group the site books.</param>
+/// <param name="CanStayLonger">True when the stay can be half an hour longer and still end by closing time.</param>
 /// <param name="Time">Null when the day has no time left for that length.</param>
 /// <param name="Pick">The places chosen so far that are still open to the group.</param>
 /// <param name="Ready">True when the pick can be booked as it is.</param>
 public sealed record BookingFloor(
-    IReadOnlyList<DateOnly> Days, DateOnly? Day, int Guests, int Length, IReadOnlyList<StartTime> Times, int? Time,
+    IReadOnlyList<DateOnly> Days, DateOnly? Day, int Guests, int MaxGuests, int Length, bool CanStayLonger, IReadOnlyList<StartTime> Times, int? Time,
     IReadOnlyList<PlaceOption> Places, bool Combining, bool CanBook, IReadOnlyList<int> Pick, bool Ready)
 {
     public int PickedSeats => Places.Where(p => Pick.Contains(p.Place.Id)).Sum(p => p.Place.Seats);
@@ -108,13 +125,16 @@ public sealed record ListDayBookingsQuery(DateOnly? Day) : IQuery<DayBookings>;
 internal static class FloorLoading
 {
     public static async Task<Floor> FloorAsync(
-        this IBookingRepository bookings, IEnumerable<Place> places, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+        this IBookingRepository bookings, IEnumerable<Place> places, DateTimeOffset from, DateTimeOffset to, DateTimeOffset now,
+        CancellationToken cancellationToken)
     {
-        var active = await bookings.ListActiveAsync(from, to, cancellationToken);
+        var active = await bookings.ListActiveAsync(from, to, now, cancellationToken);
         return new Floor(
-            [.. places.Select(p => new BookablePlace(p.Id, p.Kind, p.Seats))],
+            [.. places.Select(p => p.Bookable())],
             [.. active.SelectMany(b => b.Places.Select(p => new BusyPlace(p.PlaceId, b.StartsAt, b.EndsAt)))]);
     }
+
+    public static BookablePlace Bookable(this Place place) => new(place.Id, place.Kind, place.Seats);
 }
 
 internal sealed class GetBookingFloorHandler(IPlaceRepository places, IBookingRepository bookings, ISiteContent site, TimeProvider clock)
@@ -124,35 +144,46 @@ internal sealed class GetBookingFloorHandler(IPlaceRepository places, IBookingRe
     {
         var now = clock.GetUtcNow();
         var week = site.Current.Hours;
-        var guests = Math.Clamp(request.Guests ?? GetBookingFloorQuery.DefaultGuests, Booking.MinGuests, Booking.MaxGuests);
-        var length = request.Length is { } asked && BookingTimes.IsLength(asked) ? asked : BookingTimes.DefaultLength;
-        var days = BookingTimes.Days(week, now);
         var floorPlaces = await places.ListAsync(cancellationToken);
         var all = floorPlaces.Select(PlaceDto.From).ToList();
+        var maxGuests = Floor.MaxGuests([.. floorPlaces.Select(p => p.Bookable())]);
+        var guests = Math.Clamp(request.Guests ?? GetBookingFloorQuery.DefaultGuests, Booking.MinGuests, maxGuests);
+        var length = request.Length is { } asked && BookingTimes.IsLength(asked) ? asked : BookingTimes.DefaultLength;
+        var days = BookingTimes.Days(week, now);
 
         DateOnly? chosenDay = request.Day is { } asking && days.Contains(asking) ? asking : days.Count > 0 ? days[0] : null;
         var starts = chosenDay is { } d ? BookingTimes.StartsAfter(week, d, length, now) : [];
         if (chosenDay is not { } day || starts.Count == 0)
         {
             return new BookingFloor(
-                days, chosenDay, guests, length, [], null, [.. all.Select(p => new PlaceOption(p, PlaceState.Taken, null))], false, false, [], false);
+                days, chosenDay, guests, maxGuests, length, CanStayLonger: false, [], null,
+                [.. all.Select(p => new PlaceOption(p, PlaceState.Taken, null))], false, false, [], false);
         }
 
-        var floor = await bookings.FloorAsync(floorPlaces, CairoTime.At(day, starts[0]), CairoTime.At(day, starts[^1] + length), cancellationToken);
+        var floor = await bookings.FloorAsync(floorPlaces, CairoTime.At(day, starts[0]), CairoTime.At(day, starts[^1] + length), now, cancellationToken);
         var choices = starts.ToDictionary(start => start, start => floor.For(guests, CairoTime.At(day, start), CairoTime.At(day, start + length)));
         var times = starts.Select(start => new StartTime(start, !choices[start].CanBook)).ToList();
         var time = request.Time is { } t && choices.ContainsKey(t) ? t : (times.FirstOrDefault(s => !s.Full) ?? times[0]).Minutes;
         var choice = choices[time];
+        var canStayLonger = BookingTimes.StartsAfter(week, day, length + BookingTimes.Step, now).Contains(time);
 
         int? FreeAt(int placeId) =>
             starts.Where(start => start > time && choices[start].States[placeId] == PlaceState.Open).Select(start => (int?)start).FirstOrDefault();
 
         var options = all.Select(p => new PlaceOption(p, choice.States[p.Id], choice.States[p.Id] == PlaceState.Taken ? FreeAt(p.Id) : null)).ToList();
         var pick = request.Pick.Distinct().Where(id => choice.States.GetValueOrDefault(id, PlaceState.Taken) == PlaceState.Open).ToList();
+        if (pick.Count > 0)
+        {
+            // Tables and family rooms aren't taken together, so picking one kind lets go of the other.
+            var kinds = all.ToDictionary(p => p.Id, p => p.Kind);
+            var latest = kinds[pick[^1]];
+            pick = [.. pick.Where(id => kinds[id] == latest)];
+        }
         if (!choice.Combining) pick = [.. pick.Take(1)];
 
         return new BookingFloor(
-            days, day, guests, length, times, time, options, choice.Combining, choice.CanBook, pick, floor.Check(choice, pick).IsSuccess);
+            days, day, guests, maxGuests, length, canStayLonger, times, time, options, choice.Combining, choice.CanBook, pick,
+            floor.Check(choice, pick).IsSuccess);
     }
 }
 
@@ -178,7 +209,7 @@ internal sealed class BookTableHandler(
         var own = Booking.CheckCustomer(await bookings.ListUpcomingAsync(customerId, now, cancellationToken), from, to);
         if (own.IsFailure) return Result<BookingDto>.Failure(own.Errors);
 
-        var floor = await bookings.FloorAsync(await places.ListAsync(cancellationToken), from, to, cancellationToken);
+        var floor = await bookings.FloorAsync(await places.ListAsync(cancellationToken), from, to, now, cancellationToken);
         var free = floor.Check(floor.For(request.Guests, from, to), request.Pick);
         if (free.IsFailure) return Result<BookingDto>.Failure(free.Errors);
 

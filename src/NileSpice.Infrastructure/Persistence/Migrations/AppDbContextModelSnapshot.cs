@@ -275,7 +275,7 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Bookings", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Bookings_Guests", "[Guests] BETWEEN 1 AND 20");
+                            t.HasCheckConstraint("CK_Bookings_Guests", "[Guests] >= 1");
 
                             t.HasCheckConstraint("CK_Bookings_Times", "[EndsAt] > [StartsAt]");
                         });

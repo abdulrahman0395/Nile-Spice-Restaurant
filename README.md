@@ -63,20 +63,21 @@ Edit site has a Tables and rooms page (`/site/tables`) with a drawing of the res
 - add a table or room. It gets the next free number and the first empty spot. If there is no empty spot, it goes where it is least in the way, and the site asks to drag it into place;
 - remove one. Guests can't book it anymore, but it stays in the database so past bookings still name it.
 
-A table or room with bookings coming up can't be removed or lose seats until they are over or cancelled.
+A table or room with bookings coming up can't be removed or lose seats until they are over or cancelled. Changing the family rooms changes the biggest group the site books (see below).
 
 ### Booking a table
 
-Anyone can open the floor at `/book`, and customers book there in three steps: how many they are, the day, how long they stay and the time; then a table on the drawing; then the ticket, with a note if they like.
+Anyone can open the floor at `/book`, and customers book there in three steps: how many they are (press - and + or type the number), the day, how long they stay and the time; then a table on the drawing; then the ticket, with a note if they like.
 
-- Times start every half hour from opening time. A stay is 1 to 4 hours in half hours, 2 hours unless they change it, and ends by closing time. Bookings open 14 days ahead.
-- A group gets the smallest free table or room that seats them. Bigger ones are kept for bigger groups until the smaller ones are taken. When no single table or room is free, the group picks tables to push together, no more than it needs.
+- Times start every half hour from opening time. A stay is an hour or more in half hours, 2 hours unless they change it, and can last until closing time, so a family can stay the whole day. Bookings open 14 days ahead.
+- A group gets the smallest free table or room that seats them. Bigger ones are kept for bigger groups until the smaller ones are taken. When no single table or room is free, the group picks tables to push together, or more than one family room, no more than it needs. Tables and rooms aren't mixed in one booking.
 - A booked place shows when it is free again for the same stay. Pressing it moves the time there.
-- A booking is for 1 to 20 people. A customer can have 3 bookings coming up, and two of theirs can't overlap. Two people pressing at the same moment can't get the same table.
-- Customers find their bookings under their name in the top bar, and can cancel one until it starts. The owner, managers and hosts can cancel until it ends, for guests who call to say they can't come. Waiters can look but not cancel.
+- A booking is for 1 person up to as many as all the family rooms seat together (20 with the rooms the site starts with). If there are no rooms, it is all the tables together. Bigger groups are asked to call. A customer can have 3 bookings coming up, and two of theirs can't overlap. Two people pressing at the same moment can't get the same table.
+- Customers find their bookings under their name in the top bar, and can cancel one until it starts. The owner, managers and hosts can cancel until half an hour after it starts, for guests who call to say they can't come. Waiters can look but not cancel.
 - Everyone on the staff but the chefs sees each day's bookings at `/bookings`, with the name of who booked. The owner, managers and hosts also see their mobile number. A day's list runs from 6 AM to 6 AM, so a booking at 1 AM after Friday is on Friday's list. The staff home page counts today's.
 - Every booking has an 8-character booking number and a square code to scan (a QR code). The customer can download a one-page PDF ticket with both, in the site's colors and letters and in the language they use the site in.
-- At the door, the staff scan the code with a phone. It opens the booking, where they press Mark arrived. They can do that from an hour before the booking starts until it ends, also from the day's list. Once the guests are in, nobody can cancel the booking.
+- At the door, the staff scan the code with a phone. It opens the booking, where they press Mark arrived. They can do that from an hour before the booking starts until half an hour after, also from the day's list. Once the guests are in, nobody can cancel the booking.
+- If nobody has come half an hour after the start, the booking cancels itself and its places are free to book again. Coming late doesn't make a booking longer: one from 5:00 to 6:00 ends at 6:00 even if the guests come at 5:29. The booking page, the booking and the ticket all say so.
 
 ### Accounts
 

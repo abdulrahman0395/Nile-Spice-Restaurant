@@ -653,6 +653,9 @@ span.stepper__button { color: var(--line); }
 /* Words change width as they change, so the buttons keep their place. */
 .stepper--words { justify-self: start; }
 .stepper--words output { min-width: 8.5rem; font-size: 1.3rem; }
+.stepper__input { width: 3.6rem; padding: .35rem 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: var(--display-weight) 1.7rem/1 var(--display); text-align: center; }
+.stepper__input:hover { background: var(--linen); }
+.ticket__late { font-size: .92rem; }
 
 .booking__body { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--gap); align-items: start; margin-top: 2.75rem; }
 .floor__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1rem; }

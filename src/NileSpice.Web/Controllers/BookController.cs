@@ -19,7 +19,7 @@ public sealed class BookController(
 {
     [HttpGet("")]
     public Task<IActionResult> Index(BookQuery query, CancellationToken cancellationToken) =>
-        ShowAsync(query.Day, query.Time, query.Length, query.Guests, query.Pick, null, null, cancellationToken);
+        ShowAsync(query.Day, query.Time, query.Length, query.GuestCount, query.Pick, null, null, cancellationToken);
 
     [HttpPost("")]
     [Authorize(Policy = Policies.Customer)]

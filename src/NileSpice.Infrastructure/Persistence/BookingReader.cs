@@ -4,7 +4,7 @@ using NileSpice.Domain.Bookings;
 
 namespace NileSpice.Infrastructure.Persistence;
 
-internal sealed class BookingReader(AppDbContext db) : IBookingReader
+internal sealed class BookingReader(AppDbContext db, TimeProvider clock) : IBookingReader
 {
     public async Task<BookingDto?> FindAsync(string code, CancellationToken cancellationToken) =>
         (await ReadAsync(db.Bookings.Where(b => b.Code == code), cancellationToken)).FirstOrDefault();
@@ -31,12 +31,17 @@ internal sealed class BookingReader(AppDbContext db) : IBookingReader
         var places = await db.Places.AsNoTracking().Where(p => ids.Contains(p.Id))
             .Select(p => new PlaceDto(p.Id, p.Kind, p.Number, p.Seats, p.X, p.Y)).ToDictionaryAsync(p => p.Id, cancellationToken);
 
+        var now = clock.GetUtcNow();
         return
         [
-            .. rows.Select(r => new BookingDto(
+            .. rows.Select(r => Settled(new BookingDto(
                 r.Code, r.StartsAt, r.EndsAt, r.Guests, r.Note,
                 [.. r.PlaceIds.Select(id => places[id]).OrderBy(p => p.Kind).ThenBy(p => p.Number)],
-                r.CreatedAt, r.CancelledAt, r.ArrivedAt, r.UserId, r.FullName ?? "", r.PhoneNumber))
+                r.CreatedAt, r.CancelledAt, r.ArrivedAt, r.UserId, r.FullName ?? "", r.PhoneNumber), now))
         ];
     }
+
+    // Nothing is saved when nobody comes, so a booking nobody came to is read as cancelled from then on.
+    private static BookingDto Settled(BookingDto booking, DateTimeOffset now) =>
+        booking.IsCancelled || booking.HasArrived || now < booking.NoShowAt ? booking : booking with { CancelledAt = booking.NoShowAt, NobodyCame = true };
 }

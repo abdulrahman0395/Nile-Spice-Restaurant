@@ -66,13 +66,22 @@ public class BookingTests
     }
 
     [Fact]
-    public void Tables_are_pushed_together_only_when_no_single_place_is_free()
+    public void Big_groups_push_tables_together_or_take_several_rooms_only_when_no_single_place_is_free()
     {
         var fourteen = FloorWith().For(14, Seven, Nine);
         Assert.True(fourteen.Combining);
         Assert.True(fourteen.CanBook);
-        Assert.Equal(Enumerable.Range(1, 12), In(fourteen, PlaceState.Open));
-        Assert.Equal([13, 14], In(fourteen, PlaceState.TooSmall));
+        Assert.Equal(Enumerable.Range(1, 14), In(fourteen, PlaceState.Open));
+
+        // With the big room taken, the small one can't seat fourteen alone, so only tables are left to them.
+        var withoutRoom = FloorWith(14).For(14, Seven, Nine);
+        Assert.Equal(Enumerable.Range(1, 12), In(withoutRoom, PlaceState.Open));
+        Assert.Equal([13], In(withoutRoom, PlaceState.TooSmall));
+        Assert.Equal([14], In(withoutRoom, PlaceState.Taken));
+
+        // With every table taken, both rooms are still theirs.
+        var roomsOnly = FloorWith([.. Enumerable.Range(1, 12)]).For(14, Seven, Nine);
+        Assert.Equal([13, 14], In(roomsOnly, PlaceState.Open));
 
         // With the big room taken, nine people push tables together, and a taken table still says when it's free.
         var nine = FloorWith(14, 10).For(9, Seven, Nine);
@@ -95,6 +104,21 @@ public class BookingTests
 
         // Ten people fit at the two tables for five that are left.
         Assert.True(floor.Check(floor.For(10, Seven, Nine), [11, 12]).IsSuccess);
+    }
+
+    [Fact]
+    public void The_biggest_group_is_as_many_as_every_family_room_seats()
+    {
+        Assert.Equal(20, Floor.MaxGuests(Places));
+
+        // Without rooms, every table together. A table bigger than the rooms together still seats its group.
+        Assert.Equal(37, Floor.MaxGuests([.. Places.Where(p => p.Kind == PlaceKind.Table)]));
+        Assert.Equal(10, Floor.MaxGuests([new BookablePlace(1, PlaceKind.Table, 10), new BookablePlace(2, PlaceKind.Room, 4)]));
+        Assert.Equal(1, Floor.MaxGuests([]));
+
+        var floor = FloorWith();
+        Assert.True(floor.Check(floor.For(20, Seven, Nine), [13, 14]).IsSuccess);
+        Assert.Equal(["booking.guests.out-of-range"], Codes(floor.Check(floor.For(21, Seven, Nine), [.. Enumerable.Range(1, 12)])));
     }
 
     [Theory]
@@ -124,9 +148,11 @@ public class BookingTests
     [InlineData(new[] { 10, 11 }, "booking.place.not-enough-seats")]
     [InlineData(new[] { 10, 11, 6 }, "booking.place.not-enough-seats")]
     [InlineData(new[] { 10, 11, 12, 1 }, "booking.place.spare-table")]
-    [InlineData(new[] { 12, 13 }, "booking.place.too-small")]
+    [InlineData(new[] { 12, 13 }, "booking.place.mixed")]
+    [InlineData(new[] { 13, 14 }, null)]
+    [InlineData(new[] { 14 }, "booking.place.not-enough-seats")]
     [InlineData(new[] { 10, 11, 12, 3 }, "booking.place.spare-table")]
-    public void Fourteen_people_push_together_just_enough_tables(int[] pick, string? problem)
+    public void Fourteen_people_push_together_just_enough_tables_or_take_both_rooms(int[] pick, string? problem)
     {
         var floor = FloorWith();
         Assert.Equal(problem is null ? [] : [problem], Codes(floor.Check(floor.For(14, Seven, Nine), pick)));
@@ -154,12 +180,15 @@ public class BookingTests
     }
 
     [Fact]
-    public void A_stay_is_one_to_four_hours_in_half_hours()
+    public void A_stay_is_an_hour_or_more_in_half_hours_until_closing_time()
     {
-        Assert.Equal([60, 90, 120, 150, 180, 210, 240], BookingTimes.Lengths);
-        Assert.False(BookingTimes.IsLength(30));
-        Assert.False(BookingTimes.IsLength(75));
-        Assert.False(BookingTimes.IsLength(270));
+        Assert.All(new[] { 60, 90, 240, 270, 13 * 60, 24 * 60 }, minutes => Assert.True(BookingTimes.IsLength(minutes)));
+        Assert.All(new[] { 0, 30, 75, -60, 24 * 60 + 30, int.MaxValue }, minutes => Assert.False(BookingTimes.IsLength(minutes)));
+
+        // Open 10 AM to 11 PM, a stay of 13 hours starts at opening, and a longer one fits nowhere.
+        var thursday = new OpeningHours(DayOfWeek.Thursday, true, 10 * 60, 23 * 60);
+        Assert.Equal([10 * 60], BookingTimes.Starts(thursday, 13 * 60));
+        Assert.Empty(BookingTimes.Starts(thursday, 13 * 60 + 30));
     }
 
     [Fact]
@@ -237,7 +266,6 @@ public class BookingTests
         Assert.Null(Booking.Create("ABCDEFGH", 1, Seven, Nine, 4, "   ", [10], Seven).Value.Note);
 
         Assert.Equal(["booking.guests.out-of-range"], Codes(Booking.Create("ABCDEFGH", 1, Seven, Nine, 0, null, [1], Seven)));
-        Assert.Equal(["booking.guests.out-of-range"], Codes(Booking.Create("ABCDEFGH", 1, Seven, Nine, 21, null, [1], Seven)));
         Assert.True(Booking.Check(20, new string('a', Booking.MaxNoteLength)).IsSuccess);
         Assert.Equal(["booking.note.too-long"], Codes(Booking.Check(20, new string('a', Booking.MaxNoteLength + 1))));
     }
@@ -251,7 +279,7 @@ public class BookingTests
     }
 
     [Fact]
-    public void Customers_cancel_until_it_starts_and_admins_until_it_ends()
+    public void Customers_cancel_until_it_starts_and_the_staff_until_nobody_came()
     {
         Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
 
@@ -261,18 +289,19 @@ public class BookingTests
         Assert.Equal(Seven.AddMinutes(-1), booking.CancelledAt);
         Assert.Equal(["booking.cancel.already"], Codes(booking.Cancel(Seven.AddMinutes(-1), byStaff: false)));
 
-        Assert.True(Booked().Cancel(Nine.AddMinutes(-1), byStaff: true).IsSuccess);
-        Assert.Equal(["booking.cancel.too-late"], Codes(Booked().Cancel(Nine, byStaff: true)));
+        // The staff can until half an hour in. Then, with nobody there, it has cancelled itself.
+        Assert.True(Booked().Cancel(Seven.AddMinutes(29), byStaff: true).IsSuccess);
+        Assert.Equal(["booking.cancel.already"], Codes(Booked().Cancel(Seven.AddMinutes(30), byStaff: true)));
     }
 
     [Fact]
-    public void Staff_let_the_guests_in_once_from_an_hour_before_until_it_ends()
+    public void Staff_let_the_guests_in_once_from_an_hour_before_until_half_an_hour_after()
     {
         Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
 
         Assert.Equal(["booking.arrive.too-early"], Codes(Booked().MarkArrived(Seven.AddMinutes(-61))));
-        Assert.Equal(["booking.arrive.over"], Codes(Booked().MarkArrived(Nine)));
-        Assert.True(Booked().MarkArrived(Nine.AddMinutes(-1)).IsSuccess);
+        Assert.Equal(["booking.arrive.nobody-came"], Codes(Booked().MarkArrived(Seven.AddMinutes(30))));
+        Assert.True(Booked().MarkArrived(Seven.AddMinutes(29)).IsSuccess);
 
         var booking = Booked();
         Assert.True(booking.MarkArrived(Seven.AddMinutes(-60)).IsSuccess);
@@ -292,9 +321,32 @@ public class BookingTests
     }
 
     [Fact]
+    public void A_booking_nobody_came_to_cancels_itself_half_an_hour_in_and_coming_late_still_ends_on_time()
+    {
+        Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
+
+        var booking = Booked();
+        Assert.Equal(Seven.AddMinutes(30), booking.NoShowAt);
+        Assert.False(booking.NobodyCame(Seven.AddMinutes(29)));
+        Assert.True(booking.NobodyCame(Seven.AddMinutes(30)));
+        Assert.Null(booking.CancelledAt);
+
+        // Booked from 7 to 9 and in at 7:29: theirs until 9, not later.
+        var late = Booked();
+        Assert.True(late.MarkArrived(Seven.AddMinutes(29)).IsSuccess);
+        Assert.False(late.NobodyCame(Nine.AddMinutes(-1)));
+        Assert.Equal(Nine, late.EndsAt);
+
+        var cancelled = Booked();
+        Assert.True(cancelled.Cancel(Seven.AddHours(-1), byStaff: false).IsSuccess);
+        Assert.False(cancelled.NobodyCame(Nine));
+    }
+
+    [Fact]
     public void The_pages_offer_a_button_exactly_when_the_booking_allows_it()
     {
-        DateTimeOffset[] moments = [Seven.AddMinutes(-61), Seven.AddMinutes(-60), Seven.AddMinutes(-1), Seven, Nine.AddMinutes(-1), Nine];
+        DateTimeOffset[] moments =
+            [Seven.AddMinutes(-61), Seven.AddMinutes(-60), Seven.AddMinutes(-1), Seven, Seven.AddMinutes(29), Seven.AddMinutes(30), Nine.AddMinutes(-1), Nine];
         Func<Booking, Result>[] states = [_ => Result.Success(), b => b.MarkArrived(Seven.AddMinutes(-30)), b => b.Cancel(Seven.AddHours(-2), byStaff: false)];
 
         foreach (var state in states)

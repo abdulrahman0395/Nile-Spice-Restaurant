@@ -474,7 +474,11 @@
     // so the page doesn't jump to the top and a note being typed stays.
     const booking = $('[data-booking]');
     if (booking) {
+        let loading = null;
         const swap = async (url, remember, key) => {
+            // Enter in the guests box can send the same thing twice.
+            if (url === loading) return;
+            loading = url;
             const note = $('textarea[name="Note"]', booking)?.value;
             booking.setAttribute('aria-busy', 'true');
             try {
@@ -485,6 +489,7 @@
                 location.href = url;
                 return;
             } finally {
+                loading = null;
                 booking.removeAttribute('aria-busy');
             }
 
@@ -503,6 +508,16 @@
             // Links on the floor plan are SVG links, whose href isn't a plain string.
             swap(link.getAttribute('href'), true, link.dataset.key);
         });
+        // How many you are can be typed. It goes on Enter, or when you leave the box with a new number.
+        booking.addEventListener('submit', event => {
+            const form = event.target.closest('form[data-swap]');
+            if (!form) return;
+            event.preventDefault();
+            const url = new URL(form.action);
+            url.search = new URLSearchParams(new FormData(form));
+            swap(url.pathname + url.search + url.hash, true, 'guests');
+        });
+        booking.addEventListener('change', event => event.target.closest('form[data-swap]')?.requestSubmit());
         addEventListener('popstate', () => swap(location.href, false));
     }
 

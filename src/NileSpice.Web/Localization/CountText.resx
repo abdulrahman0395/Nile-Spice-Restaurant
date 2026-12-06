@@ -24,4 +24,8 @@
   <data name="room.other" xml:space="preserve"><value>{0} family rooms</value></data>
   <data name="booking.one" xml:space="preserve"><value>{0} booking</value></data>
   <data name="booking.other" xml:space="preserve"><value>{0} bookings</value></data>
+  <data name="hour.one" xml:space="preserve"><value>{0} hour</value></data>
+  <data name="hour.other" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="hours-and-a-half.one" xml:space="preserve"><value>{0}½ hours</value></data>
+  <data name="hours-and-a-half.other" xml:space="preserve"><value>{0}½ hours</value></data>
 </root>

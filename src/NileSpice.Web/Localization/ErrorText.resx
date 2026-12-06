@@ -80,16 +80,17 @@
   <data name="place.room-number.taken" xml:space="preserve"><value>There is already a family room with this number</value></data>
   <data name="place.not-found" xml:space="preserve"><value>This table or room isn't there anymore</value></data>
   <data name="booking.time.unavailable" xml:space="preserve"><value>That time can't be booked anymore. Pick another one.</value></data>
-  <data name="booking.length.out-of-range" xml:space="preserve"><value>A booking lasts 1 to 4 hours, in half hours.</value></data>
-  <data name="booking.guests.out-of-range" xml:space="preserve"><value>A booking is for 1 to 20 people.</value></data>
+  <data name="booking.length.out-of-range" xml:space="preserve"><value>A booking lasts an hour or more, in half hours.</value></data>
+  <data name="booking.guests.out-of-range" xml:space="preserve"><value>A booking is for 1 person up to as many as all our family rooms seat. For more, call us.</value></data>
   <data name="booking.note.too-long" xml:space="preserve"><value>Keep the note to 300 characters or fewer.</value></data>
   <data name="booking.place.required" xml:space="preserve"><value>Pick a table or room first.</value></data>
   <data name="booking.place.not-found" xml:space="preserve"><value>That table isn't on the floor anymore. Pick another one.</value></data>
   <data name="booking.place.one-is-enough" xml:space="preserve"><value>One table or room is enough for your group.</value></data>
   <data name="booking.place.too-small" xml:space="preserve"><value>That place is too small for your group.</value></data>
   <data name="booking.place.kept-for-bigger" xml:space="preserve"><value>That place is kept for bigger groups. Pick one closer to your size.</value></data>
-  <data name="booking.place.not-enough-seats" xml:space="preserve"><value>Those tables don't seat everyone. Pick more.</value></data>
-  <data name="booking.place.spare-table" xml:space="preserve"><value>You don't need all those tables. Leave one out.</value></data>
+  <data name="booking.place.not-enough-seats" xml:space="preserve"><value>Those don't seat everyone yet. Pick more.</value></data>
+  <data name="booking.place.spare-table" xml:space="preserve"><value>You don't need all of those. Leave one out.</value></data>
+  <data name="booking.place.mixed" xml:space="preserve"><value>Pick tables or family rooms, not both.</value></data>
   <data name="booking.place.taken" xml:space="preserve"><value>Someone just booked that place for some of that time. Pick another one.</value></data>
   <data name="booking.full" xml:space="preserve"><value>Nothing is free for your group then. Pick another time.</value></data>
   <data name="booking.overlap" xml:space="preserve"><value>You already have a booking at that time.</value></data>
@@ -100,7 +101,7 @@
   <data name="booking.arrive.cancelled" xml:space="preserve"><value>That booking was cancelled.</value></data>
   <data name="booking.arrive.already" xml:space="preserve"><value>The guests are already in.</value></data>
   <data name="booking.arrive.too-early" xml:space="preserve"><value>It's too early. Guests can come in from an hour before their time.</value></data>
-  <data name="booking.arrive.over" xml:space="preserve"><value>That booking is over.</value></data>
+  <data name="booking.arrive.nobody-came" xml:space="preserve"><value>Nobody came by half an hour after the time, so the booking cancelled itself.</value></data>
   <data name="place.has-bookings" xml:space="preserve"><value>It has bookings coming up. Cancel them first, or wait until they're over.</value></data>
   <data name="place.seats.has-bookings" xml:space="preserve"><value>It has bookings coming up, so it can't lose seats until they're over.</value></data>
 </root>

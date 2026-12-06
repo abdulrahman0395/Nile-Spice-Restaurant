@@ -15,6 +15,7 @@ public static class BookingErrors
     public static readonly Error KeptForBigger = new("booking.place.kept-for-bigger", "Pick");
     public static readonly Error NotEnoughSeats = new("booking.place.not-enough-seats", "Pick");
     public static readonly Error SpareTable = new("booking.place.spare-table", "Pick");
+    public static readonly Error MixedPlaces = new("booking.place.mixed", "Pick");
     public static readonly Error Taken = Error.Conflict("booking.place.taken", "Pick");
     public static readonly Error Full = Error.Conflict("booking.full", "Pick");
     public static readonly Error Overlap = Error.Conflict("booking.overlap");
@@ -25,5 +26,5 @@ public static class BookingErrors
     public static readonly Error ArrivedButCancelled = Error.Conflict("booking.arrive.cancelled");
     public static readonly Error AlreadyArrived = Error.Conflict("booking.arrive.already");
     public static readonly Error TooEarlyToArrive = Error.Conflict("booking.arrive.too-early");
-    public static readonly Error ArrivedTooLate = Error.Conflict("booking.arrive.over");
+    public static readonly Error NobodyCame = Error.Conflict("booking.arrive.nobody-came");
 }

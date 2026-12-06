@@ -64,7 +64,7 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
     {
         builder.ToTable("Bookings", table =>
         {
-            table.HasCheckConstraint("CK_Bookings_Guests", $"[Guests] BETWEEN {Booking.MinGuests} AND {Booking.MaxGuests}");
+            table.HasCheckConstraint("CK_Bookings_Guests", $"[Guests] >= {Booking.MinGuests}");
             table.HasCheckConstraint("CK_Bookings_Times", "[EndsAt] > [StartsAt]");
         });
         builder.Property(b => b.Code).HasMaxLength(Booking.CodeLength);

@@ -90,16 +90,44 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         foreach (var (key, length) in new[] { ("shorter", "1½ hours"), ("longer", "2½ hours") })
         {
             var next = await visitor.Get(Button(page, key)!);
-            Assert.Equal((length, "3", "7:00 PM"), (Shown(next, ".stepper--words"), Shown(next, ".stepper:not(.stepper--words)"), Time(next)));
+            Assert.Equal((length, "3", "7:00 PM"), (Shown(next, ".stepper--words"), Guests(next), Time(next)));
         }
 
-        // From 1 hour up to 4, and no further either way.
+        // From 1 hour up to closing time, and no further either way.
         var shortest = await visitor.Get(Floor(length: 60));
         Assert.Equal(("1 hour", null), (Shown(shortest, ".stepper--words"), Button(shortest, "shorter")));
         Assert.NotNull(Button(shortest, "longer"));
-        var longest = await visitor.Get(Floor(length: 240));
-        Assert.Equal(("4 hours", null), (Shown(longest, ".stepper--words"), Button(longest, "longer")));
+        var closes = await ClosingTime(BookingDay);
+        var longest = await visitor.Get(Floor(length: closes - SevenPm));
+        Assert.Equal(("7:00 PM", null), (Time(longest), Button(longest, "longer")));
         Assert.NotNull(Button(longest, "shorter"));
+
+        // A family can stay from lunch until we close.
+        var hours = (closes - 13 * 60) / 60;
+        var allDay = await visitor.Get(Floor(time: 13 * 60, length: closes - 13 * 60));
+        Assert.Equal(($"{hours} hours", "1:00 PM", null), (Shown(allDay, ".stepper--words"), Time(allDay), Button(allDay, "longer")));
+        var halfLess = await visitor.Get(Button(allDay, "shorter")!);
+        Assert.Equal(($"{hours - 1}½ hours", "1:00 PM"), (Shown(halfLess, ".stepper--words"), Time(halfLess)));
+        Assert.NotNull(Button(halfLess, "longer"));
+    }
+
+    [Fact]
+    public async Task Visitors_type_how_many_they_are_in_either_kind_of_digits()
+    {
+        var visitor = site.Open();
+        var page = await visitor.Get(Floor(guests: 3, pick: [Table(6)]));
+        Assert.Equal("3", Guests(page));
+
+        // The box sends the other choices with the number, so they stay.
+        var sent = page.Html.QuerySelectorAll("#when form:has(#guests) input[type=hidden]").Select(i => $"{i.GetAttribute("name")}={i.GetAttribute("value")}").ToList();
+        Assert.Equal([$"day={Iso(BookingDay)}", $"time={SevenPm}", "length=120", $"pick={Table(6)}"], sent);
+
+        // Too many becomes the most the site books, and what isn't a number the usual two.
+        foreach (var (typed, shown) in new[] { ("5", "5"), ("٥", "5"), (" 12 ", "12"), ("0", "1"), ("99999999999", "20"), ("five", "2"), ("", "2") })
+        {
+            var next = await visitor.Get($"/book?{string.Join('&', sent)}&guests={Uri.EscapeDataString(typed)}");
+            Assert.Equal((shown, "7:00 PM"), (Guests(next), ChosenTime(next)));
+        }
     }
 
     [Fact]
@@ -215,12 +243,53 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var more = one.Html.QuerySelector($"a[data-key='place-{Table(11)}']")!;
         Assert.Equal(Floor(guests: 9, pick: [Table(10), Table(11)]) + "#ticket", more.GetAttribute("href"));
 
-        Assert.Equal("Those tables don't seat everyone. Pick more.", Problem(await Send(customer, SevenPm, 120, 9, [Table(10)])));
-        Assert.Equal("You don't need all those tables. Leave one out.", Problem(await Send(customer, SevenPm, 120, 9, [Table(10), Table(11), Table(12)])));
+        Assert.Equal("Those don't seat everyone yet. Pick more.", Problem(await Send(customer, SevenPm, 120, 9, [Table(10)])));
+        Assert.Equal("You don't need all of those. Leave one out.", Problem(await Send(customer, SevenPm, 120, 9, [Table(10), Table(11), Table(12)])));
 
         var booked = await customer.Press(Floor(guests: 9, pick: [Table(10), Table(11)]), "Book these tables");
         Assert.Contains("Booked. Table 10 + Table 11 is yours", (await customer.Get(booked.Location!)).Text);
         Assert.Equal([Table(10), Table(11)], (await Saved(Code(booked))).Places.Select(p => p.PlaceId).Order());
+    }
+
+    [Fact]
+    public async Task A_big_family_takes_both_family_rooms()
+    {
+        var customer = await site.OpenAsCustomer();
+        var page = await customer.Get(Floor(guests: 14));
+        Assert.Contains("No single table or room is free for 14 people then. Pick tables and we'll push them together, or pick family rooms that seat you all.", page.Text);
+        Assert.Contains("Pick tables or family rooms", page.Html.QuerySelector("#floor-title")!.TextContent);
+        Assert.Equal(["free for you", "free for you"], Rooms(States(page)));
+
+        var one = await customer.Get(Floor(guests: 14, pick: [Room(2)]));
+        Assert.Contains("12 seats so far. Pick more rooms until they seat 14 people.", one.Text);
+
+        // Picking a table lets go of the room, since a room and a table are apart.
+        var table = await customer.Get(Floor(guests: 14, pick: [Room(2), Table(10)]));
+        Assert.Equal("Table 10", table.Html.QuerySelector(".ticket__name")!.TextContent.Trim());
+        Assert.Equal("Pick tables or family rooms, not both.", Problem(await Send(customer, SevenPm, 120, 14, [Room(2), Table(10), Table(11)])));
+
+        var booked = await customer.Press(Floor(guests: 14, pick: [Room(1), Room(2)]), "Book these rooms");
+        Assert.Contains("Booked. Family room 1 + Family room 2 is yours", (await customer.Get(booked.Location!)).Text);
+        Assert.Equal([Room(1), Room(2)], (await Saved(Code(booked))).Places.Select(p => p.PlaceId).Order());
+    }
+
+    [Fact]
+    public async Task The_site_books_as_many_as_the_family_rooms_seat_together()
+    {
+        // The rooms seat 8 and 12, so a bigger number comes down to 20.
+        var visitor = site.Open();
+        var most = await visitor.Get(Floor(guests: 25));
+        Assert.Equal("20", Guests(most));
+        Assert.Null(most.Html.QuerySelector("#when a[data-key=more]"));
+        Assert.Contains("More than 20? Call us and we'll set it up.", most.Text);
+
+        // Two more seats in a room, two more people.
+        var room = Room(1);
+        await site.Db(db => db.Places.Where(p => p.Id == room).ExecuteUpdateAsync(set => set.SetProperty(p => p.Seats, 10)));
+        Assert.Equal("22", Guests(await visitor.Get(Floor(guests: 25))));
+        var customer = await site.OpenAsCustomer();
+        Assert.Equal("A booking is for 1 person up to as many as all our family rooms seat. For more, call us.",
+            Problem(await Send(customer, SevenPm, 120, 23, [Room(1), Room(2)])));
     }
 
     [Fact]
@@ -272,8 +341,8 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         Assert.Null((await Saved(code)).CancelledAt);
         Assert.NotNull((await admin.Get($"/bookings/{code}")).Html.QuerySelector(".ticket--page form"));
 
-        // Once it starts, the customer can't cancel. An admin can, for guests who call to say they can't come.
-        var started = await Insert(Site.Customer, DateTimeOffset.UtcNow.AddMinutes(-30), 120, 2, [Table(2)]);
+        // Once it starts, the customer can't cancel. The staff can until half an hour in, for guests who call to say they can't come.
+        var started = await Insert(Site.Customer, DateTimeOffset.UtcNow.AddMinutes(-10), 120, 2, [Table(2)]);
         var ongoing = await customer.Get($"/bookings/{started}");
         Assert.Equal("Going on now", Status(ongoing));
         Assert.Null(ongoing.Html.QuerySelector(".ticket--page form"));
@@ -404,13 +473,15 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var longNote = new string('x', Booking.MaxNoteLength + 1);
         (string Day, int Time, int Length, int Guests, int[] Pick, string Note, string Problem)[] refused =
         [
-            (Iso(BookingDay), SevenPm, 45, 2, [Table(1)], note, "A booking lasts 1 to 4 hours, in half hours."),
+            (Iso(BookingDay), SevenPm, 45, 2, [Table(1)], note, "A booking lasts an hour or more, in half hours."),
+            (Iso(BookingDay), SevenPm, 24 * 60 + 30, 2, [Table(1)], note, "A booking lasts an hour or more, in half hours."),
+            (Iso(BookingDay), SevenPm, 24 * 60, 2, [Table(1)], note, gone),
             (Iso(BookingDay), SevenPm + 15, 120, 2, [Table(1)], note, gone),
             (Iso(BookingDay), 25 * 60, 240, 2, [Table(1)], note, gone),
             (Iso(_today.AddDays(-1)), SevenPm, 120, 2, [Table(1)], note, gone),
             (Iso(_today.AddDays(BookingTimes.DaysAhead)), SevenPm, 120, 2, [Table(1)], note, gone),
-            (Iso(BookingDay), SevenPm, 120, 0, [Table(1)], note, "A booking is for 1 to 20 people."),
-            (Iso(BookingDay), SevenPm, 120, 21, [Table(1)], note, "A booking is for 1 to 20 people."),
+            (Iso(BookingDay), SevenPm, 120, 0, [Table(1)], note, "A booking is for 1 person up to as many as all our family rooms seat. For more, call us."),
+            (Iso(BookingDay), SevenPm, 120, 21, [Table(1)], note, "A booking is for 1 person up to as many as all our family rooms seat. For more, call us."),
             (Iso(BookingDay), SevenPm, 120, 2, [Table(1)], longNote, "Keep the note to 300 characters or fewer."),
             (Iso(BookingDay), SevenPm, 120, 2, [], note, "Pick a table or room first."),
             (Iso(BookingDay), SevenPm, 120, 2, [999_999], note, "That table isn't on the floor anymore. Pick another one."),
@@ -459,6 +530,8 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         Assert.Empty(LanguageTests.EnglishOn(await customer.Get(booked.Location!), code));
         Assert.Empty(LanguageTests.EnglishOn(await customer.Get("/account/bookings"), code));
         Assert.Empty(LanguageTests.EnglishOn(await customer.Get(Floor(pick: [Table(2)]))));
+        Assert.Equal("٢", Guests(await customer.Get(Floor(pick: [Table(2)]))));
+        Assert.Empty(LanguageTests.EnglishOn(await customer.Get(Floor(guests: 14, pick: [Room(2)]))));
         Assert.Empty(LanguageTests.EnglishOn(await Send(customer, SevenPm, 120, 2, [Table(1)])));
 
         var rooms = await Insert(Site.Owner, CairoTime.At(BookingDay, SevenPm), 120, 20, [Room(1), Room(2)]);
@@ -470,6 +543,8 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get($"/bookings/{code}"), code));
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get("/staff")));
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get(Floor(pick: [Table(2)]))));
+        var nobody = await Insert(Site.Customer, DateTimeOffset.UtcNow.AddMinutes(-40), 120, 2, [Table(5)]);
+        Assert.Empty(LanguageTests.EnglishOn(await admin.Get($"/bookings/{nobody}"), nobody));
 
         var cancelled = await admin.Press($"/bookings/{code}", "الغي");
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get(cancelled.Location!), code));
@@ -573,6 +648,63 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_booking_nobody_came_to_cancels_itself_half_an_hour_in_and_frees_its_table()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var gone = await Insert(Site.Customer, now.AddMinutes(-31), 120, 2, [Table(1)]);
+        var waiting = await Insert(Site.Customer, now.AddMinutes(-20), 120, 2, [Table(2)]);
+
+        var waiter = await site.OpenAsWaiter();
+        var seen = await waiter.Get($"/bookings/{gone}");
+        Assert.Equal("Nobody came", Status(seen));
+        Assert.Null(seen.Html.QuerySelector(".ticket--page form"));
+        Assert.Null(seen.Html.QuerySelector(".ticket__late"));
+        var refused = await waiter.Send($"/bookings/{gone}", $"/bookings/{gone}/arrived");
+        Assert.Contains("Nobody came by half an hour after the time, so the booking cancelled itself.", (await waiter.Get(refused.Location!)).Text);
+        var owner = await site.OpenAsOwner();
+        var cancel = await owner.Send($"/bookings/{gone}", $"/bookings/{gone}/cancel");
+        Assert.Contains("That booking was already cancelled.", (await owner.Get(cancel.Location!)).Text);
+        var saved = await Saved(gone);
+        Assert.Null(saved.ArrivedAt);
+        Assert.Null(saved.CancelledAt);
+
+        // Twenty minutes in, the guests can still come, and coming late doesn't move the end.
+        Assert.Equal("Going on now", Status(await waiter.Get($"/bookings/{waiting}")));
+        await waiter.Send($"/bookings/{waiting}", $"/bookings/{waiting}/arrived");
+        var arrived = await Saved(waiting);
+        Assert.NotNull(arrived.ArrivedAt);
+        Assert.Equal(arrived.StartsAt.AddMinutes(120), arrived.EndsAt);
+
+        // The table such a booking held is free again, while one the guests may still come to stays booked.
+        var until = CairoTime.At(BookingDay, SevenPm + 120);
+        foreach (var (late, table) in new[] { (31, 3), (20, 4) })
+        {
+            var start = now.AddMinutes(-late);
+            await Insert(Site.Owner, start, (int)(until - start).TotalMinutes, 2, [Table(table)]);
+        }
+        var states = States(await site.Open().Get(Floor()));
+        Assert.Equal(["free for you"], Tables(states, 3));
+        Assert.Equal(["booked, free from 9:00 PM"], Tables(states, 4));
+    }
+
+    [Fact]
+    public async Task The_booking_page_and_the_ticket_say_a_booking_cancels_itself_if_nobody_comes()
+    {
+        const string rule = "If nobody has come by 7:30 PM, half an hour after the start, the booking is cancelled by itself. "
+            + "Coming late doesn't make it longer: it still ends at 9:00 PM.";
+        var customer = await NewCustomer();
+        var page = await customer.Get(Floor(pick: [Table(1)]));
+        Assert.Equal(rule, page.Html.QuerySelector("#ticket .ticket__late")!.TextContent.Trim());
+
+        var booked = await customer.Press(Floor(pick: [Table(1)]), "Book this table");
+        Assert.Equal(rule, (await customer.Get(booked.Location!)).Html.QuerySelector(".ticket__late")!.TextContent.Trim());
+        using var response = await customer.Download($"/bookings/{Code(booked)}/ticket");
+        var ticket = Ticket(await response.Content.ReadAsByteArrayAsync());
+        Assert.Equal(1, ticket.Pages);
+        Assert.Contains(Squash(rule), ticket.Text);
+    }
+
+    [Fact]
     public async Task The_ticket_comes_in_Arabic_too()
     {
         var customer = await NewCustomer();
@@ -662,6 +794,16 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     private static string? Problem(Page page) => page.Html.QuerySelector(".ticket__problem")?.TextContent.Trim();
 
     private static string Status(Page page) => page.Html.QuerySelector(".booking-status")!.TextContent.Trim();
+
+    private static string Guests(Page page) => page.Html.QuerySelector("#guests")!.GetAttribute("value")!;
+
+    private static string ChosenTime(Page page) => page.Html.QuerySelector("#when a.chip[aria-current=true][data-key^=time]")!.TextContent.Trim();
+
+    private async Task<int> ClosingTime(DateOnly day)
+    {
+        await using var scope = site.Services.CreateAsyncScope();
+        return scope.ServiceProvider.GetRequiredService<ISiteContent>().Current.Hours.On(day.DayOfWeek).ClosesAt;
+    }
 
     private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 

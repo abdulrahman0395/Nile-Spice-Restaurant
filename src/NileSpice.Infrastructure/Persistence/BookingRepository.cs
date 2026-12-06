@@ -21,11 +21,11 @@ internal sealed class BookingRepository(AppDbContext db) : IBookingRepository
         return new BookingLock(transaction);
     }
 
-    public Task<List<Booking>> ListActiveAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) =>
-        db.Bookings.Include(b => b.Places).Where(b => b.CancelledAt == null && b.StartsAt < to && from < b.EndsAt).ToListAsync(cancellationToken);
+    public Task<List<Booking>> ListActiveAsync(DateTimeOffset from, DateTimeOffset to, DateTimeOffset now, CancellationToken cancellationToken) =>
+        Holding(now).Include(b => b.Places).Where(b => b.StartsAt < to && from < b.EndsAt).ToListAsync(cancellationToken);
 
     public Task<List<Booking>> ListUpcomingAsync(int customerId, DateTimeOffset now, CancellationToken cancellationToken) =>
-        db.Bookings.Where(b => b.UserId == customerId && b.CancelledAt == null && b.EndsAt > now).ToListAsync(cancellationToken);
+        Holding(now).Where(b => b.UserId == customerId && b.EndsAt > now).ToListAsync(cancellationToken);
 
     public Task<Booking?> FindAsync(string code, CancellationToken cancellationToken) =>
         db.Bookings.Include(b => b.Places).FirstOrDefaultAsync(b => b.Code == code, cancellationToken);
@@ -33,9 +33,16 @@ internal sealed class BookingRepository(AppDbContext db) : IBookingRepository
     public Task<bool> CodeTakenAsync(string code, CancellationToken cancellationToken) => db.Bookings.AnyAsync(b => b.Code == code, cancellationToken);
 
     public Task<bool> PlaceIsBookedAsync(int placeId, DateTimeOffset now, CancellationToken cancellationToken) =>
-        db.Bookings.AnyAsync(b => b.CancelledAt == null && b.EndsAt > now && b.Places.Any(p => p.PlaceId == placeId), cancellationToken);
+        Holding(now).AnyAsync(b => b.EndsAt > now && b.Places.Any(p => p.PlaceId == placeId), cancellationToken);
 
     public void Add(Booking booking) => db.Bookings.Add(booking);
+
+    // Not cancelled, and somebody came or still can. The same rule as Booking.NobodyCame, in a form the database runs.
+    private IQueryable<Booking> Holding(DateTimeOffset now)
+    {
+        var startedBefore = now.AddMinutes(-Booking.NoShowAfter);
+        return db.Bookings.Where(b => b.CancelledAt == null && (b.ArrivedAt != null || b.StartsAt > startedBefore));
+    }
 
     private sealed class BookingLock(IDbContextTransaction transaction) : IBookingLock
     {

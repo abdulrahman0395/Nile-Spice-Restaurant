@@ -96,6 +96,7 @@ public sealed class TicketPdf(
                         number.Item().Text(text["Booking number"].Value).FontColor(muted);
                         number.Item().Text(booking.Code).FontSize(24).Bold().LetterSpacing(.08f);
                         number.Item().PaddingTop(2 * Mm).Text(text["Show this ticket at the door."].Value).FontColor(muted);
+                        if (booking.IsWaiting(now)) number.Item().PaddingTop(2 * Mm).Text(text.LateRule(format, booking)).FontSize(9).FontColor(muted);
                     });
                 });
             });
@@ -123,7 +124,7 @@ public sealed class TicketPdf(
     {
         yield return (text["Day"].Value, text.DateOf(format, booking.StartsAt), false);
         yield return (text["Time"].Value, text.Span(format, booking), false);
-        yield return (text["Stay"].Value, text.Length(format, booking.Minutes), false);
+        yield return (text["Stay"].Value, format.Length(booking.Minutes), false);
         yield return (text["Guests"].Value, format.Count("person", booking.Guests), false);
         yield return (text["Name"].Value, booking.CustomerName, true);
         if (booking.Note is { } note) yield return (text["Note"].Value, note, true);

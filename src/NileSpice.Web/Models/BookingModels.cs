@@ -13,9 +13,21 @@ public sealed class BookQuery
 
     public int? Length { get; set; }
 
-    public int? Guests { get; set; }
+    /// <summary>As typed in the box, so the digits on the Arabic pages count too. <see cref="GuestCount"/> is the number.</summary>
+    public string? Guests { get; set; }
 
     public List<int> Pick { get; set; } = [];
+
+    /// <summary>Null when <see cref="Guests"/> isn't a number. Too many digits is as many as can be.</summary>
+    public int? GuestCount
+    {
+        get
+        {
+            var digits = string.Concat((Guests ?? "").Trim().Select(c => char.IsDigit(c) ? (char)('0' + (int)char.GetNumericValue(c)) : c));
+            if (digits.Length == 0 || !digits.All(char.IsAsciiDigit)) return null;
+            return int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? count : int.MaxValue;
+        }
+    }
 }
 
 public sealed class BookForm
@@ -53,7 +65,7 @@ public sealed record BookPage(BookingFloor Floor, DateOnly Today, string? Note =
         return $"/book?{string.Join('&', query)}#{part}";
     }
 
-    /// <summary>Picks or unpicks a place. Only tables pushed together are picked several at a time.</summary>
+    /// <summary>Picks or unpicks a place. Only tables pushed together, or family rooms together, are picked several at a time.</summary>
     public string Toggle(int placeId)
     {
         var pick = Floor.Pick.Contains(placeId) ? Floor.Pick.Where(id => id != placeId)

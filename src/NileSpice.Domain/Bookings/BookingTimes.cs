@@ -10,7 +10,6 @@ public static class BookingTimes
 {
     public const int Step = 30;
     public const int MinLength = 60;
-    public const int MaxLength = 240;
     public const int DefaultLength = 120;
 
     /// <summary>Today and the 13 days after it.</summary>
@@ -19,9 +18,11 @@ public static class BookingTimes
     // A day of bookings runs from here to the same time the next morning, or from opening if that's earlier.
     private const int MorningCutoff = 6 * 60;
 
-    public static IReadOnlyList<int> Lengths { get; } = [.. Enumerable.Range(0, (MaxLength - MinLength) / Step + 1).Select(i => MinLength + i * Step)];
+    // No day is open longer than this, so no stay is. Closing time is what really ends a stay.
+    private const int LongestDay = 24 * 60;
 
-    public static bool IsLength(int minutes) => Lengths.Contains(minutes);
+    /// <summary>An hour or more, in half hours. How long it can be on a day depends on when it starts and when that day closes.</summary>
+    public static bool IsLength(int minutes) => minutes is >= MinLength and <= LongestDay && minutes % Step == 0;
 
     /// <summary>Every half hour from opening, for a booking that ends by closing time.</summary>
     public static IReadOnlyList<int> Starts(OpeningHours hours, int length)

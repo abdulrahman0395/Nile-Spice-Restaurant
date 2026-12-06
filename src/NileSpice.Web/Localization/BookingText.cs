@@ -15,17 +15,17 @@ public static class BookingText
         return local.Hour * 60 + local.Minute;
     }
 
-    public static string Length(this IStringLocalizer<UiText> text, ITextFormat format, int minutes) => minutes switch
-    {
-        60 => text["1 hour"],
-        90 => text["1½ hours"],
-        120 => text["2 hours"],
-        150 => text["2½ hours"],
-        180 => text["3 hours"],
-        210 => text["3½ hours"],
-        240 => text["4 hours"],
-        _ => format.Number(minutes)
-    };
+    /// <summary>A stay in whole hours, or with a half: "2 hours", "2½ hours".</summary>
+    public static string Length(this ITextFormat format, int minutes) =>
+        format.Count(minutes % 60 == 0 ? "hour" : "hours-and-a-half", minutes / 60);
+
+    /// <summary>What happens when nobody comes, with the times of this booking. Times are minutes from midnight.</summary>
+    public static string LateRule(this IStringLocalizer<UiText> text, ITextFormat format, int noShowAt, int endsAt) =>
+        text["If nobody has come by {0}, half an hour after the start, the booking is cancelled by itself. Coming late doesn't make it longer: it still ends at {1}.",
+            format.Time(noShowAt), format.Time(endsAt)];
+
+    public static string LateRule(this IStringLocalizer<UiText> text, ITextFormat format, BookingDto booking) =>
+        text.LateRule(format, TimeOfDay(booking.NoShowAt), TimeOfDay(booking.EndsAt));
 
     /// <summary>"Today", "Tomorrow", or the day of the week.</summary>
     public static string DayLabel(this IStringLocalizer<UiText> text, ITextFormat format, DateOnly day, DateOnly today) =>
@@ -47,7 +47,8 @@ public static class BookingText
 
     /// <summary>Where a booking stands, as a style name and in words. The pages, the lists and the ticket all say the same.</summary>
     public static (string Css, string Words) Status(this IStringLocalizer<UiText> text, BookingDto booking, DateTimeOffset now) =>
-        booking.IsCancelled ? ("cancelled", text["Cancelled"].Value)
+        booking.NobodyCame ? ("cancelled", text["Nobody came"].Value)
+        : booking.IsCancelled ? ("cancelled", text["Cancelled"].Value)
         : booking.HasArrived ? ("arrived", text["Arrived"].Value)
         : now >= booking.EndsAt ? ("over", text["Over"].Value)
         : now >= booking.StartsAt ? ("now", text["Going on now"].Value)
