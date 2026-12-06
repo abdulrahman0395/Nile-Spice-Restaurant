@@ -19,6 +19,6 @@ internal sealed class RatingRepository(AppDbContext db) : IRatingRepository
             """,
             cancellationToken) > 0;
 
-    public Task RemoveAsync(int? dishId, int customerId, CancellationToken cancellationToken) =>
+    public Task RemoveAsync(int? dishId, Guid customerId, CancellationToken cancellationToken) =>
         db.Ratings.Where(r => r.DishId == dishId && r.UserId == customerId).ExecuteDeleteAsync(cancellationToken);
 }

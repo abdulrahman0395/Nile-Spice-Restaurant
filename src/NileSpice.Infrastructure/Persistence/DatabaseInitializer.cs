@@ -12,7 +12,7 @@ namespace NileSpice.Infrastructure.Persistence;
 /// <summary>Gets the database ready before the site accepts visitors.</summary>
 public sealed class DatabaseInitializer(
     AppDbContext db,
-    RoleManager<IdentityRole<int>> roles,
+    RoleManager<IdentityRole<Guid>> roles,
     IPasswordHasher<ApplicationUser> hasher,
     IUserAccounts accounts,
     SiteContentStore site,
@@ -51,7 +51,7 @@ public sealed class DatabaseInitializer(
     {
         foreach (var role in Roles.All)
         {
-            if (!await roles.RoleExistsAsync(role)) await roles.CreateAsync(new IdentityRole<int>(role));
+            if (!await roles.RoleExistsAsync(role)) await roles.CreateAsync(new IdentityRole<Guid>(role));
         }
     }
 

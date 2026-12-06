@@ -2,7 +2,7 @@
 @inject ICurrentUser Me
 @{
     ViewData["Title"] = L["Edit details"].Value;
-    var id = Convert.ToInt32(ViewContext.RouteData.Values["id"]);
+    var id = Guid.Parse(ViewContext.RouteData.Values["id"]!.ToString()!);
 }
 <div class="wrap page page--narrow">
     <a class="link back" href="/dashboard/users/@id">@L["Back to the account"]</a>

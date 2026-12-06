@@ -40,7 +40,7 @@ public sealed class Booking
     /// <summary>Short and hard to guess. The customer shows it at the door.</summary>
     public string Code { get; private set; } = "";
 
-    public int UserId { get; private set; }
+    public Guid UserId { get; private set; }
 
     public DateTimeOffset StartsAt { get; private set; }
 
@@ -88,7 +88,7 @@ public sealed class Booking
     }
 
     public static Result<Booking> Create(
-        string code, int userId, DateTimeOffset startsAt, DateTimeOffset endsAt, int guests, string? note, IEnumerable<int> placeIds, DateTimeOffset now)
+        string code, Guid userId, DateTimeOffset startsAt, DateTimeOffset endsAt, int guests, string? note, IEnumerable<int> placeIds, DateTimeOffset now)
     {
         var check = Check(guests, note);
         if (check.IsFailure) return Result<Booking>.Failure(check.Errors);

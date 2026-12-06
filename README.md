@@ -83,6 +83,8 @@ Anyone can open the floor at `/book`, and customers book there in three steps: h
 
 Nobody can lock, delete or change the role of their own account, and only an owner makes or removes owners, so one owner always stays. Their own password changes only from their profile, where the current one is needed. Changing their own email needs the current password too. Locking, deleting or changing a role ends the person's open sessions at once. Only someone who may lock the account can open it again. A new password does not.
 
+Each account has a Guid for its id, as in `/dashboard/users/9b1e4c7a-52d3-4f0e-a1c8-08de34f7a2b6`, so nobody can guess one and the ids don't tell how many accounts there are. A database from before this keeps every account with its bookings, ratings, history and Google sign-in. Everyone has to sign in once more after the update.
+
 ### Ratings and comments
 
 Only customers rate. Each one can rate each dish once and the restaurant once, and can edit or remove their own rating at any time. A rating is 1 to 5 stars and, if they like, a comment of up to 500 characters. Both are saved together.
@@ -162,14 +164,14 @@ Google itself only shows totals for the whole project, so this list is kept in t
 The site also writes a text log with [Serilog](https://serilog.net), one file per day, in `src/NileSpice.Web/App_Data/logs`. Each line says when, how serious (`INF` for what's normal, `WRN` for warnings, `ERR` for errors), where it came from, and what happened:
 
 ```
-2026-12-06 17:55:03 +02:00 INF Request: GET /book answered 200 in 5 ms, user 6, ::1
+2026-12-06 17:55:03 +02:00 INF Request: GET /book answered 200 in 5 ms, user 9b1e4c7a-52d3-4f0e-a1c8-08de34f7a2b6, ::1
 ```
 
 | | Activity page | Log files |
 | --- | --- | --- |
 | Where | Database table `Activities` | `App_Data/logs` |
 | Kept for | 365 days (`Activity:KeepDays`, 0 means forever) | 30 days (`Logs:KeepDays`) |
-| Has emails | Yes | No, only user numbers |
+| Has emails | Yes | No, only account ids |
 | Has IP addresses | Yes | Yes |
 | Has passwords or reset links | No | No |
 

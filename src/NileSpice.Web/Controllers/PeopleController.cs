@@ -40,17 +40,17 @@ public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> te
         return ShowPerson(result.Value);
     }
 
-    [HttpGet("{id:int}/edit")]
+    [HttpGet("{id:guid}/edit")]
     [Authorize(Policy = nameof(Permission.EditPeople))]
-    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(Guid id, CancellationToken cancellationToken)
     {
         var person = await Sender.Send(new GetPersonQuery(id), cancellationToken);
         return person.IsSuccess ? View(EditPersonForm.From(person.Value)) : Refusal(person) ?? BadRequest();
     }
 
-    [HttpPost("{id:int}/edit")]
+    [HttpPost("{id:guid}/edit")]
     [Authorize(Policy = nameof(Permission.EditPeople))]
-    public async Task<IActionResult> Edit(int id, EditPersonForm form, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(Guid id, EditPersonForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return View(form);
 
@@ -68,30 +68,30 @@ public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> te
         return ShowPerson(id);
     }
 
-    [HttpPost("{id:int}/role")]
-    public async Task<IActionResult> Role(int id, string? role, CancellationToken cancellationToken)
+    [HttpPost("{id:guid}/role")]
+    public async Task<IActionResult> Role(Guid id, string? role, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new ChangeRoleCommand(id, role ?? ""), cancellationToken);
         return Finish(result, name => Text["{0} has a new role now.", name], ShowPerson(id));
     }
 
-    [HttpPost("{id:int}/lock")]
-    public async Task<IActionResult> Lock(int id, CancellationToken cancellationToken)
+    [HttpPost("{id:guid}/lock")]
+    public async Task<IActionResult> Lock(Guid id, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new LockPersonCommand(id), cancellationToken);
         return Finish(result, name => Text["{0} can't sign in anymore.", name], ShowPerson(id));
     }
 
-    [HttpPost("{id:int}/unlock")]
-    public async Task<IActionResult> Unlock(int id, CancellationToken cancellationToken)
+    [HttpPost("{id:guid}/unlock")]
+    public async Task<IActionResult> Unlock(Guid id, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new UnlockPersonCommand(id), cancellationToken);
         return Finish(result, name => Text["{0} can sign in again.", name], ShowPerson(id));
     }
 
-    [HttpPost("{id:int}/delete")]
+    [HttpPost("{id:guid}/delete")]
     [Authorize(Policy = nameof(Permission.EditPeople))]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new DeletePersonCommand(id), cancellationToken);
         return Finish(result, name => Text["{0}'s account is deleted.", name], result.IsSuccess ? LocalRedirect("/dashboard/users") : ShowPerson(id));
@@ -106,5 +106,5 @@ public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> te
         return next;
     }
 
-    private IActionResult ShowPerson(int id) => LocalRedirect($"/dashboard/users/{id}");
+    private IActionResult ShowPerson(Guid id) => LocalRedirect($"/dashboard/users/{id}");
 }

@@ -12,7 +12,7 @@ namespace NileSpice.Application.Bookings;
 
 public sealed record BookingDto(
     string Code, DateTimeOffset StartsAt, DateTimeOffset EndsAt, int Guests, string? Note, IReadOnlyList<PlaceDto> Places,
-    DateTimeOffset CreatedAt, DateTimeOffset? CancelledAt, DateTimeOffset? ArrivedAt, int CustomerId, string CustomerName, string? CustomerPhone)
+    DateTimeOffset CreatedAt, DateTimeOffset? CancelledAt, DateTimeOffset? ArrivedAt, Guid CustomerId, string CustomerName, string? CustomerPhone)
 {
     /// <summary>True as well when nobody came, so it cancelled itself. <see cref="CancelledAt"/> is then when that happened.</summary>
     public bool IsCancelled => CancelledAt is not null;
@@ -52,7 +52,7 @@ public interface IBookingReader
     Task<BookingDto?> FindAsync(string code, CancellationToken cancellationToken);
 
     /// <summary>The latest first.</summary>
-    Task<IReadOnlyList<BookingDto>> ListForCustomerAsync(int customerId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<BookingDto>> ListForCustomerAsync(Guid customerId, CancellationToken cancellationToken);
 
     /// <summary>The ones starting in that stretch of time, cancelled ones too, the earliest first.</summary>
     Task<IReadOnlyList<BookingDto>> ListStartingAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken);

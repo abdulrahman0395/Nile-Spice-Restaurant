@@ -52,7 +52,7 @@ public class PipelineTests
     [Fact]
     public async Task An_admin_can_add_a_dish()
     {
-        var result = await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddDishCommand(Good));
+        var result = await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddDishCommand(Good));
 
         Assert.True(result.IsSuccess);
         Assert.Equal((1, 1), (_dishes.Items.Count, _dishes.Saves));
@@ -64,7 +64,7 @@ public class PipelineTests
     [InlineData(3, Roles.Customer)]
     public async Task Others_cannot_even_if_a_controller_forgot_to_check(int? id, string role)
     {
-        var result = await SenderFor(new FakeUser(id, role)).Send(new AddDishCommand(Good));
+        var result = await SenderFor(new FakeUser(Ids.Of(id), role)).Send(new AddDishCommand(Good));
 
         Assert.True(result.Has(ErrorKind.Forbidden));
         Assert.Empty(_dishes.Items);
@@ -74,7 +74,7 @@ public class PipelineTests
     public async Task A_session_that_ended_can_read_but_not_change_anything()
     {
         _menu.Courses.Add(new CourseDto(2, new LocalizedText("Mains"), 1));
-        var ended = SenderFor(new FakeUser(1, Roles.Owner), sessionEnded: true);
+        var ended = SenderFor(new FakeUser(Ids.Of(1), Roles.Owner), sessionEnded: true);
 
         Assert.True((await ended.Send(new AddDishCommand(Good))).Has(ErrorKind.Forbidden));
         Assert.Empty(_dishes.Items);
@@ -85,7 +85,7 @@ public class PipelineTests
     [Fact]
     public async Task A_bad_dish_is_not_saved()
     {
-        var result = await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddDishCommand(Good with { Price = -5 }));
+        var result = await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddDishCommand(Good with { Price = -5 }));
 
         Assert.Equal(DishErrors.PriceOutOfRange, Assert.Single(result.Errors));
         Assert.Equal((0, 0), (_dishes.Items.Count, _dishes.Saves));
@@ -110,7 +110,7 @@ public class PipelineTests
     {
         _courses.Exists = id => id != 2;
 
-        var result = await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddDishCommand(Good));
+        var result = await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddDishCommand(Good));
 
         Assert.Equal(DishErrors.CourseInvalid, Assert.Single(result.Errors));
         Assert.Equal((0, 0), (_dishes.Items.Count, _dishes.Saves));
@@ -119,7 +119,7 @@ public class PipelineTests
     [Fact]
     public async Task A_new_course_goes_last()
     {
-        Assert.True((await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddCourseCommand(new LocalizedText("Soups")))).IsSuccess);
+        Assert.True((await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddCourseCommand(new LocalizedText("Soups")))).IsSuccess);
 
         Assert.Equal(["Starters 1", "Drinks 5", "Soups 6"], _courses.Items.Select(c => $"{c.Name.English} {c.Position}"));
         Assert.Equal(1, _dishes.Saves);
@@ -131,7 +131,7 @@ public class PipelineTests
     [InlineData("", null, "course.name.required")]
     public async Task A_bad_course_is_not_saved(string english, string? arabic, string code)
     {
-        var result = await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddCourseCommand(new LocalizedText(english, arabic)));
+        var result = await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddCourseCommand(new LocalizedText(english, arabic)));
 
         Assert.Equal([code], result.Errors.Select(e => e.Code));
         Assert.Equal((2, 0), (_courses.Items.Count, _dishes.Saves));
@@ -140,7 +140,7 @@ public class PipelineTests
     [Fact]
     public async Task An_uploaded_photo_is_used_instead_of_the_link()
     {
-        var sender = SenderFor(new FakeUser(1, Roles.Owner));
+        var sender = SenderFor(new FakeUser(Ids.Of(1), Roles.Owner));
 
         await sender.Send(new AddDishCommand(Good, Upload));
         Assert.Equal(FakePhotos.Saved, _dishes.Items[0].Photo);
@@ -159,13 +159,13 @@ public class PipelineTests
     public async Task An_uploaded_photo_goes_when_the_work_fails()
     {
         _courses.Exists = _ => false;
-        await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddDishCommand(Good, Upload));
+        await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddDishCommand(Good, Upload));
         Assert.Equal([FakePhotos.Saved], _photos.Deleted);
 
         // A crash too.
         _courses.Exists = _ => true;
         _dishes.IsDown = true;
-        await Assert.ThrowsAsync<TimeoutException>(() => SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddDishCommand(Good, Upload)));
+        await Assert.ThrowsAsync<TimeoutException>(() => SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddDishCommand(Good, Upload)));
         Assert.Equal([FakePhotos.Saved, FakePhotos.Saved], _photos.Deleted);
     }
 
@@ -174,7 +174,7 @@ public class PipelineTests
     {
         _photos.Answer = PhotoErrors.Unreadable;
 
-        var result = await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddDishCommand(Good, Upload));
+        var result = await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddDishCommand(Good, Upload));
 
         Assert.Equal(PhotoErrors.Unreadable, Assert.Single(result.Errors));
         Assert.Empty(_dishes.Items);
@@ -185,7 +185,7 @@ public class PipelineTests
     [InlineData(3, Roles.Customer)]
     public async Task Nothing_is_kept_from_people_who_may_not_upload(int? id, string role)
     {
-        await SenderFor(new FakeUser(id, role)).Send(new AddDishCommand(Good, Upload));
+        await SenderFor(new FakeUser(Ids.Of(id), role)).Send(new AddDishCommand(Good, Upload));
         Assert.True((await SenderFor(new FakeUser(null)).Send(new UploadPhotoCommand(Upload))).Has(ErrorKind.Forbidden));
 
         Assert.Equal(0, _photos.Saves);
@@ -195,11 +195,11 @@ public class PipelineTests
     public async Task Only_customers_have_stars_of_their_own_on_the_menu()
     {
         await SenderFor(new FakeUser(null)).Send(new GetMenuQuery());
-        await SenderFor(new FakeUser(1, Roles.Owner)).Send(new GetMenuQuery());
-        await SenderFor(new FakeUser(2, Roles.Waiter)).Send(new GetMenuQuery());
-        await SenderFor(new FakeUser(3, Roles.Customer)).Send(new GetMenuQuery());
+        await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new GetMenuQuery());
+        await SenderFor(new FakeUser(Ids.Of(2), Roles.Waiter)).Send(new GetMenuQuery());
+        await SenderFor(new FakeUser(Ids.Of(3), Roles.Customer)).Send(new GetMenuQuery());
 
-        Assert.Equal([null, null, null, 3], _menu.Customers);
+        Assert.Equal([null, null, null, Ids.Of(3)], _menu.Customers);
     }
 
     [Theory]
@@ -208,7 +208,7 @@ public class PipelineTests
     [InlineData(3, Roles.Customer)]
     public async Task Only_admins_use_a_link_as_their_photo(int? id, string role) =>
         // No IUserAccounts is registered, so reaching the handler would throw.
-        Assert.True((await SenderFor(new FakeUser(id, role)).Send(new UsePhotoLinkCommand("/a.jpg"))).Has(ErrorKind.Forbidden));
+        Assert.True((await SenderFor(new FakeUser(Ids.Of(id), role)).Send(new UsePhotoLinkCommand("/a.jpg"))).Has(ErrorKind.Forbidden));
 
     [Theory]
     [InlineData(null, "")]
@@ -217,9 +217,9 @@ public class PipelineTests
     public async Task Only_customers_rate_and_comment(int? id, string role)
     {
         // No rating repository is registered, so reaching the handler would throw.
-        Assert.True((await SenderFor(new FakeUser(id, role)).Send(new RateCommand(1, 5, null))).Has(ErrorKind.Forbidden));
-        Assert.True((await SenderFor(new FakeUser(id, role)).Send(new RemoveRatingCommand(1))).Has(ErrorKind.Forbidden));
-        Assert.True((await SenderFor(new FakeUser(id, role)).Send(new RateCommand(null, 5, "x"))).Has(ErrorKind.Forbidden));
+        Assert.True((await SenderFor(new FakeUser(Ids.Of(id), role)).Send(new RateCommand(1, 5, null))).Has(ErrorKind.Forbidden));
+        Assert.True((await SenderFor(new FakeUser(Ids.Of(id), role)).Send(new RemoveRatingCommand(1))).Has(ErrorKind.Forbidden));
+        Assert.True((await SenderFor(new FakeUser(Ids.Of(id), role)).Send(new RateCommand(null, 5, "x"))).Has(ErrorKind.Forbidden));
     }
 
     [Fact]
@@ -230,7 +230,7 @@ public class PipelineTests
             new AddEmployeeCommand("", "nope", null, "short", Roles.Waiter, "javascript:x"));
         Assert.True(result.Has(ErrorKind.Forbidden));
 
-        result = await SenderFor(new FakeUser(1, Roles.Owner)).Send(new AddEmployeeCommand("", "nope", null, "short", Roles.Customer, "javascript:x", "12"));
+        result = await SenderFor(new FakeUser(Ids.Of(1), Roles.Owner)).Send(new AddEmployeeCommand("", "nope", null, "short", Roles.Customer, "javascript:x", "12"));
         Assert.Equal(
             ["account.email.invalid", "account.password.short", "person.birth-date.required", "person.name.required", "person.phone.invalid", "person.role.unknown", "photo.invalid"],
             result.Errors.Select(e => e.Code).Order());

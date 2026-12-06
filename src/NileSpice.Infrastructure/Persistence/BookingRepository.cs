@@ -24,7 +24,7 @@ internal sealed class BookingRepository(AppDbContext db) : IBookingRepository
     public Task<List<Booking>> ListActiveAsync(DateTimeOffset from, DateTimeOffset to, DateTimeOffset now, CancellationToken cancellationToken) =>
         Holding(now).Include(b => b.Places).Where(b => b.StartsAt < to && from < b.EndsAt).ToListAsync(cancellationToken);
 
-    public Task<List<Booking>> ListUpcomingAsync(int customerId, DateTimeOffset now, CancellationToken cancellationToken) =>
+    public Task<List<Booking>> ListUpcomingAsync(Guid customerId, DateTimeOffset now, CancellationToken cancellationToken) =>
         Holding(now).Where(b => b.UserId == customerId && b.EndsAt > now).ToListAsync(cancellationToken);
 
     public Task<Booking?> FindAsync(string code, CancellationToken cancellationToken) =>

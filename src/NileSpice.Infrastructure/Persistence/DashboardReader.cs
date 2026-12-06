@@ -41,7 +41,7 @@ internal sealed class DashboardReader(AppDbContext db, TimeProvider clock) : IDa
         return new PagedList<UserSummary>(await SummarizeAsync(found, cancellationToken), page, pageSize, total);
     }
 
-    public async Task<UserSummary?> FindUserAsync(int id, CancellationToken cancellationToken)
+    public async Task<UserSummary?> FindUserAsync(Guid id, CancellationToken cancellationToken)
     {
         var user = await db.Users.AsNoTracking().Where(u => u.Id == id).ToListAsync(cancellationToken);
         return (await SummarizeAsync(user, cancellationToken)).SingleOrDefault();

@@ -16,7 +16,7 @@ public sealed record UserSummary(
 
 /// <summary><see cref="UserName"/> is null when no account (or no longer an account) is behind the entry.</summary>
 public sealed record ActivityDto(
-    DateTimeOffset At, ActivityKind Kind, bool Succeeded, int? UserId, string? UserName, string? Email,
+    DateTimeOffset At, ActivityKind Kind, bool Succeeded, Guid? UserId, string? UserName, string? Email,
     string? Method, string? Subject, string? Reason, string? IpAddress, string? Device);
 
 public enum UserStatus
@@ -30,7 +30,7 @@ public sealed record UserFilter(string? Search = null, string? Method = null, st
     DateTimeOffset? JoinedSince = null, bool NewestFirst = false);
 
 public sealed record ActivityFilter(
-    string? Search = null, IReadOnlyList<ActivityKind>? Kinds = null, bool? Succeeded = null, DateTimeOffset? Since = null, int? UserId = null);
+    string? Search = null, IReadOnlyList<ActivityKind>? Kinds = null, bool? Succeeded = null, DateTimeOffset? Since = null, Guid? UserId = null);
 
 public sealed record UserTotals(int All, int WithGoogle, int Locked);
 
@@ -59,7 +59,7 @@ public interface IDashboardReader
 
     Task<PagedList<UserSummary>> ListUsersAsync(UserFilter filter, int page, int pageSize, CancellationToken cancellationToken);
 
-    Task<UserSummary?> FindUserAsync(int id, CancellationToken cancellationToken);
+    Task<UserSummary?> FindUserAsync(Guid id, CancellationToken cancellationToken);
 
     Task<PagedList<ActivityDto>> ListActivityAsync(ActivityFilter filter, int page, int pageSize, CancellationToken cancellationToken);
 

@@ -68,7 +68,7 @@ public static class DependencyInjection
     private static void AddIdentity(IServiceCollection services)
     {
         services
-            .AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
+            .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
             {
                 options.User.RequireUniqueEmail = true;
                 options.User.AllowedUserNameCharacters = "";
@@ -84,6 +84,7 @@ public static class DependencyInjection
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
             })
             .AddEntityFrameworkStores<AppDbContext>()
+            .AddUserStore<AccountStore>()
             .AddUserValidator<UniquePhoneValidator>()
             .AddClaimsPrincipalFactory<AccountClaims>()
             .AddDefaultTokenProviders();

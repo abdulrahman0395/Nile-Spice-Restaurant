@@ -12,14 +12,14 @@ internal sealed class MenuReader(AppDbContext db) : IMenuReader
             .Select(c => new CourseDto(c.Id, c.Name, db.Dishes.Count(d => d.CourseId == c.Id)))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<MenuItem>> ListAsync(int? customerId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<MenuItem>> ListAsync(Guid? customerId, CancellationToken cancellationToken) =>
         ToItems(await Rows(customerId).OrderBy(r => r.Dish.Id).ToListAsync(cancellationToken));
 
     public async Task<IReadOnlyList<MenuItem>> ListTopAsync(int count, CancellationToken cancellationToken) =>
         ToItems(await Rows(null).OrderByDescending(r => r.Average).ThenByDescending(r => r.Count).ThenBy(r => r.Dish.Id)
             .Take(count).ToListAsync(cancellationToken));
 
-    private IQueryable<Row> Rows(int? customerId) => db.Dishes.AsNoTracking().Select(dish => new Row
+    private IQueryable<Row> Rows(Guid? customerId) => db.Dishes.AsNoTracking().Select(dish => new Row
     {
         Dish = dish,
         Average = db.Ratings.Where(r => r.DishId == dish.Id).Average(r => (double?)r.Stars),

@@ -16,7 +16,7 @@ public sealed class LogFileOptions
 /// <summary>Serilog: what happens on the site goes to the console and to one file per day.</summary>
 public static class SiteLogging
 {
-    // Such as "2026-12-06 17:55:03 +02:00 INF Request: GET /book answered 200 in 5 ms, user 6, ::1".
+    // Such as "2026-12-06 17:55:03 +02:00 INF Request: GET /book answered 200 in 5 ms, user 9b1e4c7a-52d3-4f0e-a1c8-08de34f7a2b6, ::1".
     private const string Template = "{Timestamp:yyyy-MM-dd HH:mm:ss zzz} {Level:u3} {LogSource}: {Message:lj}{NewLine}{Exception}";
     private const long MaxFileBytes = 10 * 1024 * 1024;
     private const int MaxFiles = 100;

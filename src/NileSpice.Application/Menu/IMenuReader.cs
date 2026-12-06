@@ -6,7 +6,7 @@ public interface IMenuReader
     /// <summary>In menu order, with the empty ones.</summary>
     Task<IReadOnlyList<CourseDto>> ListCoursesAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<MenuItem>> ListAsync(int? customerId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<MenuItem>> ListAsync(Guid? customerId, CancellationToken cancellationToken);
 
     /// <summary>Best average first. Dishes nobody rated come last.</summary>
     Task<IReadOnlyList<MenuItem>> ListTopAsync(int count, CancellationToken cancellationToken);

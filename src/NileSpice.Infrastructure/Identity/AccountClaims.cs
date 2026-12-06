@@ -6,8 +6,8 @@ using NileSpice.Application.Abstractions.Identity;
 namespace NileSpice.Infrastructure.Identity;
 
 /// <summary>Puts the name and photo in the cookie, so every page can show them without asking the database.</summary>
-internal sealed class AccountClaims(UserManager<ApplicationUser> users, RoleManager<IdentityRole<int>> roles, IOptions<IdentityOptions> options)
-    : UserClaimsPrincipalFactory<ApplicationUser, IdentityRole<int>>(users, roles, options)
+internal sealed class AccountClaims(UserManager<ApplicationUser> users, RoleManager<IdentityRole<Guid>> roles, IOptions<IdentityOptions> options)
+    : UserClaimsPrincipalFactory<ApplicationUser, IdentityRole<Guid>>(users, roles, options)
 {
     // Browsers send the cookie with every request, so a very long link stays out of it.
     private const int MaxPhotoLength = 500;

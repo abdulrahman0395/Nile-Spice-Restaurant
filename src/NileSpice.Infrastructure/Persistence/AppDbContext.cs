@@ -12,7 +12,7 @@ using NileSpice.Infrastructure.Site;
 namespace NileSpice.Infrastructure.Persistence;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>(options), IUnitOfWork
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IUnitOfWork
 {
     public DbSet<Dish> Dishes => Set<Dish>();
 

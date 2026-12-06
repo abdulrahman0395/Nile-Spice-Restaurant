@@ -1,6 +1,6 @@
 namespace NileSpice.Application.Abstractions.Identity;
 
-public sealed record UserDto(int Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? Phone, bool HasPassword);
+public sealed record UserDto(Guid Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? Phone, bool HasPassword);
 
 public sealed record NewUser(string FullName, string Email, DateOnly? BirthDate, string? Photo, string Role, string? Phone = null);
 
@@ -28,7 +28,7 @@ public enum SignInOutcome
 }
 
 /// <summary><see cref="UserId"/> is null when the person has no account here yet.</summary>
-public sealed record ExternalSignIn(ExternalSignInOutcome Outcome, string? Provider = null, int? UserId = null);
+public sealed record ExternalSignIn(ExternalSignInOutcome Outcome, string? Provider = null, Guid? UserId = null);
 
 public enum ExternalSignInOutcome
 {

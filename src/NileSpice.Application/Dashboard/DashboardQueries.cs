@@ -17,7 +17,7 @@ public sealed record GetDashboardQuery(int ChartDays, int RecentCount, int Lates
 public sealed record ListUsersQuery(UserFilter Filter, int Page) : IQuery<PagedList<UserSummary>>;
 
 [RequireSignIn(Permission.SeePeople)]
-public sealed record GetUserActivityQuery(int UserId, int Page) : IQuery<UserActivity>;
+public sealed record GetUserActivityQuery(Guid UserId, int Page) : IQuery<UserActivity>;
 
 [RequireSignIn(Permission.SeeActivity)]
 public sealed record ListActivityQuery(ActivityFilter Filter, int Page) : IQuery<PagedList<ActivityDto>>;

@@ -48,7 +48,7 @@ internal sealed class ExternalLogins(
         return new ExternalSignIn(outcome, info.LoginProvider, user?.Id);
     }
 
-    public async Task<Result<int>> CreateAccountAsync(NewUser user, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> CreateAccountAsync(NewUser user, CancellationToken cancellationToken)
     {
         var info = await signIn.GetExternalLoginInfoAsync();
         if (info is null) return AccountErrors.ExternalFailed;
@@ -64,7 +64,7 @@ internal sealed class ExternalLogins(
             if (result.Succeeded) result = await users.AddLoginAsync(created, info);
             if (!result.Succeeded)
             {
-                return Result<int>.Failure([.. result.ToErrors().Select(e => e == AccountErrors.EmailTaken ? AccountErrors.ExternalEmailTaken : e)]);
+                return Result<Guid>.Failure([.. result.ToErrors().Select(e => e == AccountErrors.EmailTaken ? AccountErrors.ExternalEmailTaken : e)]);
             }
         }
         catch (DbUpdateException)
@@ -77,7 +77,7 @@ internal sealed class ExternalLogins(
         return created.Id;
     }
 
-    public async Task<Result<string>> ConnectAsync(int userId, CancellationToken cancellationToken)
+    public async Task<Result<string>> ConnectAsync(Guid userId, CancellationToken cancellationToken)
     {
         // Passing the id makes Identity check that the same person started and finished this.
         var info = await signIn.GetExternalLoginInfoAsync(userId.ToString());
@@ -92,7 +92,7 @@ internal sealed class ExternalLogins(
         return result.Succeeded ? info.LoginProvider : Result<string>.Failure(result.ToErrors());
     }
 
-    public async Task<Result> DisconnectAsync(int userId, string provider, CancellationToken cancellationToken)
+    public async Task<Result> DisconnectAsync(Guid userId, string provider, CancellationToken cancellationToken)
     {
         var user = await users.FindByIdAsync(userId.ToString());
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -106,7 +106,7 @@ internal sealed class ExternalLogins(
         return Result.Success();
     }
 
-    public async Task<IReadOnlyList<string>> ListConnectedAsync(int userId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> ListConnectedAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await users.FindByIdAsync(userId.ToString());
         return user is null ? [] : [.. (await users.GetLoginsAsync(user)).Select(l => l.LoginProvider)];

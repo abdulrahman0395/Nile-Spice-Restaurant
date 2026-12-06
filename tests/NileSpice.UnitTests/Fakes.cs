@@ -7,9 +7,17 @@ using NileSpice.Domain.Dishes;
 
 namespace NileSpice.UnitTests;
 
-internal sealed class FakeUser(int? id, params string[] roles) : ICurrentUser
+/// <summary>Account ids for tests that need a few different people.</summary>
+internal static class Ids
 {
-    public int? Id => id;
+    public static Guid Of(int person) => new(person, 0, 0, new byte[8]);
+
+    public static Guid? Of(int? person) => person is null ? null : Of(person.Value);
+}
+
+internal sealed class FakeUser(Guid? id, params string[] roles) : ICurrentUser
+{
+    public Guid? Id => id;
 
     public string? FullName => null;
 
@@ -26,9 +34,9 @@ internal sealed class FakeSignIn : ISignInService
 
     public Task<SignInOutcome> SignInAsync(string login, string password, bool remember, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-    public Task SignInAsync(int userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task SignInAsync(Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-    public Task RefreshAsync(int userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task RefreshAsync(Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task SignOutAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 }
@@ -126,9 +134,9 @@ internal sealed class FakeMenu(params DishDetails[] dishes) : IMenuReader
     public List<CourseDto> Courses { get; } = [];
 
     /// <summary>Whose stars were asked for each time the menu was read.</summary>
-    public List<int?> Customers { get; } = [];
+    public List<Guid?> Customers { get; } = [];
 
-    public Task<IReadOnlyList<MenuItem>> ListAsync(int? customerId, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<MenuItem>> ListAsync(Guid? customerId, CancellationToken cancellationToken)
     {
         Customers.Add(customerId);
         return Task.FromResult<IReadOnlyList<MenuItem>>(

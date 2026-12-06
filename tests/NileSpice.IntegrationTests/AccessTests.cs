@@ -21,19 +21,19 @@ public class AccessTests(Site site)
     [InlineData("/bookings", "in", "no", "ok", "no", "ok", "ok", "ok")]
     [InlineData("/account/bookings", "in", "ok", "no", "no", "no", "no", "no")]
     [InlineData("/team", "in", "no", "ok", "ok", "ok", "ok", "ok")]
-    [InlineData("/team/5", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/team/{waiter}", "in", "no", "no", "no", "no", "ok", "ok")]
     [InlineData("/team/add", "in", "no", "no", "no", "no", "ok", "ok")]
-    [InlineData("/team/5/edit", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/team/{waiter}/edit", "in", "no", "no", "no", "no", "ok", "ok")]
     [InlineData("/menu/add", "in", "no", "no", "ok", "no", "ok", "ok")]
     [InlineData("/menu/1/edit", "in", "no", "no", "ok", "no", "ok", "ok")]
     [InlineData("/menu/courses", "in", "no", "no", "ok", "no", "ok", "ok")]
     [InlineData("/menu/courses/1/edit", "in", "no", "no", "ok", "no", "ok", "ok")]
     [InlineData("/dashboard", "in", "no", "no", "no", "no", "ok", "ok")]
     [InlineData("/dashboard/users", "in", "no", "no", "no", "no", "ok", "ok")]
-    [InlineData("/dashboard/users/5", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/dashboard/users/{waiter}", "in", "no", "no", "no", "no", "ok", "ok")]
     [InlineData("/dashboard/activity", "in", "no", "no", "no", "no", "no", "ok")]
     [InlineData("/dashboard/users/add", "in", "no", "no", "no", "no", "no", "ok")]
-    [InlineData("/dashboard/users/5/edit", "in", "no", "no", "no", "no", "no", "ok")]
+    [InlineData("/dashboard/users/{waiter}/edit", "in", "no", "no", "no", "no", "no", "ok")]
     [InlineData("/credits", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
     [InlineData("/reviews", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
     [InlineData("/menu/1/reviews", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
@@ -54,6 +54,7 @@ public class AccessTests(Site site)
     public async Task Each_page_opens_only_for_the_right_people(
         string path, string visitor, string customer, string waiter, string chef, string host, string manager, string owner)
     {
+        path = await site.Link(path);
         List<string> outcomes = [Describe(await site.Open().Get(path)), Describe(await (await site.OpenAsCustomer()).Get(path))];
         foreach (var role in LowestFirst) outcomes.Add(Describe(await (await site.OpenAsStaff(role)).Get(path)));
 
@@ -70,14 +71,14 @@ public class AccessTests(Site site)
     [InlineData("/menu/courses/1/move", Roles.Host)]
     [InlineData("/menu/courses/5/delete", Roles.Host)]
     [InlineData("/team/add", Roles.Host, Roles.Chef)]
-    [InlineData("/team/2/edit", Roles.Host, Roles.Chef)]
-    [InlineData("/team/2/delete", Roles.Host, Roles.Chef)]
+    [InlineData("/team/{manager}/edit", Roles.Host, Roles.Chef)]
+    [InlineData("/team/{manager}/delete", Roles.Host, Roles.Chef)]
     [InlineData("/dashboard/users/add", Roles.Host, Roles.Chef, Roles.Manager)]
-    [InlineData("/dashboard/users/2/edit", Roles.Host, Roles.Chef, Roles.Manager)]
-    [InlineData("/dashboard/users/2/role", Roles.Host, Roles.Chef)]
-    [InlineData("/dashboard/users/2/lock", Roles.Host, Roles.Chef)]
-    [InlineData("/dashboard/users/2/unlock", Roles.Host, Roles.Chef)]
-    [InlineData("/dashboard/users/2/delete", Roles.Host, Roles.Chef, Roles.Manager)]
+    [InlineData("/dashboard/users/{manager}/edit", Roles.Host, Roles.Chef, Roles.Manager)]
+    [InlineData("/dashboard/users/{manager}/role", Roles.Host, Roles.Chef)]
+    [InlineData("/dashboard/users/{manager}/lock", Roles.Host, Roles.Chef)]
+    [InlineData("/dashboard/users/{manager}/unlock", Roles.Host, Roles.Chef)]
+    [InlineData("/dashboard/users/{manager}/delete", Roles.Host, Roles.Chef, Roles.Manager)]
     [InlineData("/site/welcome", Roles.Host, Roles.Chef)]
     [InlineData("/site/dishes", Roles.Host, Roles.Chef)]
     [InlineData("/site/story", Roles.Host, Roles.Chef)]
@@ -95,6 +96,7 @@ public class AccessTests(Site site)
     [InlineData("/site/words/reset", Roles.Host, Roles.Chef)]
     public async Task Staff_forms_refuse_whoever_may_not_send_them(string action, params string[] alsoRefused)
     {
+        action = await site.Link(action);
         (string, string)[] fields =
         [
             ("NameEn", "Hacked"), ("IngredientsEn", "Hacked"), ("Price", "1"), ("CourseId", "2"), ("Photo", "/x.jpg"),
@@ -113,7 +115,7 @@ public class AccessTests(Site site)
 
         Assert.Equal(["Starters", "Main dishes", "Desserts", "Drinks"], await site.Db(db => db.Courses.OrderBy(c => c.Position).Select(c => c.Name.English).ToListAsync()));
         Assert.True(await site.Db(db => db.Dishes.AnyAsync(d => d.Id == 1)));
-        Assert.True(await site.Db(db => db.Users.AnyAsync(u => u.Id == 2)));
+        Assert.True(await site.Db(db => db.Users.AnyAsync(u => u.Email == Site.Manager)));
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.FullName == "Hacked")));
         Assert.False(await site.Db(db => db.Dishes.AnyAsync(d => d.Photo == "/x.jpg")));
         Assert.False(await site.Db(db => db.SiteParts.AnyAsync()));
@@ -122,7 +124,7 @@ public class AccessTests(Site site)
         Assert.False(await site.Db(db => db.Places.AnyAsync(p => p.Number == 50 || p.X == 500 || p.RemovedAt != null)));
         Assert.Equal(["Waiter"], await site.RolesOf(Site.Waiter));
         Assert.Equal(["Manager"], await site.RolesOf(Site.Manager));
-        Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Id == 2 && u.LockoutEnd != null)));
+        Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Email == Site.Manager && u.LockoutEnd != null)));
     }
 
     [Fact]

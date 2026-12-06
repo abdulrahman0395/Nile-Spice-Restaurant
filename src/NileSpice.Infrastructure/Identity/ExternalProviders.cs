@@ -55,7 +55,7 @@ public static class ExternalProviders
             // Identity keeps the id here when a signed-in person was connecting the account instead of signing in with it.
             string? connecting = null;
             context.Properties?.Items.TryGetValue("XsrfId", out connecting);
-            var action = int.TryParse(connecting, out var userId)
+            var action = Guid.TryParse(connecting, out var userId)
                 ? new TrackedAction(ActivityKind.ConnectLogin, userId, Method: context.Scheme.Name)
                 : new TrackedAction(ActivityKind.SignIn, Method: context.Scheme.Name);
             await context.HttpContext.RequestServices.GetRequiredService<IActivityLog>()
@@ -74,6 +74,6 @@ public sealed class ExternalChallenge
 
     public ExternalChallenge(SignInManager<ApplicationUser> signIn) => _signIn = signIn;
 
-    public AuthenticationProperties Prepare(string provider, string returnPath, int? connectToUserId = null) =>
+    public AuthenticationProperties Prepare(string provider, string returnPath, Guid? connectToUserId = null) =>
         _signIn.ConfigureExternalAuthenticationProperties(provider, returnPath, connectToUserId?.ToString());
 }

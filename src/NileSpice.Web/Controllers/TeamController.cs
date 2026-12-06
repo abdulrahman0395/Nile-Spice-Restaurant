@@ -22,9 +22,9 @@ public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text
         return team.IsSuccess ? View(team.Value) : Forbid();
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = nameof(Permission.ManageTeam))]
-    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Details(Guid id, CancellationToken cancellationToken)
     {
         var employee = await Sender.Send(new GetEmployeeQuery(id), cancellationToken);
         return employee.IsSuccess ? View(employee.Value) : Refusal(employee) ?? BadRequest();
@@ -53,17 +53,17 @@ public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpGet("{id:int}/edit")]
+    [HttpGet("{id:guid}/edit")]
     [Authorize(Policy = nameof(Permission.ManageTeam))]
-    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(Guid id, CancellationToken cancellationToken)
     {
         var employee = await Sender.Send(new GetEmployeeQuery(id), cancellationToken);
         return employee.IsSuccess ? View(EditEmployeeForm.From(employee.Value.Person)) : Refusal(employee) ?? BadRequest();
     }
 
-    [HttpPost("{id:int}/edit")]
+    [HttpPost("{id:guid}/edit")]
     [Authorize(Policy = nameof(Permission.ManageTeam))]
-    public async Task<IActionResult> Edit(int id, EditEmployeeForm form, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(Guid id, EditEmployeeForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return View(form);
 
@@ -80,9 +80,9 @@ public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost("{id:int}/delete")]
+    [HttpPost("{id:guid}/delete")]
     [Authorize(Policy = nameof(Permission.ManageTeam))]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new DeleteEmployeeCommand(id), cancellationToken);
         if (result.IsFailure) return Refusal(result) ?? BadRequest();

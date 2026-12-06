@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace NileSpice.Infrastructure.Identity;
 
-public sealed class ApplicationUser : IdentityUser<int>
+public sealed class ApplicationUser : IdentityUser<Guid>
 {
     public required string FullName { get; set; }
 

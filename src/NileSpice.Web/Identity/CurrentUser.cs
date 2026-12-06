@@ -8,7 +8,7 @@ internal sealed class CurrentUser(IHttpContextAccessor http) : ICurrentUser
 {
     private ClaimsPrincipal? User => http.HttpContext?.User;
 
-    public int? Id => int.TryParse(User?.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+    public Guid? Id => Guid.TryParse(User?.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
     public string? FullName => User?.FindFirstValue(AccountClaimTypes.FullName);
 

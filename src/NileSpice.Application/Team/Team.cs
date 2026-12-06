@@ -17,7 +17,7 @@ public sealed record GetTeamQuery : IQuery<IReadOnlyList<TeamMember>>;
 public sealed record TeamMember(UserDto Person, string Role);
 
 [RequireSignIn(Permission.ManageTeam)]
-public sealed record GetEmployeeQuery(int Id) : IQuery<TeamMember>;
+public sealed record GetEmployeeQuery(Guid Id) : IQuery<TeamMember>;
 
 [RequireSignIn(Permission.ManageTeam)]
 public sealed record AddEmployeeCommand(
@@ -30,14 +30,14 @@ public sealed record AddEmployeeCommand(
 /// <summary>Leave <see cref="NewPassword"/> empty to keep the current password.</summary>
 [RequireSignIn(Permission.ManageTeam)]
 public sealed record EditEmployeeCommand(
-    int Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null)
+    Guid Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null)
     : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditEmployee, Subject: FullName);
 }
 
 [RequireSignIn(Permission.ManageTeam)]
-public sealed record DeleteEmployeeCommand(int Id) : ICommand<string>, ITracked
+public sealed record DeleteEmployeeCommand(Guid Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) =>
         new(ActivityKind.DeleteEmployee, Subject: result is Result<string> { IsSuccess: true } deleted ? deleted.Value : null);

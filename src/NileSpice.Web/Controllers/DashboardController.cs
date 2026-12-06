@@ -40,9 +40,9 @@ public sealed class DashboardController(
         return users.IsSuccess ? View(new UsersPage(users.Value, filter)) : Forbid();
     }
 
-    [HttpGet("users/{id:int}")]
+    [HttpGet("users/{id:guid}")]
     [Authorize(Policy = nameof(Permission.SeePeople))]
-    public async Task<IActionResult> Person(int id, int page, CancellationToken cancellationToken)
+    public async Task<IActionResult> Person(Guid id, int page, CancellationToken cancellationToken)
     {
         var person = await Sender.Send(new GetUserActivityQuery(id, page), cancellationToken);
         return person.IsSuccess ? View(person.Value) : Refusal(person) ?? BadRequest();

@@ -8,7 +8,7 @@ namespace NileSpice.Application.Abstractions;
 /// The mobile number is never saved: numbers stay out of the history.
 /// </summary>
 public sealed record TrackedAction(
-    ActivityKind Kind, int? UserId = null, string? Email = null, string? Method = null, string? Subject = null, string? Phone = null);
+    ActivityKind Kind, Guid? UserId = null, string? Email = null, string? Method = null, string? Subject = null, string? Phone = null);
 
 public interface IActivityLog
 {

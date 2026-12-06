@@ -11,12 +11,12 @@ using NileSpice.Domain.Users;
 namespace NileSpice.Application.People;
 
 [RequireSignIn(Permission.EditPeople)]
-public sealed record GetPersonQuery(int Id) : IQuery<UserDto>;
+public sealed record GetPersonQuery(Guid Id) : IQuery<UserDto>;
 
 [RequireSignIn(Permission.EditPeople)]
 public sealed record AddPersonCommand(
     string FullName, string Email, DateOnly? BirthDate, string Password, string Role, string? Photo, string? Phone = null, PhotoUpload? Upload = null)
-    : ICommand<int>, ITracked
+    : ICommand<Guid>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.AddPerson, Subject: FullName);
 }
@@ -27,7 +27,7 @@ public sealed record AddPersonCommand(
 /// </summary>
 [RequireSignIn(Permission.EditPeople)]
 public sealed record EditPersonCommand(
-    int Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null,
+    Guid Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null,
     string? CurrentPassword = null)
     : ICommand, ITracked
 {
@@ -36,25 +36,25 @@ public sealed record EditPersonCommand(
 
 /// <summary>These return the person's name.</summary>
 [RequireSignIn(Permission.SeePeople)]
-public sealed record ChangeRoleCommand(int Id, string Role) : ICommand<string>, ITracked
+public sealed record ChangeRoleCommand(Guid Id, string Role) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.ChangeRole, Subject: result.Name());
 }
 
 [RequireSignIn(Permission.SeePeople)]
-public sealed record LockPersonCommand(int Id) : ICommand<string>, ITracked
+public sealed record LockPersonCommand(Guid Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.LockPerson, Subject: result.Name());
 }
 
 [RequireSignIn(Permission.SeePeople)]
-public sealed record UnlockPersonCommand(int Id) : ICommand<string>, ITracked
+public sealed record UnlockPersonCommand(Guid Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.UnlockPerson, Subject: result.Name());
 }
 
 [RequireSignIn(Permission.EditPeople)]
-public sealed record DeletePersonCommand(int Id) : ICommand<string>, ITracked
+public sealed record DeletePersonCommand(Guid Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.DeletePerson, Subject: result.Name());
 }
@@ -117,7 +117,7 @@ internal sealed class PeopleGuard(IUserAccounts users, ICurrentUser me)
     /// Finds the person, unless it's the one asking. It also asks the database for the asker's role now, so a role taken
     /// away a moment ago no longer counts. Together that means one owner is always left.
     /// </summary>
-    public async Task<Result<OtherPerson>> FindOtherAsync(int id, Permission permission, CancellationToken cancellationToken)
+    public async Task<Result<OtherPerson>> FindOtherAsync(Guid id, Permission permission, CancellationToken cancellationToken)
     {
         if (await MyRoleAsync(permission, cancellationToken) is not { } mine) return PeopleErrors.NotAllowed;
         if (id == me.Id) return PeopleErrors.Yourself;
@@ -128,7 +128,7 @@ internal sealed class PeopleGuard(IUserAccounts users, ICurrentUser me)
     }
 
     /// <summary>Someone on the staff the asker may edit and remove. For a manager, only the crew.</summary>
-    public async Task<Result<OtherPerson>> FindTeamMemberAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result<OtherPerson>> FindTeamMemberAsync(Guid id, CancellationToken cancellationToken)
     {
         var other = await FindOtherAsync(id, Permission.ManageTeam, cancellationToken);
         if (other.IsFailure) return other.Errors.Contains(PeopleErrors.NotAllowed) ? other : AccountErrors.EmployeeNotFound;
@@ -152,9 +152,9 @@ internal sealed class GetPersonHandler(IUserAccounts users) : IRequestHandler<Ge
     }
 }
 
-internal sealed class AddPersonHandler(IUserAccounts users, PeopleGuard guard, PhotoChange photo) : IRequestHandler<AddPersonCommand, Result<int>>
+internal sealed class AddPersonHandler(IUserAccounts users, PeopleGuard guard, PhotoChange photo) : IRequestHandler<AddPersonCommand, Result<Guid>>
 {
-    public async Task<Result<int>> Handle(AddPersonCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(AddPersonCommand request, CancellationToken cancellationToken)
     {
         if (await guard.CheckAsync(Permission.EditPeople, cancellationToken) is { } problem) return problem;
 

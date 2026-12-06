@@ -52,7 +52,7 @@ public class PhoneTests(Site site)
         var admin = await site.OpenAsOwner();
         (string, string)[] person = [("FullName", "Phone Person"), ("Email", NewEmail()), ("BirthDate", "1999-05-30"), ("Phone", "nope")];
         Assert.Equal([Problem], (await admin.Send("/team/add", [.. person, ("Password", "correct horse"), ("ConfirmPassword", "correct horse")])).Errors);
-        Assert.Equal([Problem], (await admin.Send("/team/2/edit", person)).Errors);
+        Assert.Equal([Problem], (await admin.Send(await site.Link("/team/{manager}/edit"), person)).Errors);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public class PhoneTests(Site site)
         Assert.Equal([Taken], (await admin.Fill($"/dashboard/users/{await IdOf(second)}/edit", ("Phone", number.Typed))).Errors);
         (string, string)[] employee = [("FullName", "Phone Person"), ("Email", NewEmail()), ("BirthDate", "1999-05-30"), ("Phone", number.Typed)];
         Assert.Equal([Taken], (await admin.Send("/team/add", [.. employee, ("Password", "correct horse"), ("ConfirmPassword", "correct horse")])).Errors);
-        Assert.Equal([Taken], (await admin.Fill("/team/2/edit", ("Phone", number.Typed))).Errors);
+        Assert.Equal([Taken], (await admin.Fill(await site.Link("/team/{manager}/edit"), ("Phone", number.Typed))).Errors);
         Assert.Null(await PhoneOf(second));
 
         // Once its account lets it go, someone else can have it.
@@ -200,7 +200,7 @@ public class PhoneTests(Site site)
 
     private Task<string?> PhoneOf(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.PhoneNumber).SingleAsync());
 
-    private Task<int> IdOf(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
+    private Task<Guid> IdOf(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
 
     /// <summary>One number, the way people type it, the way it is saved, and the way the site shows it.</summary>
     private sealed record Number(string Typed, string Kept, string Shown)

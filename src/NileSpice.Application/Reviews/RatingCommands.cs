@@ -31,7 +31,7 @@ internal static class OpinionResult
 {
     public static string? DishName(this Result result) => result is Result<Opinion> { IsSuccess: true } opinion ? opinion.Value.Dish?.Name.English : null;
 
-    public static async Task<Result<Opinion>> ReadAsync(this IReviewReader reviews, int? dishId, int customerId, CancellationToken cancellationToken)
+    public static async Task<Result<Opinion>> ReadAsync(this IReviewReader reviews, int? dishId, Guid customerId, CancellationToken cancellationToken)
     {
         var opinion = await reviews.FindAsync(dishId, customerId, cancellationToken);
         return opinion is null ? DishErrors.NotFound : opinion;

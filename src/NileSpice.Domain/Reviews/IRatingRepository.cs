@@ -6,5 +6,5 @@ public interface IRatingRepository
     /// <summary>Saves it over this customer's earlier one. False when the dish or the account no longer exists.</summary>
     Task<bool> SaveAsync(Rating rating, CancellationToken cancellationToken);
 
-    Task RemoveAsync(int? dishId, int customerId, CancellationToken cancellationToken);
+    Task RemoveAsync(int? dishId, Guid customerId, CancellationToken cancellationToken);
 }

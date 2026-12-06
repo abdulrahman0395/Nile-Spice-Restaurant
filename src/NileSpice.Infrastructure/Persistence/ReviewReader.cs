@@ -8,7 +8,7 @@ namespace NileSpice.Infrastructure.Persistence;
 
 internal sealed class ReviewReader(AppDbContext db) : IReviewReader
 {
-    public async Task<Opinion?> FindAsync(int? dishId, int? customerId, CancellationToken cancellationToken)
+    public async Task<Opinion?> FindAsync(int? dishId, Guid? customerId, CancellationToken cancellationToken)
     {
         var dish = dishId is null ? null : await db.Dishes.AsNoTracking().SingleOrDefaultAsync(d => d.Id == dishId, cancellationToken);
         if (dishId is not null && dish is null) return null;
@@ -25,7 +25,7 @@ internal sealed class ReviewReader(AppDbContext db) : IReviewReader
     }
 
     public async Task<PagedList<ReviewDto>> ListAsync(
-        int? dishId, bool onlyWithComment, int? customerId, int page, int pageSize, CancellationToken cancellationToken)
+        int? dishId, bool onlyWithComment, Guid? customerId, int page, int pageSize, CancellationToken cancellationToken)
     {
         var ratings = db.Ratings.Where(r => r.DishId == dishId && (!onlyWithComment || r.Comment != null));
         var total = await ratings.CountAsync(cancellationToken);

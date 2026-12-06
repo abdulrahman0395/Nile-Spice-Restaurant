@@ -15,7 +15,7 @@ public interface IBookingRepository
     Task<List<Booking>> ListActiveAsync(DateTimeOffset from, DateTimeOffset to, DateTimeOffset now, CancellationToken cancellationToken);
 
     /// <summary>The customer's bookings that still hold their places and haven't ended.</summary>
-    Task<List<Booking>> ListUpcomingAsync(int customerId, DateTimeOffset now, CancellationToken cancellationToken);
+    Task<List<Booking>> ListUpcomingAsync(Guid customerId, DateTimeOffset now, CancellationToken cancellationToken);
 
     Task<Booking?> FindAsync(string code, CancellationToken cancellationToken);
 

@@ -128,6 +128,19 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
         return await read(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
+    public Task<Guid> IdOf(string email) => Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
+
+    /// <summary>Puts a sample person's id in a link, such as "/team/{waiter}/edit".</summary>
+    public async Task<string> Link(string path)
+    {
+        foreach (var (name, email) in new[] { ("owner", Owner), ("manager", Manager), ("chef", Chef), ("host", Host), ("waiter", Waiter) })
+        {
+            if (path.Contains($"{{{name}}}")) path = path.Replace($"{{{name}}}", (await IdOf(email)).ToString());
+        }
+
+        return path;
+    }
+
     public Task<string[]> RolesOf(string email) => Db(db => (
         from user in db.Users
         join link in db.UserRoles on user.Id equals link.UserId

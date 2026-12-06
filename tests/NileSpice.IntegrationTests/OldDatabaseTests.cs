@@ -49,8 +49,10 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
         await site.OpenAs("same@example.test", "first-pass");
         await site.OpenAs("SAME@example.test#9", "second-pass");
 
+        // Each account has a Guid now, and they sort in the order of the old numbers.
         var users = await site.Db(db => db.Users.OrderBy(u => u.Id).ToListAsync());
-        Assert.Equal([4, 7, 8, 9], users.Select(u => u.Id));
+        Assert.Equal(4, users.Select(u => u.Id).Distinct().Count());
+        Assert.DoesNotContain(Guid.Empty, users.Select(u => u.Id));
         Assert.Equal(["boss@example.test", "Waiter@example.test", "same@example.test", "SAME@example.test#9"], users.Select(u => u.Email));
         Assert.Equal(new DateOnly(1991, 1, 2), users[1].BirthDate);
         Assert.Equal([null, "/w.jpg", null, null], users.Select(u => u.Photo));
@@ -95,12 +97,17 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
         {
             var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync("EditableSite");
-            await db.Database.ExecuteSqlAsync($"INSERT INTO DishRatings (DishId, UserId, Stars) VALUES ({dish.Id}, 8, 4), ({dish.Id}, 9, 2)");
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO DishRatings (DishId, UserId, Stars)
+                SELECT {dish.Id}, Id, IIF(Email = 'same@example.test', 4, 2) FROM AspNetUsers WHERE Email IN ('same@example.test', 'SAME@example.test#9')
+                """);
             await migrator.MigrateAsync();
+            var same = await db.Users.AsNoTracking().Where(u => u.Email == "same@example.test").Select(u => u.Id).SingleAsync();
+            var second = await db.Users.AsNoTracking().Where(u => u.Email == "SAME@example.test#9").Select(u => u.Id).SingleAsync();
             var kept = await db.Ratings.OrderBy(r => r.UserId).ToListAsync();
-            Assert.Equal([(dish.Id, 8, 4, null, null), (dish.Id, 9, 2, null, null)], kept.Select(r => (r.DishId, r.UserId, r.Stars, r.Comment, r.At)));
+            Assert.Equal([(dish.Id, same, 4, null, null), (dish.Id, second, 2, null, null)], kept.Select(r => (r.DishId, r.UserId, r.Stars, r.Comment, r.At)));
 
-            await db.Database.ExecuteSqlRawAsync("INSERT INTO Ratings (DishId, UserId, Stars) VALUES (NULL, 8, 5)");
+            await db.Database.ExecuteSqlRawAsync("INSERT INTO Ratings (DishId, UserId, Stars) SELECT NULL, Id, 5 FROM AspNetUsers WHERE Email = 'same@example.test'");
             await migrator.MigrateAsync("EditableSite");
             Assert.Equal([4, 2], await db.Database.SqlQueryRaw<int>("SELECT TOP 10 Stars AS Value FROM DishRatings ORDER BY UserId").ToListAsync());
             await migrator.MigrateAsync();
@@ -114,7 +121,7 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
             // Accounts could share a mobile number before people signed in with it. The oldest account keeps it.
             await migrator.MigrateAsync("CommentsAreRatings");
             await db.Database.ExecuteSqlRawAsync(
-                "UPDATE AspNetUsers SET PhoneNumber = IIF(Id = 7, '+201000000002', '+201000000001'), PhoneNumberConfirmed = 1");
+                "UPDATE AspNetUsers SET PhoneNumber = IIF(Email = 'Waiter@example.test', '+201000000002', '+201000000001'), PhoneNumberConfirmed = 1");
             await migrator.MigrateAsync();
             var phones = await db.Users.AsNoTracking().OrderBy(u => u.Id).Select(u => new { u.PhoneNumber, u.PhoneNumberConfirmed }).ToListAsync();
             Assert.Equal(
@@ -145,6 +152,49 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
             Assert.DoesNotContain("BookingPlaces", withoutBookings);
             await migrator.MigrateAsync("UniquePhoneNumbers");
             Assert.DoesNotContain("Places", await TablesIn(db));
+            await migrator.MigrateAsync();
+            return 0;
+        });
+
+        string[] emails = ["boss@example.test", "Waiter@example.test", "same@example.test", "SAME@example.test#9"];
+        Assert.Equal(emails, await site.Db(db => db.Users.OrderBy(u => u.Id).Select(u => u.Email!).ToListAsync()));
+
+        // What points at an account follows it to the Guid and back, and the history of a deleted account stays together.
+        await site.Db(async db =>
+        {
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync("BigGroups");
+            await db.Database.ExecuteSqlRawAsync("""
+                DECLARE @waiter int = (SELECT Id FROM AspNetUsers WHERE Email = 'Waiter@example.test');
+                INSERT INTO Activities (At, Kind, Succeeded, Subject, UserId) VALUES
+                    (SYSDATETIMEOFFSET(), 'SignIn', 1, 'moved', @waiter), (SYSDATETIMEOFFSET(), 'SignIn', 1, 'moved', 99),
+                    (SYSDATETIMEOFFSET(), 'SignIn', 1, 'moved', 99);
+                INSERT INTO Bookings (Code, UserId, StartsAt, EndsAt, Guests, CreatedAt)
+                VALUES ('MOVEDBKG', @waiter, '2030-01-01T18:00:00+02:00', '2030-01-01T20:00:00+02:00', 2, SYSDATETIMEOFFSET());
+                """);
+
+            await migrator.MigrateAsync();
+            var waiter = await db.Users.AsNoTracking().Where(u => u.Email == "Waiter@example.test").Select(u => u.Id).SingleAsync();
+            var history = await db.Activities.AsNoTracking().Where(a => a.Subject == "moved").OrderBy(a => a.Id).Select(a => a.UserId).ToListAsync();
+            var gone = history[1];
+            Assert.Equal([waiter, gone, gone], history);
+            Assert.NotNull(gone);
+            Assert.False(await db.Users.AnyAsync(u => u.Id == gone));
+            Assert.Equal(waiter, await db.Bookings.Where(b => b.Code == "MOVEDBKG").Select(b => b.UserId).SingleAsync());
+
+            // Undone, the accounts are numbered in the order they were made, and the deleted one comes after them.
+            await migrator.MigrateAsync("BigGroups");
+            Assert.Equal(emails, await db.Database.SqlQueryRaw<string>("SELECT TOP 10 Email AS Value FROM AspNetUsers ORDER BY Id").ToListAsync());
+            Assert.Equal([2, 5, 5], await db.Database.SqlQueryRaw<int>("SELECT TOP 10 UserId AS Value FROM Activities WHERE Subject = 'moved' ORDER BY Id").ToListAsync());
+            Assert.Equal(2, await db.Database.SqlQueryRaw<int>("SELECT UserId AS Value FROM Bookings WHERE Code = 'MOVEDBKG'").SingleAsync());
+
+            // A new account doesn't get the deleted one's number.
+            await db.Database.ExecuteSqlRawAsync("""
+                INSERT INTO AspNetUsers (FullName, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+                VALUES (N'Next', 0, 0, 0, 0, 0);
+                """);
+            Assert.Equal(6, await db.Database.SqlQueryRaw<int>("SELECT Id AS Value FROM AspNetUsers WHERE FullName = N'Next'").SingleAsync());
+            await db.Database.ExecuteSqlRawAsync("DELETE FROM AspNetUsers WHERE FullName = N'Next'");
             await migrator.MigrateAsync();
             return 0;
         });

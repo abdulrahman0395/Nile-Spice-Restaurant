@@ -20,7 +20,7 @@ internal sealed class SignInService(SignInManager<ApplicationUser> signIn, UserM
         return SignInOutcome.WrongDetails;
     }
 
-    public async Task SignInAsync(int userId, CancellationToken cancellationToken)
+    public async Task SignInAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (await users.FindByIdAsync(userId.ToString()) is { } user) await signIn.SignInAsync(user, isPersistent: false);
     }
@@ -28,7 +28,7 @@ internal sealed class SignInService(SignInManager<ApplicationUser> signIn, UserM
     public async Task<bool> IsSessionGoodAsync(CancellationToken cancellationToken) =>
         await signIn.ValidateSecurityStampAsync(signIn.Context.User) is not null;
 
-    public async Task RefreshAsync(int userId, CancellationToken cancellationToken)
+    public async Task RefreshAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (await users.FindByIdAsync(userId.ToString()) is not { } user) return;
 

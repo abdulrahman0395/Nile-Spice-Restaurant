@@ -9,15 +9,15 @@ namespace NileSpice.Infrastructure.Identity;
 
 internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbContext db) : IUserAccounts
 {
-    public async Task<UserDto?> FindAsync(int id, CancellationToken cancellationToken) => (await GetAsync(id))?.ToDto();
+    public async Task<UserDto?> FindAsync(Guid id, CancellationToken cancellationToken) => (await GetAsync(id))?.ToDto();
 
-    public async Task<string?> FindRoleAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<string?> FindRoleAsync(Guid id, CancellationToken cancellationToken) =>
         await GetAsync(id) is { } user ? (await users.GetRolesAsync(user)).FirstOrDefault() : null;
 
     public async Task<IReadOnlyList<UserDto>> ListInRoleAsync(string role, CancellationToken cancellationToken)
     {
         var people = await users.GetUsersInRoleAsync(role);
-        return [.. people.OrderBy(u => u.Id).Select(u => u.ToDto())];
+        return [.. people.OrderBy(u => u.CreatedAt).ThenBy(u => u.FullName, StringComparer.CurrentCulture).Select(u => u.ToDto())];
     }
 
     public Task<int> CountInRoleAsync(string role, CancellationToken cancellationToken) =>
@@ -26,7 +26,7 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
          where found.Name == role
          select link).CountAsync(cancellationToken);
 
-    public async Task<Result<int>> CreateAsync(NewUser user, string? password, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> CreateAsync(NewUser user, string? password, CancellationToken cancellationToken)
     {
         var created = user.ToUser();
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -35,7 +35,7 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         {
             var result = password is null ? await users.CreateAsync(created) : await users.CreateAsync(created, password);
             if (result.Succeeded) result = await users.AddToRoleAsync(created, user.Role);
-            if (!result.Succeeded) return Result<int>.Failure(result.ToErrors());
+            if (!result.Succeeded) return Result<Guid>.Failure(result.ToErrors());
         }
         catch (DbUpdateException)
         {
@@ -47,7 +47,7 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return created.Id;
     }
 
-    public async Task<Result> UpdateAsync(int id, UserChanges changes, CancellationToken cancellationToken)
+    public async Task<Result> UpdateAsync(Guid id, UserChanges changes, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -62,7 +62,7 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return (await users.UpdateAsync(user)).ToResult();
     }
 
-    public async Task<Result> SetPhotoAsync(int id, string? photo, CancellationToken cancellationToken)
+    public async Task<Result> SetPhotoAsync(Guid id, string? photo, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -71,7 +71,7 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return (await users.UpdateAsync(user)).ToResult();
     }
 
-    public async Task<Result> SetPhoneAsync(int id, string? phone, CancellationToken cancellationToken)
+    public async Task<Result> SetPhoneAsync(Guid id, string? phone, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -80,10 +80,10 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return (await users.UpdateAsync(user)).ToResult();
     }
 
-    public async Task<string?> FindActiveRoleAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<string?> FindActiveRoleAsync(Guid id, CancellationToken cancellationToken) =>
         await GetAsync(id) is { IsBlocked: false } user ? (await users.GetRolesAsync(user)).FirstOrDefault() : null;
 
-    public async Task<Result> SetRoleAsync(int id, string role, CancellationToken cancellationToken)
+    public async Task<Result> SetRoleAsync(Guid id, string role, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -96,7 +96,7 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return result.ToResult();
     }
 
-    public async Task<Result> SetLockedAsync(int id, bool locked, CancellationToken cancellationToken)
+    public async Task<Result> SetLockedAsync(Guid id, bool locked, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -108,13 +108,13 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return result.ToResult();
     }
 
-    public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         return user is null ? Result.Failure(AccountErrors.NotFound) : (await users.DeleteAsync(user)).ToResult();
     }
 
-    public async Task<Result> ChangePasswordAsync(int id, string? currentPassword, string newPassword, CancellationToken cancellationToken)
+    public async Task<Result> ChangePasswordAsync(Guid id, string? currentPassword, string newPassword, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -125,10 +125,10 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return result.ToResult();
     }
 
-    public async Task<bool> CheckPasswordAsync(int id, string? password, CancellationToken cancellationToken) =>
+    public async Task<bool> CheckPasswordAsync(Guid id, string? password, CancellationToken cancellationToken) =>
         await GetAsync(id) is { } user && await users.CheckPasswordAsync(user, password ?? "");
 
-    public async Task<Result> ReplacePasswordAsync(int id, string newPassword, CancellationToken cancellationToken)
+    public async Task<Result> ReplacePasswordAsync(Guid id, string newPassword, CancellationToken cancellationToken)
     {
         var user = await GetAsync(id);
         if (user is null) return Result.Failure(AccountErrors.NotFound);
@@ -145,5 +145,5 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         user.PhoneNumber = phone;
     }
 
-    private Task<ApplicationUser?> GetAsync(int id) => users.FindByIdAsync(id.ToString());
+    private Task<ApplicationUser?> GetAsync(Guid id) => users.FindByIdAsync(id.ToString());
 }

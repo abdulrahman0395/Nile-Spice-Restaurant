@@ -110,7 +110,7 @@ public class DashboardTests(Site site)
         Assert.Equal("Test Person", person.Heading);
         Assert.Equal(["Customer", "Password"], person.Html.QuerySelectorAll(".facts dd").Take(2).Select(d => d.TextContent.Trim()));
         Assert.Equal([email], Emails(person));
-        Assert.Equal(404, (await admin.Get("/dashboard/users/999999")).Code);
+        Assert.Equal(404, (await admin.Get($"/dashboard/users/{Guid.NewGuid()}")).Code);
     }
 
     [Fact]

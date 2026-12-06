@@ -1,6 +1,14 @@
+using System.Net;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.IntegrationTests;
 
@@ -74,11 +82,11 @@ public class AccountTests(Site site)
     [InlineData("/account/reset-password?email=a@b.test&token=x", 2)]
     [InlineData("/account/password", 3)]
     [InlineData("/team/add", 2)]
-    [InlineData("/team/2/edit", 1)]
+    [InlineData("/team/{manager}/edit", 1)]
     public async Task Every_password_field_has_its_own_show_button(string path, int fields)
     {
         var browser = path is "/account/password" || path.StartsWith("/team") ? await site.OpenAsOwner() : site.Open();
-        var html = (await browser.Get(path)).Html;
+        var html = (await browser.Get(await site.Link(path))).Html;
 
         var inputs = html.QuerySelectorAll("input[type=password]");
         Assert.Equal(fields, inputs.Length);
@@ -215,6 +223,23 @@ public class AccountTests(Site site)
         using var broken = site.WithWebHostBuilder(builder => builder.UseEnvironment(environment).UseSetting("Site:PublicUrl", address));
 
         Assert.Throws<OptionsValidationException>(() => broken.CreateClient());
+    }
+
+    [Fact]
+    public async Task A_sign_in_from_before_accounts_had_guids_signs_out()
+    {
+        // Such a cookie names the account by its old number.
+        var options = site.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(IdentityConstants.ApplicationScheme);
+        Claim[] claims = [new(ClaimTypes.NameIdentifier, "1"), new(ClaimTypes.Name, Site.Owner), new(ClaimTypes.Role, Roles.Owner)];
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme)), IdentityConstants.ApplicationScheme);
+        var client = site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false, BaseAddress = new Uri("https://localhost") });
+        client.DefaultRequestHeaders.Add("Cookie", $"{options.Cookie.Name}={options.TicketDataFormat.Protect(ticket)}");
+
+        var answer = await client.GetAsync("/staff");
+
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        Assert.Contains("/account/sign-in", answer.Headers.Location!.ToString());
+        Assert.Contains(answer.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith($"{options.Cookie.Name}=;"));
     }
 
     [Fact]

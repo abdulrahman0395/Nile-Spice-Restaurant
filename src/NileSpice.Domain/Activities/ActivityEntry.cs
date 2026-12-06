@@ -67,7 +67,7 @@ public sealed class ActivityEntry
     public bool Succeeded { get; private set; }
 
     /// <summary>Kept after the account is deleted, so the history stays complete.</summary>
-    public int? UserId { get; private set; }
+    public Guid? UserId { get; private set; }
 
     /// <summary>The email at that moment. For a failed sign-in, the email that was tried.</summary>
     public string? Email { get; private set; }
@@ -86,7 +86,7 @@ public sealed class ActivityEntry
     public string? Device { get; private set; }
 
     public static ActivityEntry Create(
-        DateTimeOffset at, ActivityKind kind, string? reason, int? userId, string? email, string? method, string? subject, string? ipAddress, string? device) => new()
+        DateTimeOffset at, ActivityKind kind, string? reason, Guid? userId, string? email, string? method, string? subject, string? ipAddress, string? device) => new()
     {
         At = at.ToUniversalTime(),
         Kind = kind,

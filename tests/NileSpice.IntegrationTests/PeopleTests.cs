@@ -67,7 +67,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         Assert.Equal(["This email already has an account"], (await admin.Fill($"/dashboard/users/{id}/edit", ("Email", Site.Owner))).Errors);
         Assert.NotEmpty((await admin.Fill($"/dashboard/users/{id}/edit", ("BirthDate", "2999-01-01"))).Errors);
         Assert.NotEmpty((await admin.Fill($"/dashboard/users/{id}/edit", ("NewPassword", "short"))).Errors);
-        Assert.Equal(404, (await admin.Get("/dashboard/users/999999/edit")).Code);
+        Assert.Equal(404, (await admin.Get($"/dashboard/users/{Guid.NewGuid()}/edit")).Code);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         await Role(admin, id, "Admin");
         Assert.Equal(["Waiter"], await site.RolesOf(email));
         Assert.Contains("Choose a role", (await admin.Get("/staff")).Text);
-        Assert.Equal(404, (await Role(admin, 999999, Roles.Owner)).Code);
+        Assert.Equal(404, (await Role(admin, Guid.NewGuid(), Roles.Owner)).Code);
     }
 
     [Fact]
@@ -327,9 +327,9 @@ public class PeopleTests(Site site) : IClassFixture<Site>
 
     private static string NewEmail() => $"{Guid.NewGuid():N}@example.test";
 
-    private Task<int> IdOf(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
+    private Task<Guid> IdOf(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
 
-    private static Task<Page> Role(Browser admin, int id, string role) => admin.Send("/staff", $"/dashboard/users/{id}/role", ("role", role));
+    private static Task<Page> Role(Browser admin, Guid id, string role) => admin.Send("/staff", $"/dashboard/users/{id}/role", ("role", role));
 
     private static Task<Page> Add(Browser admin, string email, string role, string name = "Hana Tarek") => admin.Fill("/dashboard/users/add",
         ("FullName", name), ("Email", email), ("BirthDate", "1995-02-03"), ("Password", Password), ("ConfirmPassword", Password), ("Role", role));

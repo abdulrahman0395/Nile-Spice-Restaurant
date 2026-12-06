@@ -248,7 +248,7 @@ public class BookingTests
     [Fact]
     public void A_customer_is_in_one_place_at_a_time_and_books_at_most_three_ahead()
     {
-        Booking Booked(DateTimeOffset from) => Booking.Create(Booking.NewCode(), 1, from, from.AddHours(2), 2, null, [1], from.AddDays(-1)).Value;
+        Booking Booked(DateTimeOffset from) => Booking.Create(Booking.NewCode(), Ids.Of(1), from, from.AddHours(2), 2, null, [1], from.AddDays(-1)).Value;
 
         Assert.Equal(["booking.overlap"], Codes(Booking.CheckCustomer([Booked(Seven)], Seven.AddHours(1), Nine.AddHours(1))));
         Assert.True(Booking.CheckCustomer([Booked(Seven)], Nine, Nine.AddHours(1)).IsSuccess);
@@ -260,12 +260,12 @@ public class BookingTests
     [Fact]
     public void A_booking_checks_the_guests_and_tidies_the_note()
     {
-        var booking = Booking.Create("ABCDEFGH", 1, Seven, Nine, 4, "  A birthday \r\n\r\n\r\n\r\n cake, please  ", [10, 10, 11], Seven.AddDays(-1)).Value;
+        var booking = Booking.Create("ABCDEFGH", Ids.Of(1), Seven, Nine, 4, "  A birthday \r\n\r\n\r\n\r\n cake, please  ", [10, 10, 11], Seven.AddDays(-1)).Value;
         Assert.Equal("A birthday\n\ncake, please", booking.Note);
         Assert.Equal([10, 11], booking.Places.Select(p => p.PlaceId));
-        Assert.Null(Booking.Create("ABCDEFGH", 1, Seven, Nine, 4, "   ", [10], Seven).Value.Note);
+        Assert.Null(Booking.Create("ABCDEFGH", Ids.Of(1), Seven, Nine, 4, "   ", [10], Seven).Value.Note);
 
-        Assert.Equal(["booking.guests.out-of-range"], Codes(Booking.Create("ABCDEFGH", 1, Seven, Nine, 0, null, [1], Seven)));
+        Assert.Equal(["booking.guests.out-of-range"], Codes(Booking.Create("ABCDEFGH", Ids.Of(1), Seven, Nine, 0, null, [1], Seven)));
         Assert.True(Booking.Check(20, new string('a', Booking.MaxNoteLength)).IsSuccess);
         Assert.Equal(["booking.note.too-long"], Codes(Booking.Check(20, new string('a', Booking.MaxNoteLength + 1))));
     }
@@ -281,7 +281,7 @@ public class BookingTests
     [Fact]
     public void Customers_cancel_until_it_starts_and_the_staff_until_nobody_came()
     {
-        Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
+        Booking Booked() => Booking.Create("ABCDEFGH", Ids.Of(1), Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
 
         var booking = Booked();
         Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven, byStaff: false)));
@@ -297,7 +297,7 @@ public class BookingTests
     [Fact]
     public void Staff_let_the_guests_in_once_from_an_hour_before_until_half_an_hour_after()
     {
-        Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
+        Booking Booked() => Booking.Create("ABCDEFGH", Ids.Of(1), Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
 
         Assert.Equal(["booking.arrive.too-early"], Codes(Booked().MarkArrived(Seven.AddMinutes(-61))));
         Assert.Equal(["booking.arrive.nobody-came"], Codes(Booked().MarkArrived(Seven.AddMinutes(30))));
@@ -323,7 +323,7 @@ public class BookingTests
     [Fact]
     public void A_booking_nobody_came_to_cancels_itself_half_an_hour_in_and_coming_late_still_ends_on_time()
     {
-        Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
+        Booking Booked() => Booking.Create("ABCDEFGH", Ids.Of(1), Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
 
         var booking = Booked();
         Assert.Equal(Seven.AddMinutes(30), booking.NoShowAt);
@@ -353,13 +353,13 @@ public class BookingTests
         {
             Booking Booked()
             {
-                var booking = Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
+                var booking = Booking.Create("ABCDEFGH", Ids.Of(1), Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
                 Assert.True(state(booking).IsSuccess);
                 return booking;
             }
 
             var b = Booked();
-            var shown = new BookingDto(b.Code, b.StartsAt, b.EndsAt, b.Guests, b.Note, [], b.CreatedAt, b.CancelledAt, b.ArrivedAt, 1, "Guest", null);
+            var shown = new BookingDto(b.Code, b.StartsAt, b.EndsAt, b.Guests, b.Note, [], b.CreatedAt, b.CancelledAt, b.ArrivedAt, Ids.Of(1), "Guest", null);
             foreach (var now in moments)
             {
                 Assert.Equal(Booked().MarkArrived(now).IsSuccess, shown.CanMarkArrived(now));

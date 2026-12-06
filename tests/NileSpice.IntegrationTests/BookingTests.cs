@@ -822,7 +822,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         return browser;
     }
 
-    private Task<int> UserId(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
+    private Task<Guid> UserId(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
 
     private Task<Booking> Saved(string code) => site.Db(db => db.Bookings.AsNoTracking().Include(b => b.Places).SingleAsync(b => b.Code == code));
 

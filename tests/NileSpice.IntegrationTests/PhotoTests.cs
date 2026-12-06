@@ -110,7 +110,7 @@ public class PhotoTests(Site site)
         Assert.Equal([problem], (await admin.SendPhoto("/menu/add", file, Dish("Bad photo", "/img/a.jpg"))).Errors);
         Assert.Equal([problem], (await admin.SendPhoto("/menu/1/edit", file, Dish("Bad photo", "/img/a.jpg"))).Errors);
         Assert.Equal([problem], (await admin.SendPhoto("/team/add", file, [.. Person(email), .. Password])).Errors);
-        Assert.Equal([problem], (await admin.SendPhoto("/team/2/edit", file, Person(email))).Errors);
+        Assert.Equal([problem], (await admin.SendPhoto(await site.Link("/team/{manager}/edit"), file, Person(email))).Errors);
         Assert.Equal([problem], (await site.Open().SendPhoto("/account/register", file, [.. Person(email), .. Password])).Errors);
         Assert.Equal([problem], (await (await site.OpenAsCustomer()).SendOwnPhoto(file)).Errors);
 
@@ -134,7 +134,7 @@ public class PhotoTests(Site site)
         Assert.Equal(["Choose a course"], (await admin.SendPhoto("/menu/1/edit", Photo, Dish("Bad", course: "99"))).Errors);
         Assert.Equal(["This email already has an account"], (await site.Open().SendPhoto("/account/register", Photo, [.. Person(Site.Owner), .. Password])).Errors);
         Assert.Equal(["This email already has an account"], (await admin.SendPhoto("/team/add", Photo, [.. Person(Site.Owner), .. Password])).Errors);
-        Assert.Equal(["This email already has an account"], (await admin.SendPhoto("/team/2/edit", Photo, Person(Site.Owner))).Errors);
+        Assert.Equal(["This email already has an account"], (await admin.SendPhoto(await site.Link("/team/{manager}/edit"), Photo, Person(Site.Owner))).Errors);
 
         Assert.Equal(before, site.CountPhotos());
     }

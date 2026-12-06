@@ -31,7 +31,7 @@ internal sealed class ActivityBehavior<TRequest, TResponse>(ICurrentUser current
         }
     }
 
-    private async Task RecordAsync(ITracked tracked, Result result, int? user)
+    private async Task RecordAsync(ITracked tracked, Result result, Guid? user)
     {
         var action = tracked.Describe(result);
         if (action.Email is null && action.UserId is null) action = action with { UserId = user };

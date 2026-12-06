@@ -188,11 +188,11 @@ public class RoleTests(Site site) : IClassFixture<Site>
 
     private static string NewEmail() => $"{Guid.NewGuid():N}@example.test";
 
-    private Task<int> IdOf(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
+    private Task<Guid> IdOf(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
 
     private Task<bool> IsLocked(string email) => site.Db(db => db.Users.AnyAsync(u => u.Email == email && u.LockoutEnd > DateTimeOffset.UtcNow));
 
-    private static Task<Page> Role(Browser browser, int id, string role) => browser.Send("/staff", $"/dashboard/users/{id}/role", ("role", role));
+    private static Task<Page> Role(Browser browser, Guid id, string role) => browser.Send("/staff", $"/dashboard/users/{id}/role", ("role", role));
 
     private static Task<Page> EditDish(Browser browser, int id, string name, int price, string photo = "/img/a.jpg") => browser.Send($"/menu/{id}/edit",
         ("NameEn", name), ("IngredientsEn", "x"), ("Price", price.ToString()), ("CourseId", "2"), ("Photo", photo));

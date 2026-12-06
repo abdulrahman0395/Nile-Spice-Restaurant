@@ -23,7 +23,7 @@ public sealed class Rating
     public int? DishId { get; private set; }
 
     /// <summary>Null once the account is deleted.</summary>
-    public int? UserId { get; private set; }
+    public Guid? UserId { get; private set; }
 
     public int Stars { get; private set; }
 
@@ -32,7 +32,7 @@ public sealed class Rating
     /// <summary>When it last changed. Null for ratings from before this was recorded.</summary>
     public DateTimeOffset? At { get; private set; }
 
-    public static Result<Rating> Create(int? dishId, int userId, int stars, string? comment, DateTimeOffset at)
+    public static Result<Rating> Create(int? dishId, Guid userId, int stars, string? comment, DateTimeOffset at)
     {
         var clean = FreeText.Clean(comment);
         List<Error> errors = [];

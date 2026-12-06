@@ -20,8 +20,8 @@ public sealed record ReviewPage(Opinion About, PagedList<ReviewDto> List);
 public interface IReviewReader
 {
     /// <summary>Null when there is no such dish.</summary>
-    Task<Opinion?> FindAsync(int? dishId, int? customerId, CancellationToken cancellationToken);
+    Task<Opinion?> FindAsync(int? dishId, Guid? customerId, CancellationToken cancellationToken);
 
     /// <summary>The reader's own first, then the newest. Nothing is ever left out because of what it says.</summary>
-    Task<PagedList<ReviewDto>> ListAsync(int? dishId, bool onlyWithComment, int? customerId, int page, int pageSize, CancellationToken cancellationToken);
+    Task<PagedList<ReviewDto>> ListAsync(int? dishId, bool onlyWithComment, Guid? customerId, int page, int pageSize, CancellationToken cancellationToken);
 }

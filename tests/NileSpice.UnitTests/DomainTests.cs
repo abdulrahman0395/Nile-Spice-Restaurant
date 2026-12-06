@@ -78,7 +78,7 @@ public class DomainTests
     [InlineData(6, false)]
     [InlineData(-3, false)]
     public void Ratings_go_from_one_to_five_stars(int stars, bool valid) =>
-        Assert.Equal(valid ? [] : ["rating.range"], Rating.Create(1, 2, stars, null, DateTimeOffset.UnixEpoch).Errors.Select(e => e.Code));
+        Assert.Equal(valid ? [] : ["rating.range"], Rating.Create(1, Ids.Of(2), stars, null, DateTimeOffset.UnixEpoch).Errors.Select(e => e.Code));
 
     [Theory]
     [InlineData(null, null)]
@@ -87,7 +87,7 @@ public class DomainTests
     [InlineData("One\r\nTwo", "One\nTwo")]
     [InlineData("One\n\nTwo", "One\n\nTwo")]
     [InlineData("One\n \n\t\n\n\nTwo", "One\n\nTwo")]
-    public void Comments_are_cleaned(string? written, string? saved) => Assert.Equal(saved, Rating.Create(1, 2, 3, written, DateTimeOffset.UnixEpoch).Value.Comment);
+    public void Comments_are_cleaned(string? written, string? saved) => Assert.Equal(saved, Rating.Create(1, Ids.Of(2), 3, written, DateTimeOffset.UnixEpoch).Value.Comment);
 
     [Theory]
     [InlineData(500, true)]
@@ -96,7 +96,7 @@ public class DomainTests
     {
         // Spaces around it don't count, and neither does the second half of a new line.
         var comment = "a\r\n" + new string('x', length - 2) + "   ";
-        Assert.Equal(valid ? [] : ["rating.comment.too-long"], Rating.Create(1, 2, 3, comment, DateTimeOffset.UnixEpoch).Errors.Select(e => e.Code));
+        Assert.Equal(valid ? [] : ["rating.comment.too-long"], Rating.Create(1, Ids.Of(2), 3, comment, DateTimeOffset.UnixEpoch).Errors.Select(e => e.Code));
     }
 
     [Theory]

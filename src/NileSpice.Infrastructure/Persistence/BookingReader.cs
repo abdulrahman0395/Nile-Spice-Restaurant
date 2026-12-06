@@ -9,7 +9,7 @@ internal sealed class BookingReader(AppDbContext db, TimeProvider clock) : IBook
     public async Task<BookingDto?> FindAsync(string code, CancellationToken cancellationToken) =>
         (await ReadAsync(db.Bookings.Where(b => b.Code == code), cancellationToken)).FirstOrDefault();
 
-    public async Task<IReadOnlyList<BookingDto>> ListForCustomerAsync(int customerId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<BookingDto>> ListForCustomerAsync(Guid customerId, CancellationToken cancellationToken) =>
         [.. (await ReadAsync(db.Bookings.Where(b => b.UserId == customerId), cancellationToken)).OrderByDescending(b => b.StartsAt)];
 
     public async Task<IReadOnlyList<BookingDto>> ListStartingAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) =>

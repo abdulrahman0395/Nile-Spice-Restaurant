@@ -53,9 +53,9 @@ public partial class LanguageTests(Site site)
     [InlineData("/not-a-page")]
     [InlineData("/staff")]
     [InlineData("/team")]
-    [InlineData("/team/2")]
+    [InlineData("/team/{manager}")]
     [InlineData("/team/add")]
-    [InlineData("/team/2/edit")]
+    [InlineData("/team/{manager}/edit")]
     [InlineData("/reviews")]
     [InlineData("/menu/1/reviews")]
     [InlineData("/menu/add")]
@@ -67,12 +67,12 @@ public partial class LanguageTests(Site site)
     [InlineData("/account/password")]
     [InlineData("/dashboard")]
     [InlineData("/dashboard/users")]
-    [InlineData("/dashboard/users/1")]
-    [InlineData("/dashboard/users/2")]
+    [InlineData("/dashboard/users/{owner}")]
+    [InlineData("/dashboard/users/{manager}")]
     [InlineData("/dashboard/activity")]
     [InlineData("/dashboard/activity?q=nothing-like-this")]
     [InlineData("/dashboard/users/add")]
-    [InlineData("/dashboard/users/2/edit")]
+    [InlineData("/dashboard/users/{manager}/edit")]
     [InlineData("/site")]
     [InlineData("/site/welcome")]
     [InlineData("/site/dishes")]
@@ -96,7 +96,7 @@ public partial class LanguageTests(Site site)
         var browser = path.StartsWith("/account/") && path is not ("/account/profile" or "/account/phone" or "/account/password") ? site.Open("ar") : await site.OpenAsOwner();
         await browser.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
 
-        Assert.Empty(EnglishOn(await browser.Get(path)));
+        Assert.Empty(EnglishOn(await browser.Get(await site.Link(path))));
     }
 
     [Theory]
@@ -105,8 +105,8 @@ public partial class LanguageTests(Site site)
     [InlineData(Roles.Manager, "/team")]
     [InlineData(Roles.Manager, "/team/add")]
     [InlineData(Roles.Manager, "/dashboard")]
-    [InlineData(Roles.Manager, "/dashboard/users/1")]
-    [InlineData(Roles.Manager, "/dashboard/users/3")]
+    [InlineData(Roles.Manager, "/dashboard/users/{owner}")]
+    [InlineData(Roles.Manager, "/dashboard/users/{chef}")]
     [InlineData(Roles.Chef, "/staff")]
     [InlineData(Roles.Chef, "/menu/1/edit")]
     [InlineData(Roles.Host, "/staff")]
@@ -118,7 +118,7 @@ public partial class LanguageTests(Site site)
         var browser = await site.OpenAsStaff(role);
         await browser.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
 
-        Assert.Empty(EnglishOn(await browser.Get(path)));
+        Assert.Empty(EnglishOn(await browser.Get(await site.Link(path))));
     }
 
     /// <summary>The English words left on an Arabic page, leaving out names, addresses and what <paramref name="allowed"/> lists, like booking numbers.</summary>

@@ -44,10 +44,10 @@ internal sealed class ActivityLog(IServiceScopeFactory scopes, IHttpContextAcces
         // Emails and names stay out of the log files. They are in the database, where only admins can see them.
         var level = entry.Succeeded ? LogLevel.Information : LogLevel.Warning;
         logger.Log(level, "{Kind} {Outcome}: user {UserId}, {Method}, {IpAddress}, {Device}",
-            entry.Kind.ToString(), entry.Reason ?? "worked", entry.UserId, entry.Method, entry.IpAddress, entry.Device);
+            entry.Kind.ToString(), entry.Reason ?? "worked", entry.UserId?.ToString(), entry.Method, entry.IpAddress, entry.Device);
     }
 
-    private static async Task<(int? UserId, string? Email)> FindPersonAsync(AppDbContext db, TrackedAction action)
+    private static async Task<(Guid? UserId, string? Email)> FindPersonAsync(AppDbContext db, TrackedAction action)
     {
         var email = action.Email?.Trim();
         if (action.UserId is null && email is null && action.Phone is null) return (null, null);
