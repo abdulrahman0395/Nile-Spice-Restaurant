@@ -77,6 +77,32 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task How_long_goes_up_and_down_half_an_hour_at_a_time()
+    {
+        var visitor = site.Open();
+        static string Shown(Page page, string stepper) => page.Html.QuerySelector($"#when {stepper} output")!.TextContent.Trim();
+        static string? Button(Page page, string key) => page.Html.QuerySelector($"#when a[data-key={key}]")?.GetAttribute("href");
+        static string Time(Page page) => page.Html.QuerySelector("#when a.chip[aria-current=true][data-key^=time]")!.TextContent.Trim();
+
+        // Half an hour either way, and the other choices stay.
+        var page = await visitor.Get(Floor(guests: 3));
+        Assert.Equal("2 hours", Shown(page, ".stepper--words"));
+        foreach (var (key, length) in new[] { ("shorter", "1½ hours"), ("longer", "2½ hours") })
+        {
+            var next = await visitor.Get(Button(page, key)!);
+            Assert.Equal((length, "3", "7:00 PM"), (Shown(next, ".stepper--words"), Shown(next, ".stepper:not(.stepper--words)"), Time(next)));
+        }
+
+        // From 1 hour up to 4, and no further either way.
+        var shortest = await visitor.Get(Floor(length: 60));
+        Assert.Equal(("1 hour", null), (Shown(shortest, ".stepper--words"), Button(shortest, "shorter")));
+        Assert.NotNull(Button(shortest, "longer"));
+        var longest = await visitor.Get(Floor(length: 240));
+        Assert.Equal(("4 hours", null), (Shown(longest, ".stepper--words"), Button(longest, "longer")));
+        Assert.NotNull(Button(longest, "shorter"));
+    }
+
+    [Fact]
     public async Task A_customer_books_a_table_and_finds_it_in_their_bookings()
     {
         var customer = await site.OpenAsCustomer();

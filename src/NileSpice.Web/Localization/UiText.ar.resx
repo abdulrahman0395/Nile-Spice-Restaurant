@@ -538,6 +538,8 @@
   <data name="How many are you?" xml:space="preserve"><value>انتو كام واحد؟</value></data>
   <data name="One person fewer" xml:space="preserve"><value>واحد أقل</value></data>
   <data name="One person more" xml:space="preserve"><value>واحد زيادة</value></data>
+  <data name="Half an hour less" xml:space="preserve"><value>نص ساعة أقل</value></data>
+  <data name="Half an hour more" xml:space="preserve"><value>نص ساعة زيادة</value></data>
   <data name="More than {0}? Call us and we&#x27;ll set it up." xml:space="preserve"><value>أكتر من {0}؟ كلمنا واحنا نظبطهالكم.</value></data>
   <data name="We&#x27;re closed for the next two weeks, so there&#x27;s nothing to book." xml:space="preserve"><value>إحنا قافلين الأسبوعين الجايين، فمفيش حاجة تتحجز.</value></data>
   <data name="How long?" xml:space="preserve"><value>هتقعدوا قد إيه؟</value></data>

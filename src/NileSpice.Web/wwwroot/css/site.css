@@ -650,6 +650,9 @@ a.chip:hover { border-color: var(--ink); }
 a.stepper__button:hover { background: var(--linen); }
 span.stepper__button { color: var(--line); }
 .stepper output { min-width: 3.2rem; font: var(--display-weight) 1.7rem/1 var(--display); text-align: center; }
+/* Words change width as they change, so the buttons keep their place. */
+.stepper--words { justify-self: start; }
+.stepper--words output { min-width: 8.5rem; font-size: 1.3rem; }
 
 .booking__body { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--gap); align-items: start; margin-top: 2.75rem; }
 .floor__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1rem; }

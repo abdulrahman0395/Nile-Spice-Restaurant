@@ -60,10 +60,23 @@
 
         <div class="pick-row">
             <span class="pick-row__label" id="length-label">@L["How long?"]</span>
-            <div class="chips" role="group" aria-labelledby="length-label">
-                @foreach (var length in BookingTimes.Lengths)
+            <div class="stepper stepper--words" role="group" aria-labelledby="length-label">
+                @if (floor.Length > BookingTimes.MinLength)
                 {
-                    <a class="chip" href="@Model.Link(length: length)" data-swap data-key="length-@length" aria-current="@(length == floor.Length ? "true" : null)">@L.Length(F, length)</a>
+                    <a class="stepper__button" href="@Model.Link(length: floor.Length - BookingTimes.Step)" data-swap data-key="shorter" aria-label="@L["Half an hour less"]">&minus;</a>
+                }
+                else
+                {
+                    <span class="stepper__button" aria-hidden="true">&minus;</span>
+                }
+                <output aria-live="polite">@L.Length(F, floor.Length)</output>
+                @if (floor.Length < BookingTimes.MaxLength)
+                {
+                    <a class="stepper__button" href="@Model.Link(length: floor.Length + BookingTimes.Step)" data-swap data-key="longer" aria-label="@L["Half an hour more"]">+</a>
+                }
+                else
+                {
+                    <span class="stepper__button" aria-hidden="true">+</span>
                 }
             </div>
         </div>
