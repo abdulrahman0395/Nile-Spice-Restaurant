@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Bookings;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -19,7 +20,7 @@ public sealed class BookingsController(
     : AppController(sender, text, errors)
 {
     [HttpGet("")]
-    [Authorize(Policy = Policies.Staff)]
+    [Authorize(Policy = nameof(Permission.SeeBookings))]
     public async Task<IActionResult> Day(DateOnly? day, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new ListDayBookingsQuery(day), cancellationToken);
@@ -55,7 +56,7 @@ public sealed class BookingsController(
 
     /// <summary>The staff let the guests in, usually after scanning their ticket.</summary>
     [HttpPost("{code}/arrived")]
-    [Authorize(Policy = Policies.Staff)]
+    [Authorize(Policy = nameof(Permission.MarkArrived))]
     public async Task<IActionResult> Arrived(string code, string? returnUrl, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new MarkArrivedCommand(code.ToUpperInvariant()), cancellationToken);

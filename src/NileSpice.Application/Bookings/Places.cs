@@ -21,18 +21,18 @@ public sealed record PlaceDto(int Id, PlaceKind Kind, int Number, int Seats, int
 /// <param name="Crowded">True when the floor had no empty spot, so it stands on others until the admin moves it.</param>
 public sealed record AddedPlace(PlaceDto Place, bool Crowded);
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditTables)]
 public sealed record ListPlacesQuery : IQuery<IReadOnlyList<PlaceDto>>;
 
 /// <summary>Adds a table or room with the next free number, in the first empty spot on the floor.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditTables)]
 public sealed record AddPlaceCommand(PlaceKind Kind, int Seats) : ICommand<AddedPlace>, ITracked
 {
     public TrackedAction Describe(Result result) =>
         new(ActivityKind.AddPlace, Subject: result is Result<AddedPlace> { IsSuccess: true } added ? added.Value.Place.EnglishName : null);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditTables)]
 public sealed record EditPlaceCommand(int Id, int Number, int Seats) : ICommand<PlaceDto>, ITracked
 {
     public TrackedAction Describe(Result result) =>
@@ -40,14 +40,14 @@ public sealed record EditPlaceCommand(int Id, int Number, int Seats) : ICommand<
 }
 
 /// <summary>Moves a place on the floor. It stops at the walls, so it may end up short of (X, Y).</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditTables)]
 public sealed record MovePlaceCommand(int Id, int X, int Y) : ICommand<PlaceDto>, ITracked
 {
     public TrackedAction Describe(Result result) =>
         new(ActivityKind.EditPlace, Subject: result is Result<PlaceDto> { IsSuccess: true } moved ? moved.Value.EnglishName : null);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditTables)]
 public sealed record RemovePlaceCommand(int Id) : ICommand<PlaceDto>, ITracked
 {
     public TrackedAction Describe(Result result) =>

@@ -18,7 +18,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         foreach (var part in Enum.GetNames<SitePart>()) await admin.Send("/site", "/site/reset", ("part", part));
         Assert.False(await site.Db(db => db.SiteParts.AnyAsync()));
         Assert.False(await site.Db(db => db.SiteWords.AnyAsync()));
@@ -30,7 +30,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task New_opening_hours_show_to_guests_in_both_languages()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         Assert.Equal("10:00", Value(await admin.Get("/site/hours"), "Days[0].From"));
         Assert.Equal("02:00", Value(await admin.Get("/site/hours"), "Days[4].To"));
 
@@ -57,7 +57,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Bad_opening_hours_change_nothing_and_say_where_the_problem_is()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         var late = await admin.Fill("/site/hours", ("Days[0].To", "10:30"), ("Days[1].From", ""), ("Days[2].From", ""), ("Days[2].To", "25:00"));
         Assert.Equal((200, "Opening hours"), (late.Code, late.Heading));
@@ -77,7 +77,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task A_form_without_the_whole_week_or_its_words_is_refused()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal(400, (await admin.Send("/site/hours", ("Days[0].IsOpen", "true"))).Code);
         Assert.Equal(400, (await admin.Fill("/site/hours", ("Words[0].Key", "Our story"))).Code);
@@ -90,7 +90,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task The_story_can_be_rewritten_illustrated_and_hidden()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/story", Photo,
             ("Words[0].English", "How we began"), ("Words[0].Arabic", "بدأنا إزاي"),
             ("Words[1].English", "One pot.\nOne street <b>corner</b>."), ("Words[1].Arabic", "حلة واحدة."),
@@ -130,7 +130,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task A_story_needs_its_words_in_both_languages_and_a_photo()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         var page = await admin.Fill("/site/story", ("Words[0].Arabic", ""), ("Words[1].English", new string('x', 1001)));
         Assert.Equal(["Write something here", "Use at most 1000 characters"], page.Errors);
@@ -151,7 +151,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task The_welcome_can_change_completely()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/welcome", Photo, ("Words[0].English", ""), ("Words[0].Arabic", ""), ("Words[1].English", "Hungry?"), ("Words[2].English", ""), ("Words[2].Arabic", ""));
 
         var hero = (await site.Open().Get("/")).Html.QuerySelector(".hero")!;
@@ -181,7 +181,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task The_admin_decides_how_many_dishes_show()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         Assert.Equal(3, await Shown());
 
         await admin.Fill("/site/dishes", ("Count", "5"));
@@ -202,7 +202,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Phones_address_and_map_can_change()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/visit", ("Phones[0]", "19019"), ("Phones[1]", ""), ("Phones[3]", " 010 1234 5678 "), ("MapLink", "https://maps.app.goo.gl/x?a=1&b=2"),
             ("Words[2].English", "7 Nile St"), ("Words[3].English", ""), ("Words[3].Arabic", ""));
 
@@ -229,10 +229,10 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Only_admins_see_the_edit_links_on_the_home_page()
     {
-        Assert.Equal(["/site/welcome", "/site/dishes", "/site/story", "/site/hours", "/site/visit"], await Links(await site.OpenAsAdmin()));
+        Assert.Equal(["/site/welcome", "/site/dishes", "/site/story", "/site/hours", "/site/visit"], await Links(await site.OpenAsOwner()));
         Assert.Empty(await Links(site.Open()));
         Assert.Empty(await Links(await site.OpenAsCustomer()));
-        Assert.Empty(await Links(await site.OpenAsEmployee()));
+        Assert.Empty(await Links(await site.OpenAsWaiter()));
 
         static async Task<string[]> Links(Browser browser) => [.. (await browser.Get("/")).Html.QuerySelectorAll("main a[href^='/site']").Select(a => a.GetAttribute("href")!)];
     }
@@ -242,7 +242,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task The_name_logo_colors_and_letters_change_on_every_page()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         Assert.Null((await site.Open().Get("/")).Html.QuerySelector("style"));
 
         var saved = await admin.Fill("/site/look", Photo, ("Words[0].English", "Cairo Kitchen"), ("Words[0].Arabic", "مطبخ القاهرة"), ("Words[3].English", "EGP {0}"),
@@ -285,7 +285,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task English_pages_can_have_letters_of_their_own()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var form = (await admin.Get("/site/look")).Html;
         Assert.Equal(["", .. LookPart.EnglishTitleFonts], form.QuerySelectorAll("select[name=EnglishTitleFont] option").Select(o => o.GetAttribute("value")));
         Assert.Equal(["", .. LookPart.EnglishTextFonts], form.QuerySelectorAll("select[name=EnglishTextFont] option").Select(o => o.GetAttribute("value")));
@@ -324,7 +324,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Colors_nobody_can_read_are_refused()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         var page = await admin.Fill("/site/look", ("Main", "#ffeeee"), ("Ink", "#999999"));
         Assert.Equal(2, page.Errors.Length);
@@ -341,7 +341,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task The_bottom_of_the_pages_can_change()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         // Saving it as it is keeps the list the site came with.
         await admin.Fill("/site/footer");
@@ -366,7 +366,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task The_password_email_uses_the_admins_words()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/emails", ("Words[0].English", "{0}: new password"), ("Words[1].English", "Dear {0}!"), ("Words[4].English", ""), ("Words[4].Arabic", ""));
 
         Assert.Equal(("Nile & Spice: new password", "Dear Nour!", ""), (await EmailText()) is var t ? (t.Subject, t.Greeting, t.Ignore) : default);
@@ -378,7 +378,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Any_word_can_be_found_changed_and_put_back()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var list = await admin.Get("/site/words?q=Skip+to+content");
         var link = Assert.Single(list.Html.QuerySelectorAll(".log--words tbody a")).GetAttribute("href")!;
 
@@ -396,12 +396,12 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Messages_and_counts_are_words_too()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/words/edit?area=Message&key=account.sign-in.failed", ("English", "No such guest."));
         await admin.Fill("/site/words/edit?area=Count&key=dish.other", ("English", "{0} plates"));
         await admin.Fill("/site/words/edit?area=Page&key=Enter%20your%20name", ("English", "Who are you?"));
 
-        Assert.Equal(["No such guest."], (await site.Open().SignIn(Site.Admin, "wrong-password")).Errors);
+        Assert.Equal(["No such guest."], (await site.Open().SignIn(Site.Owner, "wrong-password")).Errors);
         Assert.Matches(@"\d+ plates", (await admin.Get("/staff")).Text);
         Assert.Contains("Who are you?", (await site.Open().Send("/account/register", ("FullName", ""), ("Email", "a@b.test"))).Errors);
 
@@ -416,7 +416,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Everything_is_still_there_after_a_restart()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/hours", ("Days[0].IsOpen", "false"));
         await admin.Fill("/site/story", ("Words[0].English", "How we began"), ("Photo", "/img/dishes/koshari.jpg"));
         await admin.Fill("/site/look", ("Main", "#1b4d2b"), ("TitleFont", "Cairo"));
@@ -438,7 +438,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task A_damaged_part_shows_the_way_it_came_and_the_rest_still_works()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/hours", ("Days[0].IsOpen", "false"));
         await admin.Fill("/site/dishes", ("Count", "4"));
         Assert.Equal(1, await site.Db(db => db.SiteParts.Where(p => p.Part == SitePart.Hours).ExecuteUpdateAsync(s => s.SetProperty(p => p.Json, "{not json"))));
@@ -454,7 +454,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task Two_admins_saving_at_once_both_keep_their_changes()
     {
-        var (first, second) = (await site.OpenAsAdmin(), await site.OpenAsAdmin());
+        var (first, second) = (await site.OpenAsOwner(), await site.OpenAsOwner());
 
         await Task.WhenAll(
             first.Fill("/site/hours", ("Days[0].IsOpen", "false")),
@@ -471,7 +471,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     [Fact]
     public async Task The_history_says_who_changed_what()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         foreach (var part in new[] { "welcome", "dishes", "story", "visit", "hours", "look", "footer", "emails" }) await admin.Fill($"/site/{part}");
 
         var page = await admin.Get("/dashboard/activity?what=site&days=1");
@@ -479,7 +479,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
             ["Editing words", "Editing the bottom of the pages", "Editing the name and look", "Editing the opening hours",
              "Editing the address and phones", "Editing the story", "Editing the dishes on the home page", "Editing the welcome"],
             page.Html.QuerySelectorAll(".log tbody tr").Take(8).Select(row => row.QuerySelectorAll("td")[2].TextContent.Trim().Split('\n')[0].Trim()));
-        Assert.Contains(Site.Admin, page.Text);
+        Assert.Contains(Site.Owner, page.Text);
     }
 
     private async Task<PasswordResetText> EmailText()

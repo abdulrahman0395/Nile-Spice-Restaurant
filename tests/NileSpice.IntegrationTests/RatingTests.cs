@@ -13,7 +13,7 @@ public class RatingTests(Site site) : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         // The "Rating" field is what the admin form used to send. Now it does nothing.
         await admin.Send("/menu/add", ("NameEn", Dish), ("NameAr", "طبق"), ("IngredientsEn", "x"), ("Price", "45"), ("CourseId", "2"), ("Photo", "/img/a.jpg"), ("Rating", "5"));
         _id = await site.Db(db => db.Dishes.Where(d => d.Name.English == Dish).Select(d => d.Id).SingleAsync());
@@ -61,7 +61,7 @@ public class RatingTests(Site site) : IAsyncLifetime
     {
         (Browser Who, string Sent)[] others =
         [
-            (site.Open(), "/account/sign-in?returnUrl="), (await site.OpenAsEmployee(), "/account/denied"), (await site.OpenAsAdmin(), "/account/denied")
+            (site.Open(), "/account/sign-in?returnUrl="), (await site.OpenAsWaiter(), "/account/denied"), (await site.OpenAsOwner(), "/account/denied")
         ];
 
         foreach (var (who, sent) in others)
@@ -83,7 +83,7 @@ public class RatingTests(Site site) : IAsyncLifetime
         var (customer, _) = await NewCustomer();
         await Rate(customer, 2);
 
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         Assert.Null((await admin.Get("/menu/add")).Html.QuerySelector("[name=Rating]"));
         Assert.Null((await admin.Get($"/menu/{_id}/edit")).Html.QuerySelector("[name=Rating]"));
         await admin.Send($"/menu/{_id}/edit", ("NameEn", Dish), ("IngredientsEn", "y"), ("Price", "50"), ("CourseId", "2"), ("Photo", "/img/a.jpg"), ("Rating", "5"));
@@ -120,7 +120,7 @@ public class RatingTests(Site site) : IAsyncLifetime
 
         // Not a page to follow: the script has to see that it failed.
         Assert.Equal(401, (await site.Open().SendFromScript("/menu", $"/menu/{_id}/rate", ("stars", "4"))).Code);
-        Assert.Equal(403, (await (await site.OpenAsAdmin()).SendFromScript("/menu", $"/menu/{_id}/rate", ("stars", "4"))).Code);
+        Assert.Equal(403, (await (await site.OpenAsOwner()).SendFromScript("/menu", $"/menu/{_id}/rate", ("stars", "4"))).Code);
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class RatingTests(Site site) : IAsyncLifetime
         await Rate(customer, 4);
         await customer.Press($"/menu/{_id}/reviews", $"Remove your rating of {Dish}");
 
-        var rows = (await (await site.OpenAsAdmin()).Get($"/dashboard/activity?what=ratings&q={email}")).Html.QuerySelectorAll(".log tbody tr").Select(r => r.TextContent).ToArray();
+        var rows = (await (await site.OpenAsOwner()).Get($"/dashboard/activity?what=ratings&q={email}")).Html.QuerySelectorAll(".log tbody tr").Select(r => r.TextContent).ToArray();
         Assert.Equal(2, rows.Length);
         Assert.Contains("Removing a rating", rows[0]);
         Assert.Contains("Rating a dish", rows[1]);
@@ -190,7 +190,7 @@ public class RatingTests(Site site) : IAsyncLifetime
         await Rate(other, 4, "Karkadeh");
         // Same average as Om Ali, but more people said so.
         Assert.Equal(("Our top-rated dishes", "Karkadeh, Om Ali, Kofta"), await Home(3));
-        Assert.Contains("Top-rated dishes", (await (await site.OpenAsEmployee()).Get("/staff")).Text);
+        Assert.Contains("Top-rated dishes", (await (await site.OpenAsWaiter()).Get("/staff")).Text);
 
         async Task<(string, string)> Home(int count = 1)
         {

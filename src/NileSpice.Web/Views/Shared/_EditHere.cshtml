@@ -1,5 +1,5 @@
 @model string
-@if (User.IsInRole(Roles.Admin))
+@if (User.Can(Model.StartsWith("/site/look", StringComparison.Ordinal) ? Permission.EditLook : Permission.EditSite))
 {
     <a class="edit-here" href="@Model">@L["Edit this part"]</a>
 }

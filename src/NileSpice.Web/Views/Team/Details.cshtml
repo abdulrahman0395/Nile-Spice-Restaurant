@@ -1,10 +1,12 @@
-﻿@model UserDto
+﻿@model TeamMember
 @{
-    ViewData["Title"] = Model.FullName;
+    var person = Model.Person;
+    ViewData["Title"] = person.FullName;
 }
 <div class="wrap page page--narrow">
     <a class="link back" href="/team">@L["Back to team"]</a>
-    <h1><bdi>@Model.FullName</bdi></h1>
-    <partial name="_PersonCard" model="Model" />
-    <a class="btn btn--primary" asp-action="Edit" asp-route-id="@Model.Id">@L["Edit details"]</a>
+    <h1><bdi>@person.FullName</bdi></h1>
+    <p class="person__role">@L.Role(Model.Role)</p>
+    <partial name="_PersonCard" model="person" />
+    <a class="btn btn--primary" asp-action="Edit" asp-route-id="@person.Id">@L["Edit details"]</a>
 </div>

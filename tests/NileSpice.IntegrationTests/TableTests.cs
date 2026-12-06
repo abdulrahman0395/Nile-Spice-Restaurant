@@ -33,7 +33,7 @@ public class TableTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task The_restaurant_starts_with_twelve_tables_and_two_family_rooms()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var page = await admin.Get("/site/tables");
 
         Assert.Equal(
@@ -53,7 +53,7 @@ public class TableTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task An_admin_adds_tables_and_rooms_in_empty_spots()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         var table = await admin.Send("/site/tables", "/site/tables/add", ("Kind", "Table"), ("Seats", "4"));
         var page = await admin.Get(table.Location!);
@@ -84,7 +84,7 @@ public class TableTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task An_admin_changes_the_number_and_seats_of_a_table()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var id = await IdOf(PlaceKind.Table, 1);
 
         var form = await admin.Get($"/site/tables?place={id}");
@@ -125,7 +125,7 @@ public class TableTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task An_admin_moves_tables_by_dragging_them_or_with_the_arrows()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var id = await IdOf(PlaceKind.Table, 3);
 
         Assert.Equal("""{"x":500,"y":400}""", (await admin.SendFromScript("/site/tables", $"/site/tables/{id}/move", ("X", "500"), ("Y", "400"))).Text);
@@ -156,7 +156,7 @@ public class TableTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task A_removed_table_leaves_the_floor_and_frees_its_number()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var id = await IdOf(PlaceKind.Table, 12);
 
         var removed = await admin.Press($"/site/tables?place={id}", "Remove");

@@ -10,6 +10,7 @@
   <data name="dish.ingredients.required" xml:space="preserve"><value>اكتب المكونات بالإنجليزي</value></data>
   <data name="dish.ingredients.too-long" xml:space="preserve"><value>المكونات طويلة أوي</value></data>
   <data name="dish.price.range" xml:space="preserve"><value>السعر ده مش مسموح بيه</value></data>
+  <data name="dish.price.locked" xml:space="preserve"><value>صاحب المكان أو المدير بس اللي يقدروا يغيّروا السعر</value></data>
   <data name="dish.course.invalid" xml:space="preserve"><value>اختار القسم</value></data>
   <data name="course.name.required" xml:space="preserve"><value>اكتب اسم القسم بالإنجليزي</value></data>
   <data name="course.name.too-long" xml:space="preserve"><value>اسم القسم طويل أوي</value></data>

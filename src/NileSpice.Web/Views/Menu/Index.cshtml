@@ -1,7 +1,8 @@
 ﻿@model IReadOnlyList<MenuCourse>
 @{
     ViewData["Title"] = L["Menu"].Value;
-    var isAdmin = User.IsInRole(Roles.Admin);
+    var isAdmin = User.Can(Permission.EditMenu);
+    var canDelete = User.Can(Permission.PriceMenu);
 }
 <div class="wrap page">
     <div class="page__head">
@@ -72,9 +73,12 @@
                                         {
                                             <span class="row-actions">
                                                 <a class="btn btn--quiet btn--small" asp-action="Edit" asp-route-id="@dish.Id">@L["Edit"]<span class="sr-only"> @name</span></a>
-                                                <form asp-action="Delete" asp-route-id="@dish.Id" method="post" data-confirm="@L["Delete {0}?", name]" data-confirm-text="@L["It will disappear from the menu, and its ratings with it. You can't undo this."]">
-                                                    <button class="btn btn--quiet-danger btn--small" type="submit">@L["Delete"]<span class="sr-only"> @name</span></button>
-                                                </form>
+                                                @if (canDelete)
+                                                {
+                                                    <form asp-action="Delete" asp-route-id="@dish.Id" method="post" data-confirm="@L["Delete {0}?", name]" data-confirm-text="@L["It will disappear from the menu, and its ratings with it. You can't undo this."]">
+                                                        <button class="btn btn--quiet-danger btn--small" type="submit">@L["Delete"]<span class="sr-only"> @name</span></button>
+                                                    </form>
+                                                }
                                             </span>
                                         }
                                     </div>

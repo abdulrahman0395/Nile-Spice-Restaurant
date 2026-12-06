@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Team;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -10,7 +11,7 @@ using NileSpice.Web.Models;
 namespace NileSpice.Web.Controllers;
 
 [Route("team")]
-[Authorize(Policy = Policies.Staff)]
+[Authorize(Policy = nameof(Permission.SeeStaffPages))]
 public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors)
     : AppController(sender, text, errors)
 {
@@ -22,7 +23,7 @@ public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.ManageTeam))]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         var employee = await Sender.Send(new GetEmployeeQuery(id), cancellationToken);
@@ -30,17 +31,17 @@ public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text
     }
 
     [HttpGet("add")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.ManageTeam))]
     public IActionResult Add() => View(new AddEmployeeForm());
 
     [HttpPost("add")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.ManageTeam))]
     public async Task<IActionResult> Add(AddEmployeeForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return View(form);
 
         var result = await Sender.Send(
-            new AddEmployeeCommand(form.FullName, form.Email, form.BirthDate, form.Password, form.Photo, form.Phone, form.Upload()), cancellationToken);
+            new AddEmployeeCommand(form.FullName, form.Email, form.BirthDate, form.Password, form.Role, form.Photo, form.Phone, form.Upload()), cancellationToken);
         if (result.IsFailure)
         {
             if (Refusal(result) is { } refusal) return refusal;
@@ -53,15 +54,15 @@ public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text
     }
 
     [HttpGet("{id:int}/edit")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.ManageTeam))]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var employee = await Sender.Send(new GetEmployeeQuery(id), cancellationToken);
-        return employee.IsSuccess ? View(EditEmployeeForm.From(employee.Value)) : Refusal(employee) ?? BadRequest();
+        return employee.IsSuccess ? View(EditEmployeeForm.From(employee.Value.Person)) : Refusal(employee) ?? BadRequest();
     }
 
     [HttpPost("{id:int}/edit")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.ManageTeam))]
     public async Task<IActionResult> Edit(int id, EditEmployeeForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return View(form);
@@ -80,7 +81,7 @@ public sealed class TeamController(ISender sender, IStringLocalizer<UiText> text
     }
 
     [HttpPost("{id:int}/delete")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.ManageTeam))]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new DeleteEmployeeCommand(id), cancellationToken);

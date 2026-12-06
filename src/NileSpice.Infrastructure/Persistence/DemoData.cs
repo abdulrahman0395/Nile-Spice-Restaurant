@@ -67,10 +67,11 @@ internal static class DemoData
 
         if (!withPeople) return;
 
-        // Nobody knows the employees' passwords. An admin can give them new ones.
-        await Add("Mariam Adel", "mariam@nilespice.test", RandomPassword(), Roles.Employee, new DateOnly(1996, 7, 2));
-        await Add("Youssef Nabil", "youssef@nilespice.test", RandomPassword(), Roles.Employee, new DateOnly(1993, 11, 21));
-        await Add("Salma Fathy", "salma@nilespice.test", RandomPassword(), Roles.Employee, new DateOnly(2000, 1, 9));
+        // Nobody knows the staff's passwords. An owner can give them new ones.
+        await Add("Mariam Adel", "mariam@nilespice.test", RandomPassword(), Roles.Manager, new DateOnly(1996, 7, 2));
+        await Add("Youssef Nabil", "youssef@nilespice.test", RandomPassword(), Roles.Chef, new DateOnly(1993, 11, 21));
+        await Add("Salma Fathy", "salma@nilespice.test", RandomPassword(), Roles.Host, new DateOnly(2000, 1, 9));
+        await Add("Omar Saeed", "omar@nilespice.test", RandomPassword(), Roles.Waiter, new DateOnly(2001, 4, 17));
         await Add("Demo Customer", "customer@nilespice.test", "Guest123!", Roles.Customer, new DateOnly(1998, 5, 30));
 
         Task Add(string name, string email, string password, string role, DateOnly birthDate) =>

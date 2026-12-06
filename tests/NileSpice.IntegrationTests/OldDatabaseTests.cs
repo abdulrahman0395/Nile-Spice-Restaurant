@@ -62,8 +62,9 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
         Assert.All(users, u => Assert.True(u.PasswordHash!.Length > 60 && !u.PasswordHash.StartsWith("LEGACY:")));
         Assert.Equal(4, users.Select(u => u.SecurityStamp).Distinct().Count());
 
-        Assert.Equal(["Admin"], await site.RolesOf("boss@example.test"));
-        Assert.Equal(["Employee"], await site.RolesOf("Waiter@example.test"));
+        // Admins became owners and employees became waiters.
+        Assert.Equal(["Owner"], await site.RolesOf("boss@example.test"));
+        Assert.Equal(["Waiter"], await site.RolesOf("Waiter@example.test"));
         Assert.Equal(["Customer"], await site.RolesOf("SAME@example.test#9"));
 
         var dishes = await site.Db(db => db.Dishes.OrderBy(d => d.Id).ToListAsync());

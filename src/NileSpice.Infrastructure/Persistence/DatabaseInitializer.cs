@@ -79,13 +79,13 @@ public sealed class DatabaseInitializer(
     {
         var admin = firstAdmin.Value;
         if (string.IsNullOrWhiteSpace(admin.Email) || string.IsNullOrEmpty(admin.Password)) return;
-        if (await accounts.CountInRoleAsync(Roles.Admin, cancellationToken) > 0) return;
+        if (await accounts.CountInRoleAsync(Roles.Owner, cancellationToken) > 0) return;
 
         var created = await accounts.CreateAsync(
-            new NewUser(admin.FullName, admin.Email, null, null, Roles.Admin), admin.Password, cancellationToken);
+            new NewUser(admin.FullName, admin.Email, null, null, Roles.Owner), admin.Password, cancellationToken);
         if (created.IsFailure)
         {
-            logger.LogError("Could not create the first admin: {Errors}", string.Join(", ", created.Errors.Select(e => e.Code)));
+            logger.LogError("Could not create the first owner: {Errors}", string.Join(", ", created.Errors.Select(e => e.Code)));
         }
     }
 }

@@ -38,7 +38,7 @@ public class ActivityTests
     [Fact]
     public async Task Work_that_succeeded_is_recorded_with_who_did_it()
     {
-        await SenderFor(new FakeUser(7, Roles.Admin)).Send(new AddDishCommand(Good));
+        await SenderFor(new FakeUser(7, Roles.Owner)).Send(new AddDishCommand(Good));
 
         Assert.Equal([(new TrackedAction(ActivityKind.AddDish, 7, Subject: "Koshari"), "")], _log.Entries);
     }
@@ -46,7 +46,7 @@ public class ActivityTests
     [Fact]
     public async Task Work_that_failed_is_recorded_with_the_reason()
     {
-        await SenderFor(new FakeUser(7, Roles.Admin)).Send(new DeleteDishCommand(404));
+        await SenderFor(new FakeUser(7, Roles.Owner)).Send(new DeleteDishCommand(404));
 
         Assert.Equal([(new TrackedAction(ActivityKind.DeleteDish, 7), "dish.not-found")], _log.Entries);
     }
@@ -55,7 +55,7 @@ public class ActivityTests
     public async Task A_crash_is_recorded_and_still_reported()
     {
         // No IUserAccounts is registered, so the handler can't be built.
-        var sender = SenderFor(new FakeUser(7, Roles.Admin));
+        var sender = SenderFor(new FakeUser(7, Roles.Owner));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => sender.Send(new DeleteEmployeeCommand(1)));
         Assert.Equal([(new TrackedAction(ActivityKind.DeleteEmployee, 7), "account.unknown")], _log.Entries);
@@ -64,9 +64,9 @@ public class ActivityTests
     [Fact]
     public async Task Reading_and_refused_requests_are_not_recorded()
     {
-        await SenderFor(new FakeUser(7, Roles.Admin)).Send(new GetMenuQuery());
+        await SenderFor(new FakeUser(7, Roles.Owner)).Send(new GetMenuQuery());
         await SenderFor(new FakeUser(7, Roles.Customer)).Send(new AddDishCommand(Good));
-        await SenderFor(new FakeUser(7, Roles.Admin)).Send(new AddEmployeeCommand("", "nope", null, "short", null));
+        await SenderFor(new FakeUser(7, Roles.Owner)).Send(new AddEmployeeCommand("", "nope", null, "short", Roles.Waiter, null));
 
         Assert.Empty(_log.Entries);
     }

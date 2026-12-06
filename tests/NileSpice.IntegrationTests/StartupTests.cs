@@ -18,30 +18,30 @@ public class StartupTests(SiteWithoutAdmin site) : IClassFixture<SiteWithoutAdmi
     private const string Boss = "boss@example.test";
 
     private static readonly string[] SamplePeople =
-        [Site.Employee, "youssef@nilespice.test", "salma@nilespice.test", Site.Customer];
+        [Site.Manager, Site.Chef, Site.Host, Site.Waiter, Site.Customer];
 
     [Fact]
-    public async Task The_code_gives_nobody_an_admin_or_employee_password()
+    public async Task The_code_gives_nobody_a_staff_password()
     {
         Assert.Equal(SamplePeople, await People());
-        Assert.Equal(["Employee"], await site.RolesOf(Site.Employee));
+        Assert.Equal(["Waiter"], await site.RolesOf(Site.Waiter));
         Assert.Equal(["Customer"], await site.RolesOf(Site.Customer));
         await site.OpenAsCustomer();
 
-        // The admin comes from the private settings, also when the sample people are already there.
+        // The owner comes from the private settings, also when the sample people are already there.
         await Restart(Boss);
         Assert.Equal([.. SamplePeople, Boss], await People());
-        Assert.Equal(["Admin"], await site.RolesOf(Boss));
-        await site.OpenAs(Boss, Site.AdminPassword);
+        Assert.Equal(["Owner"], await site.RolesOf(Boss));
+        await site.OpenAs(Boss, Site.OwnerPassword);
 
         // Only one is ever made this way, and deleted sample people don't come back.
         await site.Db(db => db.Users.Where(u => u.Email != Boss).ExecuteDeleteAsync());
         await Restart("second@example.test");
         Assert.Equal([Boss], await People());
 
-        // Employees get new long passwords each time a database is filled, so none can be read from the code.
+        // The staff get new long passwords each time a database is filled, so none can be read from the code.
         var employees = (await FillAgain()).Concat(await FillAgain()).Where(p => p.Key != Site.Customer).ToList();
-        Assert.Equal(6, employees.Select(p => p.Value).Distinct().Count());
+        Assert.Equal(8, employees.Select(p => p.Value).Distinct().Count());
         Assert.All(employees, p => Assert.True(p.Value.Length >= 32));
     }
 
@@ -61,7 +61,7 @@ public class StartupTests(SiteWithoutAdmin site) : IClassFixture<SiteWithoutAdmi
         var passwords = new Dictionary<string, string>();
         await using var restarted = site.WithWebHostBuilder(builder => builder
             .UseSetting("FirstAdmin:Email", adminEmail)
-            .UseSetting("FirstAdmin:Password", Site.AdminPassword)
+            .UseSetting("FirstAdmin:Password", Site.OwnerPassword)
             .ConfigureTestServices(services =>
             {
                 var real = services.Single(s => s.ServiceType == typeof(IUserAccounts)).ImplementationType!;

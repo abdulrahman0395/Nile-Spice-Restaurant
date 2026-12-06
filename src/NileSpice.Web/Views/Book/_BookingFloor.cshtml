@@ -8,7 +8,7 @@
     var picked = Model.Picked;
     var guests = F.Count("person", floor.Guests);
     var isCustomer = User.IsInRole(Roles.Customer);
-    var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Employee);
+    var isStaff = User.Can(Permission.SeeStaffPages);
     var seated = 0;
 }
 <section class="when" id="when" aria-labelledby="when-title">

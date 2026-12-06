@@ -5,7 +5,7 @@
     var booking = Model.Booking;
     var now = Model.Now;
     var (css, status) = L.Status(booking, now);
-    var mayCancel = Model.ForStaff ? User.IsInRole(Roles.Admin) && booking.CanCancel(now, byAdmin: true) : booking.CanCancel(now, byAdmin: false);
+    var mayCancel = Model.ForStaff ? User.Can(Permission.CancelBookings) && booking.CanCancel(now, byStaff: true) : booking.CanCancel(now, byStaff: false);
 }
 <li class="booking-item booking-item--@css">
     <p class="booking-item__when">

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Menu;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -10,7 +11,7 @@ using NileSpice.Web.Models;
 namespace NileSpice.Web.Controllers;
 
 [Route("menu/courses")]
-[Authorize(Policy = Policies.Admin)]
+[Authorize(Policy = nameof(Permission.EditMenu))]
 public sealed class CoursesController(
     ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors, ITextFormat format)
     : AppController(sender, text, errors)

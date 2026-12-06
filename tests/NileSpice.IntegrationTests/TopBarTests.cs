@@ -76,7 +76,7 @@ public class TopBarTests(Site site) : IAsyncLifetime
     private async Task AddEmployee(Browser browser, string name, string photo)
     {
         var email = $"{Guid.NewGuid():N}@topbar.test";
-        var added = await (await site.OpenAsAdmin()).Send("/team/add", ("FullName", name), ("Email", email), ("BirthDate", "1999-05-30"),
+        var added = await (await site.OpenAsOwner()).Send("/team/add", ("FullName", name), ("Email", email), ("BirthDate", "1999-05-30"),
             ("Password", "correct horse"), ("ConfirmPassword", "correct horse"), ("Photo", photo));
         Assert.Equal("/team", added.Location);
         await browser.SignIn(email, "correct horse");

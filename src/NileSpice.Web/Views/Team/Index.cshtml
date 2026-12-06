@@ -1,7 +1,10 @@
-﻿@model IReadOnlyList<UserDto>
+﻿@model IReadOnlyList<TeamMember>
+@inject ICurrentUser Me
 @{
     ViewData["Title"] = L["Team"].Value;
-    var isAdmin = User.IsInRole(Roles.Admin);
+    // Owners handle all the staff, managers only the crew. Nobody handles themselves here.
+    var handled = Me.Role is { } mine ? Access.TeamRolesFor(mine) : [];
+    var isAdmin = handled.Count > 0;
 }
 <div class="wrap page">
     <div class="page__head">
@@ -18,12 +21,13 @@
     else
     {
         <ul class="people">
-            @foreach (var person in Model)
+            @foreach (var (person, role) in Model)
             {
                 <li class="person">
                     <partial name="_Avatar" model="new Avatar(person.FullName, person.Photo)" />
                     <div class="person__who">
                         <h2><bdi>@person.FullName</bdi></h2>
+                        <p class="person__role">@L.Role(role)</p>
                         <a class="link" href="mailto:@person.Email"><bdi>@person.Email</bdi></a>
                     </div>
                     <p class="person__born">
@@ -32,7 +36,7 @@
                             <span class="muted">@L["Born"]</span> @F.Date(birthDate)
                         }
                     </p>
-                    @if (isAdmin)
+                    @if (handled.Contains(role) && person.Id != Me.Id)
                     {
                         <span class="row-actions">
                             <a class="btn btn--quiet btn--small" asp-action="Details" asp-route-id="@person.Id">@L["View"]<span class="sr-only"> @person.FullName</span></a>

@@ -87,11 +87,11 @@ public sealed class Booking
         return booking;
     }
 
-    /// <summary>Customers can cancel until it starts. Admins can until it ends, for guests who call to say they can't come.</summary>
-    public Result Cancel(DateTimeOffset at, bool byAdmin)
+    /// <summary>Customers can cancel until it starts. Staff can until it ends, for guests who call to say they can't come.</summary>
+    public Result Cancel(DateTimeOffset at, bool byStaff)
     {
         if (CancelledAt is not null) return Result.Failure(BookingErrors.AlreadyCancelled);
-        if (ArrivedAt is not null || at >= (byAdmin ? EndsAt : StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
+        if (ArrivedAt is not null || at >= (byStaff ? EndsAt : StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
 
         CancelledAt = at;
         return Result.Success();

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.IntegrationTests;
 
@@ -6,18 +7,19 @@ namespace NileSpice.IntegrationTests;
 public class TeamTests(Site site)
 {
     [Fact]
-    public async Task An_admin_manages_an_employee()
+    public async Task An_owner_adds_edits_and_removes_someone_on_the_staff()
     {
         var email = $"{Guid.NewGuid():N}@example.test";
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         var added = await admin.Send("/team/add", ("FullName", "Hana Tarek"), ("Email", email), ("BirthDate", "1995-02-03"),
-            ("Password", "first password"), ("ConfirmPassword", "first password"), ("Role", "Admin"), ("RoleId", "1"));
+            ("Password", "first password"), ("ConfirmPassword", "first password"), ("Role", "Chef"), ("RoleId", "1"));
         Assert.Equal("/team", added.Location);
-        Assert.Equal(["Employee"], await site.RolesOf(email));
+        Assert.Equal(["Chef"], await site.RolesOf(email));
 
-        var employee = await site.OpenAs(email, "first password");
-        Assert.Equal("Welcome, Hana Tarek", (await employee.Get("/staff")).Heading);
+        var chef = await site.OpenAs(email, "first password");
+        Assert.Equal("Welcome, Hana Tarek", (await chef.Get("/staff")).Heading);
+        Assert.Equal(200, (await chef.Get("/menu/add")).Code);
 
         var id = await site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
         var edited = await admin.Send($"/team/{id}/edit", ("FullName", "Hana T."), ("Email", email), ("BirthDate", "1995-02-03"),
@@ -35,10 +37,10 @@ public class TeamTests(Site site)
     }
 
     [Fact]
-    public async Task The_team_pages_only_touch_employees()
+    public async Task The_team_pages_only_touch_the_rest_of_the_staff()
     {
-        var admin = await site.OpenAsAdmin();
-        var others = await site.Db(db => db.Users.Where(u => u.Email == Site.Admin || u.Email == Site.Customer).Select(u => u.Id).ToListAsync());
+        var admin = await site.OpenAsOwner();
+        var others = await site.Db(db => db.Users.Where(u => u.Email == Site.Owner || u.Email == Site.Customer).Select(u => u.Id).ToListAsync());
 
         foreach (var id in others)
         {
@@ -52,12 +54,17 @@ public class TeamTests(Site site)
         Assert.Equal(2, await site.Db(db => db.Users.CountAsync(u => others.Contains(u.Id) && u.FullName != "X")));
     }
 
-    [Fact]
-    public async Task Employees_see_the_team_but_no_buttons()
+    [Theory]
+    [InlineData(Roles.Waiter)]
+    [InlineData(Roles.Chef)]
+    [InlineData(Roles.Host)]
+    public async Task The_crew_see_the_team_and_each_role_but_no_buttons(string role)
     {
-        var page = await (await site.OpenAsEmployee()).Get("/team");
+        var page = await (await site.OpenAsStaff(role)).Get("/team");
 
-        Assert.Contains("Youssef Nabil", page.Text);
+        Assert.Equal(
+            ["Demo Admin Owner", "Mariam Adel Manager", "Salma Fathy Host", "Youssef Nabil Chef", "Omar Saeed Waiter"],
+            page.Html.QuerySelectorAll(".person").Select(p => $"{p.QuerySelector("h2")!.TextContent.Trim()} {p.QuerySelector(".person__role")!.TextContent.Trim()}"));
         Assert.Empty(page.Html.QuerySelectorAll("main form, main .btn"));
     }
 }

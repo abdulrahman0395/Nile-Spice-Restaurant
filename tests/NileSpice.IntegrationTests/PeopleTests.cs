@@ -1,20 +1,24 @@
 using Microsoft.EntityFrameworkCore;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.IntegrationTests;
 
-/// <summary>Admins manage every account. These tests have a site of their own.</summary>
+/// <summary>Owners manage every account. These tests have a site of their own.</summary>
 public class PeopleTests(Site site) : IClassFixture<Site>
 {
     private const string Blocked = "This account is locked. Ask the restaurant to open it.";
     private const string Password = "correct horse";
 
     [Theory]
-    [InlineData("Admin", "/staff")]
-    [InlineData("Employee", "/staff")]
-    [InlineData("Customer", "/")]
-    public async Task An_admin_adds_an_account_of_any_kind(string role, string start)
+    [InlineData(Roles.Owner, "/staff")]
+    [InlineData(Roles.Manager, "/staff")]
+    [InlineData(Roles.Host, "/staff")]
+    [InlineData(Roles.Chef, "/staff")]
+    [InlineData(Roles.Waiter, "/staff")]
+    [InlineData(Roles.Customer, "/")]
+    public async Task An_owner_adds_an_account_of_any_kind(string role, string start)
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var email = NewEmail();
 
         var added = await Add(admin, email, role);
@@ -29,12 +33,14 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     [Fact]
     public async Task A_bad_new_account_is_refused()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var email = NewEmail();
 
-        Assert.Equal(["Choose a role"], (await Add(admin, email, "Owner")).Errors);
+        // The old names are gone.
+        Assert.Equal(["Choose a role"], (await Add(admin, email, "Admin")).Errors);
+        Assert.Equal(["Choose a role"], (await Add(admin, email, "Employee")).Errors);
         Assert.Equal(["Choose a role"], (await Add(admin, email, "")).Errors);
-        Assert.Equal(["This email already has an account"], (await Add(admin, Site.Customer, "Employee")).Errors);
+        Assert.Equal(["This email already has an account"], (await Add(admin, Site.Customer, Roles.Waiter)).Errors);
         Assert.Equal(["The passwords don't match"], (await admin.Fill("/dashboard/users/add", ("FullName", "X"), ("Email", email), ("BirthDate", "1995-02-03"), ("Password", Password), ("ConfirmPassword", "other horse"))).Errors);
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Email == email)));
     }
@@ -42,7 +48,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     [Fact]
     public async Task An_admin_edits_anyone()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var (email, other) = (NewEmail(), NewEmail());
         await Add(admin, email, "Customer");
         var id = await IdOf(email);
@@ -58,7 +64,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         Assert.NotEmpty((await site.Open().SignIn(other, Password)).Errors);
         await site.OpenAs(other, "another horse");
 
-        Assert.Equal(["This email already has an account"], (await admin.Fill($"/dashboard/users/{id}/edit", ("Email", Site.Admin))).Errors);
+        Assert.Equal(["This email already has an account"], (await admin.Fill($"/dashboard/users/{id}/edit", ("Email", Site.Owner))).Errors);
         Assert.NotEmpty((await admin.Fill($"/dashboard/users/{id}/edit", ("BirthDate", "2999-01-01"))).Errors);
         Assert.NotEmpty((await admin.Fill($"/dashboard/users/{id}/edit", ("NewPassword", "short"))).Errors);
         Assert.Equal(404, (await admin.Get("/dashboard/users/999999/edit")).Code);
@@ -67,48 +73,48 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     [Fact]
     public async Task A_new_role_opens_and_closes_doors()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var email = NewEmail();
         await Add(admin, email, "Customer");
         var id = await IdOf(email);
 
-        Assert.Equal($"/dashboard/users/{id}", (await Role(admin, id, "Admin")).Location);
+        Assert.Equal($"/dashboard/users/{id}", (await Role(admin, id, Roles.Manager)).Location);
         Assert.Contains("Hana Tarek has a new role now.", (await admin.Get($"/dashboard/users/{id}")).Text);
-        Assert.Equal(["Admin"], await site.RolesOf(email));
+        Assert.Equal(["Manager"], await site.RolesOf(email));
         var person = await site.OpenAs(email, Password);
         Assert.Equal(200, (await person.Get("/site")).Code);
 
-        await Role(admin, id, "Employee");
-        Assert.Equal(["Employee"], await site.RolesOf(email));
+        await Role(admin, id, Roles.Waiter);
+        Assert.Equal(["Waiter"], await site.RolesOf(email));
         Assert.StartsWith("/account/denied", (await (await site.OpenAs(email, Password)).Get("/site")).Location);
 
-        await Role(admin, id, "Owner");
-        Assert.Equal(["Employee"], await site.RolesOf(email));
+        await Role(admin, id, "Admin");
+        Assert.Equal(["Waiter"], await site.RolesOf(email));
         Assert.Contains("Choose a role", (await admin.Get("/staff")).Text);
-        Assert.Equal(404, (await Role(admin, 999999, "Admin")).Code);
+        Assert.Equal(404, (await Role(admin, 999999, Roles.Owner)).Code);
     }
 
     [Fact]
-    public async Task An_admin_who_was_just_demoted_cannot_manage_accounts_with_an_old_cookie()
+    public async Task An_owner_who_was_just_demoted_cannot_manage_accounts_with_an_old_cookie()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var email = NewEmail();
-        await Add(admin, email, "Admin");
+        await Add(admin, email, Roles.Owner);
         var id = await IdOf(email);
         var demoted = await site.OpenAs(email, Password);
 
-        // The cookie still says admin.
+        // The cookie still says owner.
         await Role(admin, id, "Customer");
-        var victim = await IdOf(Site.Employee);
+        var victim = await IdOf(Site.Waiter);
         foreach (var action in new[] { "lock", "unlock", "delete", "role" })
         {
             Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{victim}/{action}", ("role", "Customer"))).Location);
         }
 
-        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{id}/role", ("role", "Admin"))).Location);
-        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{victim}/edit", ("FullName", "Hacked"), ("Email", Site.Employee))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{id}/role", ("role", Roles.Owner))).Location);
+        Assert.StartsWith("/account/sign-in", (await demoted.Send("/", $"/dashboard/users/{victim}/edit", ("FullName", "Hacked"), ("Email", Site.Waiter))).Location);
         Assert.StartsWith("/account/sign-in", (await demoted.Send("/", "/dashboard/users/add", ("FullName", "Hacked"), ("Email", NewEmail()), ("BirthDate", "1995-02-03"),
-            ("Password", Password), ("ConfirmPassword", Password), ("Role", "Admin"))).Location);
+            ("Password", Password), ("ConfirmPassword", Password), ("Role", Roles.Owner))).Location);
 
         // Nor the team, the menu, the courses or the site.
         var dish = await site.Db(db => db.Dishes.OrderBy(d => d.Id).Select(d => d.Id).FirstAsync());
@@ -122,7 +128,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         Assert.True(await site.Db(db => db.Dishes.AnyAsync(d => d.Id == dish && d.Name.English != "Hacked")));
 
         Assert.Equal(["Customer"], await site.RolesOf(email));
-        Assert.Equal(["Employee"], await site.RolesOf(Site.Employee));
+        Assert.Equal(["Waiter"], await site.RolesOf(Site.Waiter));
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.FullName == "Hacked")));
         Assert.Null(await site.Db(db => db.Users.Where(u => u.Id == victim).Select(u => u.LockoutEnd).SingleAsync()));
     }
@@ -156,10 +162,10 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     }
 
     [Fact]
-    public async Task An_admins_own_email_needs_their_password()
+    public async Task An_owners_own_email_needs_their_password()
     {
         var email = NewEmail();
-        await Add(await site.OpenAsAdmin(), email, "Admin");
+        await Add(await site.OpenAsOwner(), email, Roles.Owner);
         var id = await IdOf(email);
         var admin = await site.OpenAs(email, Password);
         var edit = $"/dashboard/users/{id}/edit";
@@ -183,15 +189,15 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         Assert.Equal(["Add a password from your profile first. Then you can change your email."], (await admin.Fill(edit, ("Email", email))).Errors);
 
         // Another person's page has no such field.
-        Assert.Null((await admin.Get($"/dashboard/users/{await IdOf(Site.Employee)}/edit")).Html.QuerySelector("[name=CurrentPassword]"));
+        Assert.Null((await admin.Get($"/dashboard/users/{await IdOf(Site.Waiter)}/edit")).Html.QuerySelector("[name=CurrentPassword]"));
         await site.RemovePerson(other);
     }
 
     [Fact]
     public async Task Nobody_can_shut_themselves_out()
     {
-        var admin = await site.OpenAsAdmin();
-        var me = await IdOf(Site.Admin);
+        var admin = await site.OpenAsOwner();
+        var me = await IdOf(Site.Owner);
 
         foreach (var action in new[] { "lock", "unlock", "delete", "role" })
         {
@@ -200,7 +206,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
             Assert.Contains("You can only do this to other accounts, not your own.", (await admin.Get("/staff")).Text);
         }
 
-        Assert.Equal(["Admin"], await site.RolesOf(Site.Admin));
+        Assert.Equal(["Owner"], await site.RolesOf(Site.Owner));
         Assert.Null(await site.Db(db => db.Users.Where(u => u.Id == me).Select(u => u.LockoutEnd).SingleAsync()));
 
         // Their page shows only the edit button.
@@ -211,7 +217,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         // Their own password needs the current one, on the profile page.
         Assert.Null((await admin.Get($"/dashboard/users/{me}/edit")).Html.QuerySelector("[name=NewPassword]"));
         Assert.Equal(["Change your own password from your profile."], (await admin.Fill($"/dashboard/users/{me}/edit", ("NewPassword", "another horse"))).Errors);
-        await site.OpenAsAdmin();
+        await site.OpenAsOwner();
 
         // The rest of their details they can change, and stay signed in.
         await admin.Fill($"/dashboard/users/{me}/edit", ("FullName", "Boss"));
@@ -222,7 +228,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     [Fact]
     public async Task A_locked_account_stays_shut_until_an_admin_opens_it()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var email = NewEmail();
         await Add(admin, email, "Customer");
         var id = await IdOf(email);
@@ -259,12 +265,12 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     public async Task A_session_that_is_already_open_ends_too(string action)
     {
         var (admin, person, email) = (site.Open(), site.Open(), NewEmail());
-        await admin.SignIn(Site.Admin, Site.AdminPassword);
-        await Add(admin, email, "Employee");
+        await admin.SignIn(Site.Owner, Site.OwnerPassword);
+        await Add(admin, email, Roles.Waiter);
         await person.SignIn(email, Password);
         Assert.Equal(200, (await person.Get("/team")).Code);
 
-        await admin.Send("/staff", $"/dashboard/users/{await IdOf(email)}/{action}", ("role", "Admin"));
+        await admin.Send("/staff", $"/dashboard/users/{await IdOf(email)}/{action}", ("role", Roles.Owner));
 
         // The top bar doesn't keep the name of someone who isn't signed in anymore.
         var bar = (await person.Get("/")).Html;
@@ -277,7 +283,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     [Fact]
     public async Task Deleting_an_account_takes_its_photo_but_leaves_its_ratings()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var email = NewEmail();
         await Add(admin, email, "Customer");
         var id = await IdOf(email);
@@ -303,12 +309,12 @@ public class PeopleTests(Site site) : IClassFixture<Site>
     [Fact]
     public async Task The_history_names_the_person_and_what_happened()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var email = NewEmail();
         await Add(admin, email, "Customer", "Salma Zaki");
         var id = await IdOf(email);
         await admin.Fill($"/dashboard/users/{id}/edit");
-        await Role(admin, id, "Employee");
+        await Role(admin, id, Roles.Waiter);
         await admin.Press($"/dashboard/users/{id}", "Lock the account");
         await admin.Press($"/dashboard/users/{id}", "Let them sign in again");
         await admin.Press($"/dashboard/users/{id}", "Delete the account");
@@ -316,7 +322,7 @@ public class PeopleTests(Site site) : IClassFixture<Site>
         var entries = await site.Db(db => db.Activities.Where(a => a.Subject == "Salma Zaki").OrderBy(a => a.Id).ToListAsync());
         Assert.Equal(
             ["AddPerson ok", "EditPerson ok", "ChangeRole ok", "LockPerson ok", "UnlockPerson ok", "DeletePerson ok"], entries.Select(Site.Describe));
-        Assert.All(entries, e => Assert.Equal(Site.Admin, e.Email));
+        Assert.All(entries, e => Assert.Equal(Site.Owner, e.Email));
     }
 
     private static string NewEmail() => $"{Guid.NewGuid():N}@example.test";

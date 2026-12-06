@@ -94,7 +94,7 @@
     <div class="wrap">
         <div class="band__head">
             <h2 id="guests-title">@L["What our guests say"]</h2>
-            <a class="link" href="/reviews">@(User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Employee) ? L["All reviews"] : L["All reviews, and add yours"])</a>
+            <a class="link" href="/reviews">@(User.Can(Permission.SeeStaffPages) ? L["All reviews"] : L["All reviews, and add yours"])</a>
         </div>
         <p class="guests__rating"><partial name="_Rating" model="Model.Guests.About.Rating" /></p>
         @if (Model.Guests.List.Items.Count > 0)

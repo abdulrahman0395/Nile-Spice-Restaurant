@@ -10,10 +10,10 @@ using NileSpice.Domain.Users;
 
 namespace NileSpice.Application.People;
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditPeople)]
 public sealed record GetPersonQuery(int Id) : IQuery<UserDto>;
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditPeople)]
 public sealed record AddPersonCommand(
     string FullName, string Email, DateOnly? BirthDate, string Password, string Role, string? Photo, string? Phone = null, PhotoUpload? Upload = null)
     : ICommand<int>, ITracked
@@ -22,10 +22,10 @@ public sealed record AddPersonCommand(
 }
 
 /// <summary>
-/// Leave <see cref="NewPassword"/> empty to keep the current password. <see cref="CurrentPassword"/> is only for admins who
+/// Leave <see cref="NewPassword"/> empty to keep the current password. <see cref="CurrentPassword"/> is only for owners who
 /// change their own email.
 /// </summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditPeople)]
 public sealed record EditPersonCommand(
     int Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null,
     string? CurrentPassword = null)
@@ -35,25 +35,25 @@ public sealed record EditPersonCommand(
 }
 
 /// <summary>These return the person's name.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.SeePeople)]
 public sealed record ChangeRoleCommand(int Id, string Role) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.ChangeRole, Subject: result.Name());
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.SeePeople)]
 public sealed record LockPersonCommand(int Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.LockPerson, Subject: result.Name());
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.SeePeople)]
 public sealed record UnlockPersonCommand(int Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.UnlockPerson, Subject: result.Name());
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditPeople)]
 public sealed record DeletePersonCommand(int Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.DeletePerson, Subject: result.Name());
@@ -65,7 +65,7 @@ public static class PeopleErrors
     public static readonly Error OwnPassword = Error.Conflict("person.own-password");
     public static readonly Error OwnEmail = Error.Conflict("person.own-email", "Email");
     public static readonly Error UnknownRole = new("person.role.unknown", "Role");
-    public static readonly Error NoLongerAdmin = Error.Forbidden("forbidden");
+    public static readonly Error NotAllowed = Error.Forbidden("forbidden");
 }
 
 internal static class NamedResult
@@ -107,24 +107,40 @@ internal sealed class ChangeRoleValidator : AbstractValidator<ChangeRoleCommand>
     public ChangeRoleValidator() => RuleFor(c => c.Role).Must(Roles.All.Contains).WithErrorCode(PeopleErrors.UnknownRole.Code);
 }
 
-/// <summary>Keeps admins from shutting everyone out of the site, themselves included.</summary>
+/// <summary>Someone else's account, with their role and the role of whoever is asking.</summary>
+internal sealed record OtherPerson(UserDto Person, string Role, string MyRole);
+
+/// <summary>Keeps staff from shutting everyone out of the site, themselves included.</summary>
 internal sealed class PeopleGuard(IUserAccounts users, ICurrentUser me)
 {
     /// <summary>
-    /// Finds the person, unless it's the admin asking. It also asks the database whether they still are an
-    /// admin. Together that means one admin is always left.
+    /// Finds the person, unless it's the one asking. It also asks the database for the asker's role now, so a role taken
+    /// away a moment ago no longer counts. Together that means one owner is always left.
     /// </summary>
-    public async Task<Result<UserDto>> FindOtherAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result<OtherPerson>> FindOtherAsync(int id, Permission permission, CancellationToken cancellationToken)
     {
-        if (await CheckAsync(cancellationToken) is { } problem) return problem;
+        if (await MyRoleAsync(permission, cancellationToken) is not { } mine) return PeopleErrors.NotAllowed;
         if (id == me.Id) return PeopleErrors.Yourself;
 
         var person = await users.FindAsync(id, cancellationToken);
-        return person is null ? AccountErrors.NotFound : person;
+        if (person is null) return AccountErrors.NotFound;
+        return new OtherPerson(person, await users.FindRoleAsync(id, cancellationToken) ?? Roles.Customer, mine);
     }
 
-    public async Task<Error?> CheckAsync(CancellationToken cancellationToken) =>
-        me.Id is { } myId && await users.IsActiveInRoleAsync(myId, Roles.Admin, cancellationToken) ? null : PeopleErrors.NoLongerAdmin;
+    /// <summary>Someone on the staff the asker may edit and remove. For a manager, only the crew.</summary>
+    public async Task<Result<OtherPerson>> FindTeamMemberAsync(int id, CancellationToken cancellationToken)
+    {
+        var other = await FindOtherAsync(id, Permission.ManageTeam, cancellationToken);
+        if (other.IsFailure) return other.Errors.Contains(PeopleErrors.NotAllowed) ? other : AccountErrors.EmployeeNotFound;
+        return Access.TeamRolesFor(other.Value.MyRole).Contains(other.Value.Role) ? other : AccountErrors.EmployeeNotFound;
+    }
+
+    public async Task<Error?> CheckAsync(Permission permission, CancellationToken cancellationToken) =>
+        await MyRoleAsync(permission, cancellationToken) is null ? PeopleErrors.NotAllowed : null;
+
+    /// <summary>The asker's role, while it still allows this.</summary>
+    public async Task<string?> MyRoleAsync(Permission permission, CancellationToken cancellationToken) =>
+        me.Id is { } myId && await users.FindActiveRoleAsync(myId, cancellationToken) is { } role && Access.Allows(role, permission) ? role : null;
 }
 
 internal sealed class GetPersonHandler(IUserAccounts users) : IRequestHandler<GetPersonQuery, Result<UserDto>>
@@ -140,7 +156,7 @@ internal sealed class AddPersonHandler(IUserAccounts users, PeopleGuard guard, P
 {
     public async Task<Result<int>> Handle(AddPersonCommand request, CancellationToken cancellationToken)
     {
-        if (await guard.CheckAsync(cancellationToken) is { } problem) return problem;
+        if (await guard.CheckAsync(Permission.EditPeople, cancellationToken) is { } problem) return problem;
 
         return await photo.ApplyAsync(request.Upload, request.Photo, oldLink: null, link =>
         {
@@ -155,7 +171,7 @@ internal sealed class EditPersonHandler(IUserAccounts users, ISignInService sign
 {
     public async Task<Result> Handle(EditPersonCommand request, CancellationToken cancellationToken)
     {
-        if (await guard.CheckAsync(cancellationToken) is { } problem) return Result.Failure(problem);
+        if (await guard.CheckAsync(Permission.EditPeople, cancellationToken) is { } problem) return Result.Failure(problem);
 
         // Their own password needs the current one, so nobody can change it on a computer left signed in.
         var isMe = request.Id == me.Id;
@@ -187,11 +203,13 @@ internal sealed class ChangeRoleHandler(IUserAccounts users, PeopleGuard guard) 
 {
     public async Task<Result<string>> Handle(ChangeRoleCommand request, CancellationToken cancellationToken)
     {
-        var person = await guard.FindOtherAsync(request.Id, cancellationToken);
-        if (person.IsFailure) return Result<string>.Failure(person.Errors);
+        var other = await guard.FindOtherAsync(request.Id, Permission.SeePeople, cancellationToken);
+        if (other.IsFailure) return Result<string>.Failure(other.Errors);
+        var (person, role, mine) = other.Value;
+        if (!Access.CanMove(mine, role, request.Role)) return PeopleErrors.NotAllowed;
 
         var changed = await users.SetRoleAsync(request.Id, request.Role, cancellationToken);
-        return changed.IsSuccess ? person.Value.FullName : Result<string>.Failure(changed.Errors);
+        return changed.IsSuccess ? person.FullName : Result<string>.Failure(changed.Errors);
     }
 }
 
@@ -199,11 +217,12 @@ internal sealed class LockPersonHandler(IUserAccounts users, PeopleGuard guard) 
 {
     public async Task<Result<string>> Handle(LockPersonCommand request, CancellationToken cancellationToken)
     {
-        var person = await guard.FindOtherAsync(request.Id, cancellationToken);
-        if (person.IsFailure) return Result<string>.Failure(person.Errors);
+        var other = await guard.FindOtherAsync(request.Id, Permission.SeePeople, cancellationToken);
+        if (other.IsFailure) return Result<string>.Failure(other.Errors);
+        if (!Access.CanLock(other.Value.MyRole, other.Value.Role)) return PeopleErrors.NotAllowed;
 
         var locked = await users.SetLockedAsync(request.Id, true, cancellationToken);
-        return locked.IsSuccess ? person.Value.FullName : Result<string>.Failure(locked.Errors);
+        return locked.IsSuccess ? other.Value.Person.FullName : Result<string>.Failure(locked.Errors);
     }
 }
 
@@ -211,11 +230,12 @@ internal sealed class UnlockPersonHandler(IUserAccounts users, PeopleGuard guard
 {
     public async Task<Result<string>> Handle(UnlockPersonCommand request, CancellationToken cancellationToken)
     {
-        var person = await guard.FindOtherAsync(request.Id, cancellationToken);
-        if (person.IsFailure) return Result<string>.Failure(person.Errors);
+        var other = await guard.FindOtherAsync(request.Id, Permission.SeePeople, cancellationToken);
+        if (other.IsFailure) return Result<string>.Failure(other.Errors);
+        if (!Access.CanLock(other.Value.MyRole, other.Value.Role)) return PeopleErrors.NotAllowed;
 
         var unlocked = await users.SetLockedAsync(request.Id, false, cancellationToken);
-        return unlocked.IsSuccess ? person.Value.FullName : Result<string>.Failure(unlocked.Errors);
+        return unlocked.IsSuccess ? other.Value.Person.FullName : Result<string>.Failure(unlocked.Errors);
     }
 }
 
@@ -223,13 +243,14 @@ internal sealed class DeletePersonHandler(IUserAccounts users, PeopleGuard guard
 {
     public async Task<Result<string>> Handle(DeletePersonCommand request, CancellationToken cancellationToken)
     {
-        var person = await guard.FindOtherAsync(request.Id, cancellationToken);
-        if (person.IsFailure) return Result<string>.Failure(person.Errors);
+        var other = await guard.FindOtherAsync(request.Id, Permission.EditPeople, cancellationToken);
+        if (other.IsFailure) return Result<string>.Failure(other.Errors);
+        var person = other.Value.Person;
 
         var deleted = await users.DeleteAsync(request.Id, cancellationToken);
         if (deleted.IsFailure) return Result<string>.Failure(deleted.Errors);
 
-        await photo.ForgetAsync(person.Value.Photo);
-        return person.Value.FullName;
+        await photo.ForgetAsync(person.Photo);
+        return person.FullName;
     }
 }

@@ -19,7 +19,7 @@ public class CourseTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task An_admin_adds_a_course_and_it_shows_once_it_has_a_dish()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal("/menu/courses", (await Add(admin, "Grills", "المشويات")).Location);
         Assert.Contains("Grills added. It shows on the menu once it has a dish.", (await admin.Get("/menu/courses")).Text);
@@ -39,7 +39,7 @@ public class CourseTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task The_menu_follows_the_order_the_admin_chose()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal("/menu/courses", (await admin.Press("/menu/courses", "↑Move Drinks up")).Location);
         Assert.Equal(["Starters", "Main dishes", "Drinks", "Desserts"], await Names(site.Open(), "/menu", "[data-menu] h2"));
@@ -59,7 +59,7 @@ public class CourseTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task A_course_can_be_renamed_and_keeps_its_dishes()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await Add(admin, "Grills", "المشويات");
         var id = await IdOf("Grills");
         await admin.Send("/menu/add", Dish("Kebab", id));
@@ -81,7 +81,7 @@ public class CourseTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task Only_an_empty_course_can_be_deleted()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await Add(admin, "Grills");
         var id = await IdOf("Grills");
         await admin.Send("/menu/add", Dish("Kebab", id));
@@ -107,7 +107,7 @@ public class CourseTests(Site site) : IAsyncLifetime
     [InlineData("1234567890123456789012345678901234567890123456789012345678901", "", "Use at most 60 characters")]
     public async Task Bad_names_are_explained(string english, string arabic, string problem)
     {
-        var page = await Add(await site.OpenAsAdmin(), english, arabic);
+        var page = await Add(await site.OpenAsOwner(), english, arabic);
 
         Assert.Equal([problem], page.Errors);
 
@@ -121,7 +121,7 @@ public class CourseTests(Site site) : IAsyncLifetime
     public async Task Course_names_cannot_run_as_code()
     {
         const string name = "<img src=x onerror=alert(1)>";
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await Add(admin, name);
         await admin.Send("/menu/add", Dish("Kebab", await IdOf(name)));
 
@@ -136,7 +136,7 @@ public class CourseTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task Course_changes_are_recorded()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var last = await site.Db(db => db.Activities.MaxAsync(a => a.Id));
         await Add(admin, "Grills");
         var id = await IdOf("Grills");
@@ -149,7 +149,7 @@ public class CourseTests(Site site) : IAsyncLifetime
         Assert.Equal(
             ["AddCourse ok Grills", "AddCourse course.name.taken Grills", "EditCourse ok Fire", "EditCourse ok Fire", "DeleteCourse ok Fire"],
             entries.Select(e => $"{Site.Describe(e)} {e.Subject}"));
-        Assert.All(entries, e => Assert.Equal(Site.Admin, e.Email));
+        Assert.All(entries, e => Assert.Equal(Site.Owner, e.Email));
 
         var shown = (await admin.Get("/dashboard/activity?kind=menu")).Text;
         Assert.All(["Adding a course", "Editing a course", "Deleting a course"], text => Assert.Contains(text, shown));

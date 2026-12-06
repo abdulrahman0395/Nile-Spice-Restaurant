@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using NileSpice.Application.Abstractions.Identity;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.Web.Identity;
 
@@ -16,9 +17,8 @@ internal sealed class CurrentUser(IHttpContextAccessor http) : ICurrentUser
     public bool IsInRole(string role) => User?.IsInRole(role) ?? false;
 }
 
+/// <summary>Each <see cref="Permission"/> is a policy too, under its own name.</summary>
 public static class Policies
 {
-    public const string Admin = "Admin";
-    public const string Staff = "Staff";
     public const string Customer = "Customer";
 }

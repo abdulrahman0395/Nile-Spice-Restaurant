@@ -2,14 +2,22 @@ using System.Reflection;
 using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Domain.Common;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.Application.Messaging;
 
-/// <summary>Marks a request that only signed-in people may send. With roles, the sender needs one of them.</summary>
+/// <summary>
+/// Marks a request that only signed-in people may send. With roles, the sender needs one of them. With a permission, the
+/// sender needs a role that has it.
+/// </summary>
 [AttributeUsage(AttributeTargets.Class)]
-public sealed class RequireSignInAttribute(params string[] roles) : Attribute
+public sealed class RequireSignInAttribute : Attribute
 {
-    public IReadOnlyList<string> Roles { get; } = roles;
+    public RequireSignInAttribute(params string[] roles) => Roles = roles;
+
+    public RequireSignInAttribute(Permission permission) => Roles = Access.RolesWith(permission);
+
+    public IReadOnlyList<string> Roles { get; }
 }
 
 /// <summary>

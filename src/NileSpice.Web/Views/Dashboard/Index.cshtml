@@ -75,18 +75,21 @@
         <partial name="_DayChart" model="@(new DayChart(Model.SignIns, L["Nobody signed in during these 14 days."].Value, ShowsFailed: true))" />
     </section>
 
-    <section class="dashboard-part" aria-labelledby="recent-title">
-        <div class="page__head">
-            <h2 id="recent-title">@L["Latest activity"]</h2>
-            <a class="link" href="/dashboard/activity">@L["See all activity"]</a>
-        </div>
-        @if (Model.Recent.Count == 0)
-        {
-            <p class="empty">@L["No activity yet."]</p>
-        }
-        else
-        {
-            <partial name="_ActivityTable" model="Model.Recent" />
-        }
-    </section>
+    @if (Model.Recent is { } recent)
+    {
+        <section class="dashboard-part" aria-labelledby="recent-title">
+            <div class="page__head">
+                <h2 id="recent-title">@L["Latest activity"]</h2>
+                <a class="link" href="/dashboard/activity">@L["See all activity"]</a>
+            </div>
+            @if (recent.Count == 0)
+            {
+                <p class="empty">@L["No activity yet."]</p>
+            }
+            else
+            {
+                <partial name="_ActivityTable" model="recent" />
+            }
+        </section>
+    }
 </div>

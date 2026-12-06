@@ -31,7 +31,15 @@
         <div class="field-pair">
             <div class="field">
                 <label asp-for="Price">@L["Price in LE"]</label>
-                <input asp-for="Price" type="number" step="1">
+                @if (ViewData["PriceLocked"] is true)
+                {
+                    <input asp-for="Price" type="number" step="1" readonly aria-describedby="price-locked">
+                    <span class="field__hint" id="price-locked">@L["Only the owner or a manager can change the price."]</span>
+                }
+                else
+                {
+                    <input asp-for="Price" type="number" step="1">
+                }
                 <span asp-validation-for="Price" class="field__error"></span>
             </div>
             <div class="field">

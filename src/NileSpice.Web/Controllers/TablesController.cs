@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Bookings;
 using NileSpice.Domain.Bookings;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -12,7 +13,7 @@ namespace NileSpice.Web.Controllers;
 
 /// <summary>Where admins lay out the tables and family rooms guests can book.</summary>
 [Route("site/tables")]
-[Authorize(Policy = Policies.Admin)]
+[Authorize(Policy = nameof(Permission.EditTables))]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class TablesController(
     ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors, ITextFormat format)

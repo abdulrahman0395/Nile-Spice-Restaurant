@@ -18,22 +18,23 @@ public class DashboardTests(Site site)
         await site.Open().Register(first);
         await site.Open().Register(second);
         for (var i = 0; i < 5; i++) await site.Open().SignIn(second, "wrong-password");
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal([first], Emails(await admin.Get($"/dashboard/users?q={first}")));
         Assert.Equal([first], Emails(await admin.Get($"/dashboard/users?q={first}&method=Password&role=Customer&status=new")));
         Assert.Empty(Emails(await admin.Get($"/dashboard/users?q={first}&method=Google")));
-        Assert.Empty(Emails(await admin.Get($"/dashboard/users?q={first}&role=Admin")));
+        Assert.Empty(Emails(await admin.Get($"/dashboard/users?q={first}&role=Owner")));
         Assert.Empty(Emails(await admin.Get($"/dashboard/users?q={first}&status=locked")));
         Assert.Equal([second], Emails(await admin.Get($"/dashboard/users?q={second}&status=locked")));
-        Assert.Equal([Site.Admin], Emails(await admin.Get("/dashboard/users?role=Admin")));
+        Assert.Equal([Site.Owner], Emails(await admin.Get("/dashboard/users?role=Owner")));
+        Assert.Equal([Site.Chef], Emails(await admin.Get("/dashboard/users?role=Chef")));
 
         // The newest account comes first when asked, and the choice stays while paging.
         Assert.Equal([second, first], Emails(await admin.Get("/dashboard/users?sort=newest"))[..2]);
         Assert.Equal("newest", (await admin.Get("/dashboard/users?sort=newest")).Html.QuerySelector("#sort option[selected]")!.GetAttribute("value"));
 
         // The last person to sign in comes first.
-        Assert.Equal(Site.Admin, Emails(await admin.Get("/dashboard/users"))[0]);
+        Assert.Equal(Site.Owner, Emails(await admin.Get("/dashboard/users"))[0]);
         Assert.Contains("Nothing matches", (await admin.Get("/dashboard/users?q=nobody-like-this")).Text);
         Assert.Contains("Nothing matches", (await admin.Get("/dashboard/users?q=%25")).Text);
     }
@@ -44,7 +45,7 @@ public class DashboardTests(Site site)
         var email = NewEmail();
         await site.Open().Register(email);
         await site.Open().SignIn(email, "wrong-password");
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal(["Sign-in", "New account"], await Titles(""));
         Assert.Equal(["Sign-in"], await Titles("&what=sign-ins"));
@@ -64,7 +65,7 @@ public class DashboardTests(Site site)
         await Add(email, DateTimeOffset.UtcNow.AddDays(-1));
         await Add(email, DateTimeOffset.UtcNow.AddDays(-7));
         await Add(email, DateTimeOffset.UtcNow);
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Single(Emails(await admin.Get($"/dashboard/activity?q={email}&days=1")));
         Assert.Equal(2, Emails(await admin.Get($"/dashboard/activity?q={email}&days=7")).Length);
@@ -76,7 +77,7 @@ public class DashboardTests(Site site)
     {
         var email = NewEmail();
         for (var i = 0; i < 30; i++) await Add(email, DateTimeOffset.UtcNow);
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         var first = await admin.Get($"/dashboard/activity?q={email}&result=worked");
         Assert.Equal(25, Emails(first).Length);
@@ -101,7 +102,7 @@ public class DashboardTests(Site site)
     {
         var email = NewEmail();
         await site.Open().Register(email);
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         var list = await admin.Get($"/dashboard/users?q={email}");
         var person = await admin.Get(list.Html.QuerySelector(".log tbody a")!.GetAttribute("href")!);
@@ -115,7 +116,7 @@ public class DashboardTests(Site site)
     [Fact]
     public async Task Text_from_outside_cannot_run_as_code()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/menu/add", ("NameEn", "<img src=x onerror=alert(1)>"), ("IngredientsEn", "x"), ("Price", "1"), ("CourseId", "2"), ("Photo", "/a.jpg"));
 
         var page = await admin.Get("/dashboard/activity?what=menu&q=onerror");
@@ -128,7 +129,7 @@ public class DashboardTests(Site site)
     [Fact]
     public async Task The_newest_people_come_first_and_link_to_their_page()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var people = Enumerable.Range(0, 6).Select(_ => NewEmail()).ToList();
         foreach (var email in people) await site.Open().Register(email);
 
@@ -153,9 +154,9 @@ public class DashboardTests(Site site)
     [Fact]
     public async Task Only_admins_see_links_to_the_dashboard()
     {
-        Assert.NotNull((await (await site.OpenAsAdmin()).Get("/staff")).Html.QuerySelector("nav a[href='/dashboard']"));
-        Assert.NotNull((await (await site.OpenAsAdmin()).Get("/staff")).Html.QuerySelector("main a[href='/dashboard']"));
-        Assert.Null((await (await site.OpenAsEmployee()).Get("/staff")).Html.QuerySelector("a[href='/dashboard']"));
+        Assert.NotNull((await (await site.OpenAsOwner()).Get("/staff")).Html.QuerySelector("nav a[href='/dashboard']"));
+        Assert.NotNull((await (await site.OpenAsOwner()).Get("/staff")).Html.QuerySelector("main a[href='/dashboard']"));
+        Assert.Null((await (await site.OpenAsWaiter()).Get("/staff")).Html.QuerySelector("a[href='/dashboard']"));
         Assert.Null((await site.Open().Get("/")).Html.QuerySelector("a[href='/dashboard']"));
     }
 
@@ -174,12 +175,12 @@ public class DashboardTotalsTests(FreshSite site) : IClassFixture<FreshSite>
     public async Task The_overview_counts_right()
     {
         // Nobody has signed in yet except the admin looking at the page.
-        var admin = await site.OpenAsAdmin();
-        Assert.Equal(["5", "0", "0", "0", "1", "0", "0"], await Totals());
+        var admin = await site.OpenAsOwner();
+        Assert.Equal(["6", "0", "0", "0", "1", "0", "0"], await Totals());
 
-        await site.OpenAsEmployee();
+        await site.OpenAsWaiter();
         await site.OpenAsCustomer();
-        for (var i = 0; i < 5; i++) await site.Open().SignIn(Site.Employee, "wrong-password");
+        for (var i = 0; i < 5; i++) await site.Open().SignIn(Site.Waiter, "wrong-password");
         await site.Open().Register("new@example.test");
         await site.Db(db =>
         {
@@ -192,8 +193,8 @@ public class DashboardTotalsTests(FreshSite site) : IClassFixture<FreshSite>
             return db.SaveChangesAsync();
         });
 
-        // 6 people, 1 registered today, 4 sign-ins today (3 with a password and 1 with Google), 5 failed, 1 locked.
-        Assert.Equal(["6", "0", "1", "1", "4", "5", "1"], await Totals());
+        // 7 people, 1 registered today, 4 sign-ins today (3 with a password and 1 with Google), 5 failed, 1 locked.
+        Assert.Equal(["7", "0", "1", "1", "4", "5", "1"], await Totals());
 
         var days = (await admin.Get("/dashboard")).Html.QuerySelectorAll("[aria-labelledby=chart-title] .chart__day").Select(d => d.GetAttribute("aria-label")!).ToList();
         Assert.Equal(14, days.Count);
@@ -206,7 +207,7 @@ public class DashboardTotalsTests(FreshSite site) : IClassFixture<FreshSite>
         var links = (await admin.Get("/dashboard")).Html.QuerySelectorAll(".totals a").Select(a => a.GetAttribute("href")!).ToList();
         var counts = new List<string>();
         foreach (var link in links) counts.Add((await admin.Get(link)).Html.QuerySelector(".list-count")!.TextContent);
-        Assert.Equal(["6 people", "0 people", "1 entry", "1 entry", "4 entries", "5 entries", "1 person"], counts);
+        Assert.Equal(["7 people", "0 people", "1 entry", "1 entry", "4 entries", "5 entries", "1 person"], counts);
 
         async Task<string[]> Totals() => [.. (await admin.Get("/dashboard")).Html.QuerySelectorAll(".totals strong").Select(s => s.TextContent)];
     }
@@ -218,7 +219,7 @@ public class RegistrationTests(FreshSite site) : IClassFixture<FreshSite>
     [Fact]
     public async Task The_overview_shows_who_registered()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var empty = await admin.Get("/dashboard");
         Assert.Contains("Nobody has registered yet.", empty.Text);
         Assert.Contains("Nobody registered during these 14 days.", empty.Text);

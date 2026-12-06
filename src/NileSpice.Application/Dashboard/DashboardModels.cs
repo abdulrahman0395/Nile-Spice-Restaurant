@@ -45,10 +45,12 @@ public sealed record DayCount(DateOnly Date, int Password, int Google, int Faile
 /// <summary>People who made their own account. Accounts an admin added don't count.</summary>
 public sealed record Registrations(int Today, int ThisWeek, IReadOnlyList<DayCount> Days, IReadOnlyList<ActivityDto> Latest);
 
+/// <param name="Recent">Null for those who may not see who did what.</param>
 public sealed record DashboardSummary(
-    UserTotals Users, Registrations Registrations, int SignInsToday, int FailedToday, IReadOnlyList<DayCount> SignIns, IReadOnlyList<ActivityDto> Recent);
+    UserTotals Users, Registrations Registrations, int SignInsToday, int FailedToday, IReadOnlyList<DayCount> SignIns, IReadOnlyList<ActivityDto>? Recent);
 
-public sealed record UserActivity(UserSummary Person, PagedList<ActivityDto> History);
+/// <param name="History">Null for those who may not see who did what.</param>
+public sealed record UserActivity(UserSummary Person, PagedList<ActivityDto>? History);
 
 /// <summary>Reads for the dashboard. The database does the counting and the paging.</summary>
 public interface IDashboardReader

@@ -5,6 +5,7 @@ using NileSpice.Application.Abstractions;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Site;
 using NileSpice.Domain.Site;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -13,7 +14,7 @@ namespace NileSpice.Web.Controllers;
 
 /// <summary>Where admins edit the site itself: its words, photos, hours, colors and everything else people see.</summary>
 [Route("site")]
-[Authorize(Policy = Policies.Admin)]
+[Authorize(Policy = nameof(Permission.EditSite))]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class SiteController(ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors, PhotoCredits credits)
     : AppController(sender, text, errors)
@@ -56,9 +57,11 @@ public sealed class SiteController(ISender sender, IStringLocalizer<UiText> text
     public Task<IActionResult> Hours(HoursForm form, CancellationToken cancellationToken) => Save(form, form.ToCommand, cancellationToken);
 
     [HttpGet("look")]
+    [Authorize(Policy = nameof(Permission.EditLook))]
     public Task<IActionResult> Look(CancellationToken cancellationToken) => Open(SitePart.Look, LookForm.From, cancellationToken);
 
     [HttpPost("look")]
+    [Authorize(Policy = nameof(Permission.EditLook))]
     public Task<IActionResult> Look(LookForm form, CancellationToken cancellationToken) =>
         Save(form, form.ToCommand, cancellationToken, (nameof(SaveLookCommand.Logo), nameof(LookForm.Photo)));
 

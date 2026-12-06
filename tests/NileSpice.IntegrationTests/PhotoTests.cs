@@ -17,7 +17,7 @@ public class PhotoTests(Site site)
     public async Task A_dish_photo_is_kept_shown_and_cleaned_up()
     {
         var before = site.CountPhotos();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         // The upload wins when there is also a link.
         Assert.Equal("/menu", (await admin.SendPhoto("/menu/add", Photo, Dish("Shot", "/img/a.jpg"))).Location);
@@ -67,7 +67,7 @@ public class PhotoTests(Site site)
     public async Task A_dish_can_lose_its_photo_and_get_one_again()
     {
         var before = site.CountPhotos();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         // Pressing the plate chooses a photo, like the one on the profile.
         var empty = (await admin.Get("/menu/add")).Html.QuerySelector("[data-photo-field=optional]")!;
@@ -105,7 +105,7 @@ public class PhotoTests(Site site)
         var file = content == "11 MB" ? new byte[11 * 1024 * 1024] : System.Text.Encoding.UTF8.GetBytes(content);
         var before = site.CountPhotos();
         var email = NewEmail();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal([problem], (await admin.SendPhoto("/menu/add", file, Dish("Bad photo", "/img/a.jpg"))).Errors);
         Assert.Equal([problem], (await admin.SendPhoto("/menu/1/edit", file, Dish("Bad photo", "/img/a.jpg"))).Errors);
@@ -128,13 +128,13 @@ public class PhotoTests(Site site)
     public async Task No_file_is_left_behind_when_the_form_fails()
     {
         var before = site.CountPhotos();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal(["Choose a course"], (await admin.SendPhoto("/menu/add", Photo, Dish("Bad", course: "99"))).Errors);
         Assert.Equal(["Choose a course"], (await admin.SendPhoto("/menu/1/edit", Photo, Dish("Bad", course: "99"))).Errors);
-        Assert.Equal(["This email already has an account"], (await site.Open().SendPhoto("/account/register", Photo, [.. Person(Site.Admin), .. Password])).Errors);
-        Assert.Equal(["This email already has an account"], (await admin.SendPhoto("/team/add", Photo, [.. Person(Site.Admin), .. Password])).Errors);
-        Assert.Equal(["This email already has an account"], (await admin.SendPhoto("/team/2/edit", Photo, Person(Site.Admin))).Errors);
+        Assert.Equal(["This email already has an account"], (await site.Open().SendPhoto("/account/register", Photo, [.. Person(Site.Owner), .. Password])).Errors);
+        Assert.Equal(["This email already has an account"], (await admin.SendPhoto("/team/add", Photo, [.. Person(Site.Owner), .. Password])).Errors);
+        Assert.Equal(["This email already has an account"], (await admin.SendPhoto("/team/2/edit", Photo, Person(Site.Owner))).Errors);
 
         Assert.Equal(before, site.CountPhotos());
     }
@@ -142,7 +142,7 @@ public class PhotoTests(Site site)
     [Fact]
     public async Task Dishes_and_people_do_not_need_a_photo()
     {
-        Assert.Equal("/menu", (await (await site.OpenAsAdmin()).SendPhoto("/menu/add", null, Dish("Plain"))).Location);
+        Assert.Equal("/menu", (await (await site.OpenAsOwner()).SendPhoto("/menu/add", null, Dish("Plain"))).Location);
         Assert.Equal(1, await site.RemoveDish("Plain"));
 
         var email = NewEmail();
@@ -190,7 +190,7 @@ public class PhotoTests(Site site)
     {
         var before = site.CountPhotos();
         var email = NewEmail();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal("/team", (await admin.SendPhoto("/team/add", Photo, [.. Person(email), .. Password])).Location);
         var first = await PhotoOf(email);
@@ -235,9 +235,9 @@ public class PhotoTests(Site site)
     [Fact]
     public async Task An_admin_can_also_use_a_link()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         Assert.NotNull((await admin.Get("/account/profile")).Html.QuerySelector("form[action='/account/photo/link'] input[name=Photo]"));
-        foreach (var other in new[] { await site.OpenAsCustomer(), await site.OpenAsEmployee() })
+        foreach (var other in new[] { await site.OpenAsCustomer(), await site.OpenAsWaiter() })
         {
             var profile = (await other.Get("/account/profile")).Html;
             Assert.NotNull(profile.QuerySelector("form[action='/account/photo'] input[name=PhotoFile]"));
@@ -247,20 +247,20 @@ public class PhotoTests(Site site)
 
         Assert.StartsWith("Enter a web address", Assert.Single((await UseLink("javascript:alert(1)")).Errors));
         Assert.Equal(["Add a photo"], (await UseLink("")).Errors);
-        Assert.Null(await PhotoOf(Site.Admin));
+        Assert.Null(await PhotoOf(Site.Owner));
 
         Assert.Equal("/account/profile", (await UseLink("/img/dishes/koshari.jpg")).Location);
-        Assert.Equal("/img/dishes/koshari.jpg", await PhotoOf(Site.Admin));
+        Assert.Equal("/img/dishes/koshari.jpg", await PhotoOf(Site.Owner));
 
         // Uploading replaces the link, and a link replaces the upload.
         await admin.SendOwnPhoto(Photo);
-        var uploaded = (await PhotoOf(Site.Admin))!;
+        var uploaded = (await PhotoOf(Site.Owner))!;
         Assert.True(site.HasPhoto(uploaded));
         await UseLink("/img/dishes/koshari.jpg");
         Assert.False(site.HasPhoto(uploaded));
 
         await admin.Press("/account/profile", "Delete photo");
-        Assert.Null(await PhotoOf(Site.Admin));
+        Assert.Null(await PhotoOf(Site.Owner));
 
         Task<Page> UseLink(string link) => admin.Send("/account/profile", "/account/photo/link", ("Photo", link));
     }
@@ -274,7 +274,7 @@ public class PhotoTests(Site site)
         var photo = (await PhotoOf(owner))!;
 
         // An admin gives an employee the same photo, then deletes the employee.
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/team/add", [.. Person(other), .. Password, ("Photo", photo)]);
         await admin.Press("/team", "Delete Photo Person");
         Assert.True(site.HasPhoto(photo));
@@ -295,7 +295,7 @@ public class PhotoTests(Site site)
         var outside = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.webp");
         await File.WriteAllTextAsync(keep, "x");
         await File.WriteAllTextAsync(outside, "x");
-        var browser = await site.OpenAsAdmin();
+        var browser = await site.OpenAsOwner();
 
         foreach (var link in new[] { "/photos/keep.txt", $"/photos/../{Path.GetFileName(outside)}", $"/photos/..%2F{Path.GetFileName(outside)}", "/img/dishes/koshari.jpg" })
         {
@@ -332,7 +332,7 @@ public class PhotoTests(Site site)
         Assert.Equal(["SignUp ok", "EditProfile ok", "EditProfile photo.unreadable", "EditProfile ok", "EditProfile ok"], await site.History(email));
         var entry = await site.Db(db => db.Activities.FirstAsync(a => a.Email == email && a.Kind == ActivityKind.EditProfile));
         Assert.Null(entry.Subject);
-        Assert.Contains("Photo or mobile number change", (await (await site.OpenAsAdmin()).Get($"/dashboard/activity?kind=accounts&q={email}")).Text);
+        Assert.Contains("Photo or mobile number change", (await (await site.OpenAsOwner()).Get($"/dashboard/activity?kind=accounts&q={email}")).Text);
         await site.RemovePerson(email);
     }
 

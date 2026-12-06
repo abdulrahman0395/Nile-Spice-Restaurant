@@ -44,26 +44,26 @@ public class ExternalSignInTests(Site site)
         Assert.True(await site.Db(db => db.Activities.Where(a => a.Email == person.Email).AllAsync(a => a.Method == "Google")));
         Assert.NotNull(await site.Db(db => db.Users.Where(u => u.Email == person.Email).Select(u => u.LastSignInAt).SingleAsync()));
 
-        var found = await (await site.OpenAsAdmin()).Get($"/dashboard/users?q={person.Email}&method=Google");
+        var found = await (await site.OpenAsOwner()).Get($"/dashboard/users?q={person.Email}&method=Google");
         Assert.Equal(["Google"], found.Html.QuerySelectorAll(".log tbody .way").Select(w => w.TextContent.Trim()));
     }
 
     [Fact]
     public async Task Someone_elses_account_cannot_be_taken_over_by_email()
     {
-        var thief = Person.New() with { Email = Site.Admin };
+        var thief = Person.New() with { Email = Site.Owner };
         var browser = site.Open();
         await ComeBack(browser, thief);
 
         Assert.StartsWith("/account/complete", (await browser.Get("/account/external-callback")).Location);
-        var refused = await Complete(browser, Site.Admin);
+        var refused = await Complete(browser, Site.Owner);
 
         Assert.StartsWith("This email already has an account", Assert.Single(refused.Errors));
         Assert.StartsWith("/account/sign-in", (await browser.Get("/account/profile")).Location);
         Assert.False(await site.Db(db => db.UserLogins.AnyAsync(l => l.ProviderKey == thief.Key)));
 
         // The attempt shows up in the admin's own history.
-        Assert.Contains("SignUp account.external.email-taken", await site.History(Site.Admin));
+        Assert.Contains("SignUp account.external.email-taken", await site.History(Site.Owner));
     }
 
     [Fact]

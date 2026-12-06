@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Dashboard;
 using NileSpice.Domain.Restaurant;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -12,7 +13,7 @@ namespace NileSpice.Web.Controllers;
 
 /// <summary>Who uses the site and what they did. For admins only.</summary>
 [Route("dashboard")]
-[Authorize(Policy = Policies.Admin)]
+[Authorize(Policy = nameof(Permission.SeeDashboard))]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class DashboardController(
     ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors, TimeProvider clock)
@@ -32,6 +33,7 @@ public sealed class DashboardController(
     }
 
     [HttpGet("users")]
+    [Authorize(Policy = nameof(Permission.SeePeople))]
     public async Task<IActionResult> Users(UserFilterForm filter, int page, CancellationToken cancellationToken)
     {
         var users = await Sender.Send(new ListUsersQuery(filter.ToFilter(Today), page), cancellationToken);
@@ -39,6 +41,7 @@ public sealed class DashboardController(
     }
 
     [HttpGet("users/{id:int}")]
+    [Authorize(Policy = nameof(Permission.SeePeople))]
     public async Task<IActionResult> Person(int id, int page, CancellationToken cancellationToken)
     {
         var person = await Sender.Send(new GetUserActivityQuery(id, page), cancellationToken);
@@ -46,6 +49,7 @@ public sealed class DashboardController(
     }
 
     [HttpGet("activity")]
+    [Authorize(Policy = nameof(Permission.SeeActivity))]
     public async Task<IActionResult> Activity(ActivityFilterForm filter, int page, CancellationToken cancellationToken)
     {
         var entries = await Sender.Send(new ListActivityQuery(filter.ToFilter(Today), page), cancellationToken);

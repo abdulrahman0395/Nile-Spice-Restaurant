@@ -1,5 +1,7 @@
 ﻿@model AddEmployeeForm
+@inject ICurrentUser Me
 @{
+    var roles = Me.Role is { } mine ? Access.TeamRolesFor(mine) : [];
     ViewData["Title"] = L["Add an employee"].Value;
 }
 <div class="wrap page page--narrow">
@@ -7,6 +9,17 @@
     <h1>@L["Add an employee"]</h1>
     <form class="form" asp-action="Add" method="post" enctype="multipart/form-data">
         <partial name="_EmployeeFields" model="Model" />
+        <div class="field">
+            <label asp-for="Role">@L["Role"]</label>
+            <select asp-for="Role">
+                @foreach (var role in roles.Reverse())
+                {
+                    <option value="@role">@L.Role(role)</option>
+                }
+            </select>
+            <span class="field__hint">@L["Hosts handle bookings, chefs keep the menu and waiters let guests in."]</span>
+            <span asp-validation-for="Role" class="field__error"></span>
+        </div>
         <div class="field-pair">
             <div class="field">
                 <label asp-for="Password">@L["Password"]</label>

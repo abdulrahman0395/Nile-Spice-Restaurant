@@ -9,6 +9,7 @@ public static class DishErrors
     public static readonly Error IngredientsRequired = new("dish.ingredients.required", "Ingredients");
     public static readonly Error IngredientsTooLong = new("dish.ingredients.too-long", "Ingredients");
     public static readonly Error PriceOutOfRange = new("dish.price.range", "Price");
+    public static readonly Error PriceLocked = new("dish.price.locked", "Price");
     public static readonly Error CourseInvalid = new("dish.course.invalid", "CourseId");
     public static readonly Error PhotoInvalid = new("photo.invalid", "Photo");
     public static readonly Error NotFound = Error.NotFound("dish.not-found");

@@ -21,7 +21,7 @@ public sealed record BookingDto(
     public int Minutes => (int)(EndsAt - StartsAt).TotalMinutes;
 
     /// <summary>The same rule as <see cref="Booking.Cancel"/>: customers until it starts, admins until it ends, nobody once the guests are in.</summary>
-    public bool CanCancel(DateTimeOffset now, bool byAdmin) => !IsCancelled && !HasArrived && now < (byAdmin ? EndsAt : StartsAt);
+    public bool CanCancel(DateTimeOffset now, bool byStaff) => !IsCancelled && !HasArrived && now < (byStaff ? EndsAt : StartsAt);
 
     /// <summary>The same rule as <see cref="Booking.MarkArrived"/>.</summary>
     public bool CanMarkArrived(DateTimeOffset now) =>
@@ -84,7 +84,7 @@ public sealed record CancelBookingCommand(string Code) : ICommand<BookingDto>, I
 }
 
 /// <summary>The staff at the door let the guests in, usually after scanning the code on their ticket.</summary>
-[RequireSignIn(Roles.Admin, Roles.Employee)]
+[RequireSignIn(Permission.MarkArrived)]
 public sealed record MarkArrivedCommand(string Code) : ICommand<BookingDto>, ITracked
 {
     public TrackedAction Describe(Result result) =>
@@ -102,7 +102,7 @@ public sealed record GetBookingQuery(string Code) : IQuery<BookingDto>;
 public sealed record DayBookings(DateOnly Day, DateOnly Today, IReadOnlyList<BookingDto> Bookings);
 
 /// <summary>Without a day, the one going on now. A day runs into the next morning, so late bookings stay with their evening.</summary>
-[RequireSignIn(Roles.Admin, Roles.Employee)]
+[RequireSignIn(Permission.SeeBookings)]
 public sealed record ListDayBookingsQuery(DateOnly? Day) : IQuery<DayBookings>;
 
 internal static class FloorLoading
@@ -198,10 +198,10 @@ internal sealed class CancelBookingHandler(IBookingRepository bookings, IBooking
     public async Task<Result<BookingDto>> Handle(CancelBookingCommand request, CancellationToken cancellationToken)
     {
         var booking = await bookings.FindAsync(request.Code, cancellationToken);
-        var isAdmin = me.IsInRole(Roles.Admin);
-        if (booking is null || (booking.UserId != me.Id && !isAdmin)) return BookingErrors.NotFound;
+        var byStaff = me.Can(Permission.CancelBookings);
+        if (booking is null || (booking.UserId != me.Id && !byStaff)) return BookingErrors.NotFound;
 
-        var cancelled = booking.Cancel(clock.GetUtcNow(), byAdmin: isAdmin);
+        var cancelled = booking.Cancel(clock.GetUtcNow(), byStaff);
         if (cancelled.IsFailure) return Result<BookingDto>.Failure(cancelled.Errors);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -225,6 +225,13 @@ internal sealed class MarkArrivedHandler(IBookingRepository bookings, IBookingRe
     }
 }
 
+internal static class BookingPrivacy
+{
+    /// <summary>Only staff who call guests, and the guest, see the mobile number.</summary>
+    public static BookingDto SeenBy(this BookingDto booking, ICurrentUser me) =>
+        booking.CustomerId == me.Id || me.Can(Permission.SeeGuestPhones) ? booking : booking with { CustomerPhone = null };
+}
+
 internal sealed class ListMyBookingsHandler(IBookingReader reader, ICurrentUser me) : IRequestHandler<ListMyBookingsQuery, Result<IReadOnlyList<BookingDto>>>
 {
     public async Task<Result<IReadOnlyList<BookingDto>>> Handle(ListMyBookingsQuery request, CancellationToken cancellationToken) =>
@@ -236,12 +243,12 @@ internal sealed class GetBookingHandler(IBookingReader reader, ICurrentUser me) 
     public async Task<Result<BookingDto>> Handle(GetBookingQuery request, CancellationToken cancellationToken)
     {
         var booking = await reader.FindAsync(request.Code, cancellationToken);
-        var canSee = booking is not null && (booking.CustomerId == me.Id || me.IsInRole(Roles.Admin) || me.IsInRole(Roles.Employee));
-        return canSee ? booking! : BookingErrors.NotFound;
+        var canSee = booking is not null && (booking.CustomerId == me.Id || me.Can(Permission.SeeBookings));
+        return canSee ? booking!.SeenBy(me) : BookingErrors.NotFound;
     }
 }
 
-internal sealed class ListDayBookingsHandler(IBookingReader reader, ISiteContent site, TimeProvider clock)
+internal sealed class ListDayBookingsHandler(IBookingReader reader, ISiteContent site, TimeProvider clock, ICurrentUser me)
     : IRequestHandler<ListDayBookingsQuery, Result<DayBookings>>
 {
     public async Task<Result<DayBookings>> Handle(ListDayBookingsQuery request, CancellationToken cancellationToken)
@@ -250,6 +257,7 @@ internal sealed class ListDayBookingsHandler(IBookingReader reader, ISiteContent
         var today = BookingTimes.DayOf(week, clock.GetUtcNow());
         var day = request.Day ?? today;
         var (from, to) = BookingTimes.Window(week, day);
-        return new DayBookings(day, today, await reader.ListStartingAsync(from, to, cancellationToken));
+        var bookings = await reader.ListStartingAsync(from, to, cancellationToken);
+        return new DayBookings(day, today, [.. bookings.Select(booking => booking.SeenBy(me))]);
     }
 }

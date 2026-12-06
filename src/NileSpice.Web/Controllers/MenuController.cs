@@ -5,6 +5,7 @@ using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Menu;
 using NileSpice.Application.Reviews;
 using NileSpice.Domain.Common;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -27,11 +28,11 @@ public sealed class MenuController(
     }
 
     [HttpGet("add")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.EditMenu))]
     public Task<IActionResult> Add(CancellationToken cancellationToken) => ShowForm(new DishForm(), cancellationToken);
 
     [HttpPost("add")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.EditMenu))]
     public async Task<IActionResult> Add(DishForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return await ShowForm(form, cancellationToken);
@@ -41,7 +42,7 @@ public sealed class MenuController(
     }
 
     [HttpGet("{id:int}/edit")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.EditMenu))]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var dish = await Sender.Send(new GetDishQuery(id), cancellationToken);
@@ -49,7 +50,7 @@ public sealed class MenuController(
     }
 
     [HttpPost("{id:int}/edit")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.EditMenu))]
     public async Task<IActionResult> Edit(int id, DishForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return await ShowForm(form, cancellationToken);
@@ -59,7 +60,7 @@ public sealed class MenuController(
     }
 
     [HttpPost("{id:int}/delete")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.PriceMenu))]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new DeleteDishCommand(id), cancellationToken);

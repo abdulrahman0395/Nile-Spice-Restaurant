@@ -14,7 +14,7 @@ namespace NileSpice.Application.Staff;
 /// <param name="BookingsToday">Not counting cancelled ones, for the day of bookings going on now.</param>
 public sealed record StaffSummary(string Name, int DishCount, int TeamCount, IReadOnlyList<MenuItem> TopDishes, int BookingsToday, int GuestsToday);
 
-[RequireSignIn(Roles.Admin, Roles.Employee)]
+[RequireSignIn(Permission.SeeStaffPages)]
 public sealed record GetStaffSummaryQuery(int TopDishes) : IQuery<StaffSummary>;
 
 internal sealed class GetStaffSummaryHandler(
@@ -30,9 +30,16 @@ internal sealed class GetStaffSummaryHandler(
         return new StaffSummary(
             me?.FullName ?? "",
             await dishes.CountAsync(cancellationToken),
-            await users.CountInRoleAsync(Roles.Employee, cancellationToken),
+            await CountStaffAsync(cancellationToken),
             await menu.ListTopAsync(request.TopDishes, cancellationToken),
             today.Count,
             today.Sum(b => b.Guests));
+    }
+
+    private async Task<int> CountStaffAsync(CancellationToken cancellationToken)
+    {
+        var count = 0;
+        foreach (var role in Roles.Staff) count += await users.CountInRoleAsync(role, cancellationToken);
+        return count;
     }
 }

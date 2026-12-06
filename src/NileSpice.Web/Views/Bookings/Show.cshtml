@@ -6,9 +6,8 @@
     var booking = Model.Booking;
     var now = Model.Now;
     ViewData["Title"] = L["Booking {0}", booking.Code].Value;
-    var isAdmin = User.IsInRole(Roles.Admin);
-    var isStaff = isAdmin || User.IsInRole(Roles.Employee);
-    var mayCancel = isStaff ? isAdmin && booking.CanCancel(now, byAdmin: true) : booking.CanCancel(now, byAdmin: false);
+    var isStaff = User.Can(Permission.SeeBookings);
+    var mayCancel = isStaff ? User.Can(Permission.CancelBookings) && booking.CanCancel(now, byStaff: true) : booking.CanCancel(now, byStaff: false);
     var (css, status) = L.Status(booking, now);
     var showCode = !booking.IsCancelled && now < booking.EndsAt;
     var dayOfBookings = BookingTimes.DayOf(Site.Current.Hours, booking.StartsAt).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -65,7 +64,7 @@
         {
             <div class="ticket__actions">
                 <a class="btn @(isStaff ? "btn--quiet" : "btn--turmeric") btn--small" href="/bookings/@booking.Code/ticket" download>@L["Download the ticket (PDF)"]</a>
-                @if (isStaff && booking.CanMarkArrived(now))
+                @if (User.Can(Permission.MarkArrived) && booking.CanMarkArrived(now))
                 {
                     <form action="/bookings/@booking.Code/arrived" method="post" asp-antiforgery="true">
                         <button type="submit" class="btn btn--primary btn--small">@L["Mark arrived"]</button>

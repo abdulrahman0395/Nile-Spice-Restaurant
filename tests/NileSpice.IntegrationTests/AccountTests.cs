@@ -15,7 +15,7 @@ public class AccountTests(Site site)
         var email = NewEmail();
         var browser = site.Open();
 
-        await browser.Register(email, ("RoleId", "1"), ("Role", "Admin"), ("Roles", "Admin"), ("Id", "1"), ("IsAdmin", "true"));
+        await browser.Register(email, ("RoleId", "1"), ("Role", "Owner"), ("Roles", "Owner"), ("Id", "1"), ("IsAdmin", "true"));
 
         Assert.Equal(["Customer"], await site.RolesOf(email));
         Assert.StartsWith("/account/denied", (await browser.Get("/menu/add")).Location);
@@ -77,7 +77,7 @@ public class AccountTests(Site site)
     [InlineData("/team/2/edit", 1)]
     public async Task Every_password_field_has_its_own_show_button(string path, int fields)
     {
-        var browser = path is "/account/password" || path.StartsWith("/team") ? await site.OpenAsAdmin() : site.Open();
+        var browser = path is "/account/password" || path.StartsWith("/team") ? await site.OpenAsOwner() : site.Open();
         var html = (await browser.Get(path)).Html;
 
         var inputs = html.QuerySelectorAll("input[type=password]");
@@ -127,8 +127,8 @@ public class AccountTests(Site site)
     [Fact]
     public async Task Everyone_starts_on_the_right_page()
     {
-        Assert.Equal("/staff", (await (await site.OpenAsAdmin()).Get("/account/start")).Location);
-        Assert.Equal("/staff", (await (await site.OpenAsEmployee()).Get("/account/start")).Location);
+        Assert.Equal("/staff", (await (await site.OpenAsOwner()).Get("/account/start")).Location);
+        Assert.Equal("/staff", (await (await site.OpenAsWaiter()).Get("/account/start")).Location);
         Assert.Equal("/", (await (await site.OpenAsCustomer()).Get("/account/start")).Location);
     }
 

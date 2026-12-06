@@ -25,7 +25,7 @@ public class SiteTests
     {
         var services = new ServiceCollection().AddLogging().AddApplication();
         services.AddSingleton(TimeProvider.System);
-        services.AddSingleton<ICurrentUser>(new FakeUser(1, Roles.Admin));
+        services.AddSingleton<ICurrentUser>(new FakeUser(1, Roles.Owner));
         services.AddSingleton<ISignInService>(new FakeSignIn());
         services.AddSingleton<IActivityLog>(new FakeLog());
         services.AddSingleton<IPhotoStore>(new FakePhotos());

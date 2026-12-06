@@ -1,7 +1,7 @@
 ﻿@model StaffSummary
 @{
     ViewData["Title"] = L["Staff home"].Value;
-    var isAdmin = User.IsInRole(Roles.Admin);
+    var mayEditSite = User.Can(Permission.EditSite);
 }
 <div class="wrap page">
     <h1>@L["Welcome, {0}", Model.Name]</h1>
@@ -10,7 +10,10 @@
             <h2 id="today-title">@L["Bookings today"]</h2>
             <p>@(Model.BookingsToday == 0 ? L["Nobody has booked for today yet."] : L["{0} for {1}", F.Count("booking", Model.BookingsToday), F.Count("person", Model.GuestsToday)])</p>
         </div>
-        <a class="btn btn--primary" href="/bookings">@L["Open bookings"]</a>
+        @if (User.Can(Permission.SeeBookings))
+        {
+            <a class="btn btn--primary" href="/bookings">@L["Open bookings"]</a>
+        }
     </section>
     <div class="desk">
         <section class="desk__tile desk__tile--nile">
@@ -18,7 +21,7 @@
             <p>@F.Count("dish", Model.DishCount)</p>
             <div class="desk__actions">
                 <a class="btn btn--white" href="/menu">@L["Open menu"]</a>
-                @if (isAdmin)
+                @if (User.Can(Permission.EditMenu))
                 {
                     <a class="btn btn--outline" href="/menu/add">@L["Add a dish"]</a>
                 }
@@ -29,13 +32,13 @@
             <p>@F.Count("person", Model.TeamCount)</p>
             <div class="desk__actions">
                 <a class="btn btn--white" href="/team">@L["Open team"]</a>
-                @if (isAdmin)
+                @if (User.Can(Permission.ManageTeam))
                 {
                     <a class="btn btn--outline" href="/team/add">@L["Add an employee"]</a>
                 }
             </div>
         </section>
-        @if (isAdmin)
+        @if (User.Can(Permission.SeeDashboard))
         {
             <section class="desk__tile desk__tile--turmeric">
                 <h2>@L["Dashboard"]</h2>
@@ -44,6 +47,9 @@
                     <a class="btn btn--white" href="/dashboard">@L["Open dashboard"]</a>
                 </div>
             </section>
+        }
+        @if (mayEditSite)
+        {
             <section class="desk__tile desk__tile--dark">
                 <h2>@L["Edit the site"]</h2>
                 <p>@L["Story, opening hours, address, logo, colors and every word."]</p>

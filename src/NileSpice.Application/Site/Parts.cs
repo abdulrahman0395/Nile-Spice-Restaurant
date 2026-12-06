@@ -1,5 +1,6 @@
 using FluentValidation;
 using NileSpice.Application.Abstractions;
+using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Accounts;
 using NileSpice.Application.Messaging;
@@ -14,40 +15,40 @@ namespace NileSpice.Application.Site;
 /// <summary>One part of the site, ready to edit.</summary>
 public sealed record EditablePart(SiteContent Content, IReadOnlyList<EditableWord> Words);
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record GetPartQuery(SitePart Part) : IQuery<EditablePart>;
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record SaveWelcomeCommand(string? Photo, PhotoUpload? Upload, IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditWelcome);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record SaveDishesCommand(bool IsShown, int Count, IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditTopDishes);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record SaveStoryCommand(bool IsShown, string? Photo, PhotoUpload? Upload, IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditStory);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record SaveVisitCommand(bool IsShown, IReadOnlyList<string> Phones, string? MapLink, IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditVisit);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record SaveHoursCommand(IReadOnlyList<DayPlan> Days, IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditHours);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditLook)]
 /// <param name="EnglishTitleFont">Empty for the same letters as the Arabic pages.</param>
 public sealed record SaveLookCommand(
     string? Logo, PhotoUpload? Upload, string TitleFont, string TextFont, string? EnglishTitleFont, string? EnglishTextFont, Palette Colors,
@@ -56,14 +57,14 @@ public sealed record SaveLookCommand(
     public TrackedAction Describe(Result result) => new(ActivityKind.EditLook);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record SaveFooterCommand(string? DesignerLink, string? Credits, IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditFooter);
 }
 
 /// <summary>Puts a part back the way the site came, with its words and photo.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record ResetPartCommand(SitePart Part) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(Part switch
@@ -156,10 +157,18 @@ internal sealed class SiteEditor(ISiteContent site, WordBook book)
     }
 }
 
-internal sealed class GetPartHandler(IWordCatalog catalog, WordBook book, ISiteContent site) : IRequestHandler<GetPartQuery, Result<EditablePart>>
+internal static class LookGuard
+{
+    /// <summary>Name, logo, colors and letters are for those who may change the look.</summary>
+    public static bool MayOpen(this ICurrentUser me, SitePart part) => part != SitePart.Look || me.Can(Permission.EditLook);
+}
+
+internal sealed class GetPartHandler(IWordCatalog catalog, WordBook book, ISiteContent site, ICurrentUser me) : IRequestHandler<GetPartQuery, Result<EditablePart>>
 {
     public Task<Result<EditablePart>> Handle(GetPartQuery request, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<EditablePart>.Success(new EditablePart(site.Current, [.. catalog.In(request.Part).Select(book.Open)])));
+        Task.FromResult(me.MayOpen(request.Part)
+            ? Result<EditablePart>.Success(new EditablePart(site.Current, [.. catalog.In(request.Part).Select(book.Open)]))
+            : Result<EditablePart>.Failure([Error.Forbidden("forbidden")]));
 }
 
 internal sealed class SaveWelcomeHandler(SiteEditor editor, PhotoChange photo) : IRequestHandler<SaveWelcomeCommand, Result>
@@ -227,10 +236,12 @@ internal sealed class SaveFooterHandler(SiteEditor editor) : IRequestHandler<Sav
         }, cancellationToken);
 }
 
-internal sealed class ResetPartHandler(ISiteContent site, IWordCatalog catalog, PhotoChange photo) : IRequestHandler<ResetPartCommand, Result>
+internal sealed class ResetPartHandler(ISiteContent site, IWordCatalog catalog, PhotoChange photo, ICurrentUser me) : IRequestHandler<ResetPartCommand, Result>
 {
     public async Task<Result> Handle(ResetPartCommand request, CancellationToken cancellationToken)
     {
+        if (!me.MayOpen(request.Part)) return Result.Failure(Error.Forbidden("forbidden"));
+
         var before = site.Current;
         await site.ChangeAsync(content => Reset(WordBook.Forget(content, catalog.In(request.Part)), request.Part), cancellationToken);
 

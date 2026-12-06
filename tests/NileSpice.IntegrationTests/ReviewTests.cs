@@ -16,7 +16,7 @@ public class ReviewTests(Site site) : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/menu/add", ("NameEn", Dish), ("NameAr", "طبق"), ("IngredientsEn", "x"), ("Price", "45"), ("CourseId", "2"), ("Photo", ""));
         _id = await site.Db(db => db.Dishes.Where(d => d.Name.English == Dish).Select(d => d.Id).SingleAsync());
     }
@@ -156,7 +156,7 @@ public class ReviewTests(Site site) : IAsyncLifetime
         await customer.Fill("/reviews", ("stars", "2"), ("comment", "Too salty."));
         await customer.Fill(Page, ("stars", "1"), ("comment", "Cold."));
 
-        var browser = who switch { "admin" => await site.OpenAsAdmin(), "employee" => await site.OpenAsEmployee(), _ => site.Open() };
+        var browser = who switch { "admin" => await site.OpenAsOwner(), "employee" => await site.OpenAsWaiter(), _ => site.Open() };
         foreach (var page in new[] { "/reviews", $"/menu/{_id}" })
         {
             foreach (var action in new[] { "rate", "rate/remove" })
@@ -173,7 +173,7 @@ public class ReviewTests(Site site) : IAsyncLifetime
         }
 
         // Editing the dish leaves it alone too.
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send($"/menu/{_id}/edit", ("NameEn", Dish), ("IngredientsEn", "y"), ("Price", "50"), ("CourseId", "1"), ("Photo", ""));
         Assert.Equal(["Salma 1 star: Cold."], Reviews((await site.Open().Get(Page)).Html));
     }
@@ -195,7 +195,7 @@ public class ReviewTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task What_people_said_stays_when_their_account_is_deleted()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         foreach (var name in new[] { "Salma Adel", "Omar Zaki" })
         {
             var (customer, email) = await NewCustomer(name);
@@ -230,7 +230,7 @@ public class ReviewTests(Site site) : IAsyncLifetime
         await customer.Send("/menu", $"/menu/{_id}/rate", ("stars", "1"));
         await customer.Send("/reviews", "/reviews/rate", ("stars", "3"));
 
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var form = (await Row(admin)).QuerySelector("form[data-confirm]")!;
         Assert.Equal("It will disappear from the menu, and its ratings with it. You can't undo this.", form.GetAttribute("data-confirm-text"));
         Assert.Equal("/menu", (await admin.Press("/menu", $"Delete {Dish}")).Location);
@@ -355,7 +355,7 @@ public class ReviewTests(Site site) : IAsyncLifetime
         await customer.Send("/reviews", "/reviews/rate/remove");
         await customer.Fill(Page, ("stars", "3"), ("comment", "Secret words"));
 
-        var rows = (await (await site.OpenAsAdmin()).Get($"/dashboard/activity?what=ratings&q={email}")).Html.QuerySelectorAll(".log tbody tr").Select(r => r.TextContent).ToArray();
+        var rows = (await (await site.OpenAsOwner()).Get($"/dashboard/activity?what=ratings&q={email}")).Html.QuerySelectorAll(".log tbody tr").Select(r => r.TextContent).ToArray();
         string[] expected = ["Rating a dish", "Removing a rating of the restaurant", "Rating the restaurant"];
         Assert.Equal(expected.Length, rows.Length);
         Assert.All(expected.Zip(rows), pair => Assert.Contains(pair.First, pair.Second));

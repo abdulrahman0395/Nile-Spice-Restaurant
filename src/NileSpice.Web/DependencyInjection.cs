@@ -86,10 +86,11 @@ public static class DependencyInjection
 
     private static void AddAccess(IServiceCollection services, IHostEnvironment environment)
     {
-        services.AddAuthorizationBuilder()
-            .AddPolicy(Policies.Admin, policy => policy.RequireRole(Roles.Admin))
-            .AddPolicy(Policies.Staff, policy => policy.RequireRole(Roles.Admin, Roles.Employee))
-            .AddPolicy(Policies.Customer, policy => policy.RequireRole(Roles.Customer));
+        var access = services.AddAuthorizationBuilder().AddPolicy(Policies.Customer, policy => policy.RequireRole(Roles.Customer));
+        foreach (var permission in Enum.GetValues<Permission>())
+        {
+            access.AddPolicy(permission.ToString(), policy => policy.RequireRole(Access.RolesWith(permission)));
+        }
 
         services.ConfigureApplicationCookie(options =>
         {

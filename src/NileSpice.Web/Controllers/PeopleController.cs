@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.People;
 using NileSpice.Domain.Common;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Models;
@@ -12,14 +13,16 @@ namespace NileSpice.Web.Controllers;
 
 /// <summary>Where admins manage every account: admins, employees and customers.</summary>
 [Route("dashboard/users")]
-[Authorize(Policy = Policies.Admin)]
+[Authorize(Policy = nameof(Permission.SeePeople))]
 public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors)
     : AppController(sender, text, errors)
 {
     [HttpGet("add")]
+    [Authorize(Policy = nameof(Permission.EditPeople))]
     public IActionResult Add() => View(new AddPersonForm());
 
     [HttpPost("add")]
+    [Authorize(Policy = nameof(Permission.EditPeople))]
     public async Task<IActionResult> Add(AddPersonForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return View(form);
@@ -38,6 +41,7 @@ public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> te
     }
 
     [HttpGet("{id:int}/edit")]
+    [Authorize(Policy = nameof(Permission.EditPeople))]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var person = await Sender.Send(new GetPersonQuery(id), cancellationToken);
@@ -45,6 +49,7 @@ public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> te
     }
 
     [HttpPost("{id:int}/edit")]
+    [Authorize(Policy = nameof(Permission.EditPeople))]
     public async Task<IActionResult> Edit(int id, EditPersonForm form, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return View(form);
@@ -85,6 +90,7 @@ public sealed class PeopleController(ISender sender, IStringLocalizer<UiText> te
     }
 
     [HttpPost("{id:int}/delete")]
+    [Authorize(Policy = nameof(Permission.EditPeople))]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new DeletePersonCommand(id), cancellationToken);

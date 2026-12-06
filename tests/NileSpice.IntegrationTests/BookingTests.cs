@@ -8,6 +8,7 @@ using NileSpice.Domain.Activities;
 using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Restaurant;
 using NileSpice.Domain.Site;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Tickets;
 using UglyToad.PdfPig;
 
@@ -150,7 +151,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task Bigger_tables_open_up_only_when_the_ones_for_two_are_taken()
     {
-        await Insert(Site.Admin, CairoTime.At(BookingDay, SevenPm), 120, 10, [Table(1), Table(2), Table(3), Table(4), Table(5)]);
+        await Insert(Site.Owner, CairoTime.At(BookingDay, SevenPm), 120, 10, [Table(1), Table(2), Table(3), Table(4), Table(5)]);
         var customer = await site.OpenAsCustomer();
 
         var states = States(await customer.Get(Floor()));
@@ -176,7 +177,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         Assert.Equal("not enough seats for 9 people", states["Family room 1"]);
         Assert.Equal(["not enough seats for 9 people"], Tables(states, 1, 6, 10));
 
-        await Insert(Site.Admin, CairoTime.At(BookingDay, SevenPm - 60), 240, 20, [Room(1), Room(2)]);
+        await Insert(Site.Owner, CairoTime.At(BookingDay, SevenPm - 60), 240, 20, [Room(1), Room(2)]);
         var page = await customer.Get(Floor(guests: 9));
         Assert.Contains("No single table or room is free for 9 people then, so pick tables and we'll push them together.", page.Text);
         Assert.Contains("Pick tables to push together", page.Html.QuerySelector("#floor-title")!.TextContent);
@@ -229,8 +230,8 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var customer = await site.OpenAsCustomer();
         var code = Code(await customer.Press(Floor(pick: [Table(1)]), "Book this table"));
         var stranger = await NewCustomer();
-        var employee = await site.OpenAsEmployee();
-        var admin = await site.OpenAsAdmin();
+        var employee = await site.OpenAsWaiter();
+        var admin = await site.OpenAsOwner();
 
         Assert.StartsWith("/account/sign-in", (await site.Open().Get($"/bookings/{code}")).Location);
         Assert.Equal(404, (await stranger.Get($"/bookings/{code}")).Code);
@@ -259,6 +260,40 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Hosts_see_the_guests_number_and_cancel_while_waiters_only_let_guests_in()
+    {
+        var email = $"{Guid.NewGuid():N}@example.test";
+        _newPeople.Add(email);
+        var guest = site.Open();
+        await guest.Register(email);
+        await site.Db(db => db.Users.Where(u => u.Email == email).ExecuteUpdateAsync(set => set.SetProperty(u => u.PhoneNumber, "+2" + Site.NewPhone())));
+        var code = Code(await guest.Press(Floor(pick: [Table(1)]), "Book this table"));
+        var (booking, day) = ($"/bookings/{code}", $"/bookings?day={Iso(BookingDay)}");
+
+        // Waiters see who booked, but not their number, and can't cancel for them.
+        var waiter = await site.OpenAsWaiter();
+        foreach (var page in new[] { await waiter.Get(booking), await waiter.Get(day) })
+        {
+            Assert.Contains("Test Person", page.Text);
+            Assert.Null(page.Html.QuerySelector("main a[href^='tel:']"));
+            Assert.Null(page.Html.QuerySelector("main form[action$='/cancel']"));
+        }
+
+        Assert.Equal(404, (await waiter.Send(booking, $"{booking}/cancel")).Code);
+        Assert.Null((await Saved(code)).CancelledAt);
+
+        // Chefs don't see bookings at all.
+        Assert.Equal(404, (await (await site.OpenAsStaff(Roles.Chef)).Get(booking)).Code);
+
+        // Hosts can call the guest and cancel.
+        var host = await site.OpenAsStaff(Roles.Host);
+        Assert.All(new[] { await host.Get(booking), await host.Get(day) }, page => Assert.NotNull(page.Html.QuerySelector("main a[href^='tel:+20']")));
+        var cancelled = await host.Press(booking, "Cancel booking");
+        Assert.Contains($"Booking {code} cancelled.", (await host.Get(cancelled.Location!)).Text);
+        Assert.NotNull((await Saved(code)).CancelledAt);
+    }
+
+    [Fact]
     public async Task The_staff_see_each_days_bookings_and_a_late_night_one_stays_with_its_evening()
     {
         var customer = await site.OpenAsCustomer();
@@ -266,7 +301,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var friday = Enumerable.Range(8, 7).Select(_today.AddDays).Single(d => d.DayOfWeek == DayOfWeek.Friday);
         var late = await Insert(Site.Customer, CairoTime.At(friday, 25 * 60), 60, 4, [Table(10)]);
 
-        var employee = await site.OpenAsEmployee();
+        var employee = await site.OpenAsWaiter();
         var list = await employee.Get($"/bookings?day={Iso(BookingDay)}");
         Assert.Contains("1 booking for 2 people", list.Text);
         var item = Assert.Single(list.Html.QuerySelectorAll(".booking-item")).TextContent;
@@ -279,7 +314,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         Assert.DoesNotContain(late, (await employee.Get($"/bookings?day={Iso(friday.AddDays(1))}")).Text);
         Assert.Contains("1:00 AM to 2:00 AM", (await customer.Get($"/bookings/{late}")).Text);
 
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var cancelled = await admin.Press($"/bookings?day={Iso(BookingDay)}", "Cancel booking");
         Assert.Equal($"/bookings?day={Iso(BookingDay)}", cancelled.Location);
         var after = await admin.Get(cancelled.Location!);
@@ -291,7 +326,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task The_staff_home_counts_the_bookings_of_today()
     {
-        var employee = await site.OpenAsEmployee();
+        var employee = await site.OpenAsWaiter();
         Assert.Contains("Nobody has booked for today yet.", (await employee.Get("/staff")).Text);
 
         await using var scope = site.Services.CreateAsyncScope();
@@ -313,7 +348,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     {
         var customer = await site.OpenAsCustomer();
         var code = Code(await customer.Press(Floor(guests: 3, pick: [Table(6)]), "Book this table"));
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         var id = Table(6);
 
         var removed = await admin.Press($"/site/tables?place={id}", "Remove");
@@ -375,11 +410,11 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     public async Task Only_customers_book()
     {
         (string, string)[] form = [("Day", Iso(BookingDay)), ("Time", $"{SevenPm}"), ("Length", "120"), ("Guests", "2"), ("Pick", $"{Table(1)}")];
-        var employee = await site.OpenAsEmployee();
+        var employee = await site.OpenAsWaiter();
 
         Assert.StartsWith("/account/sign-in", (await site.Open().Send("/book", "/book", form)).Location);
         Assert.StartsWith("/account/denied", (await employee.Send("/book", "/book", form)).Location);
-        Assert.StartsWith("/account/denied", (await (await site.OpenAsAdmin()).Send("/book", "/book", form)).Location);
+        Assert.StartsWith("/account/denied", (await (await site.OpenAsOwner()).Send("/book", "/book", form)).Location);
         Assert.Equal(0, await site.Db(db => db.Bookings.CountAsync()));
 
         var page = await employee.Get(Floor(pick: [Table(1)]));
@@ -400,10 +435,10 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         Assert.Empty(LanguageTests.EnglishOn(await customer.Get(Floor(pick: [Table(2)]))));
         Assert.Empty(LanguageTests.EnglishOn(await Send(customer, SevenPm, 120, 2, [Table(1)])));
 
-        var rooms = await Insert(Site.Admin, CairoTime.At(BookingDay, SevenPm), 120, 20, [Room(1), Room(2)]);
+        var rooms = await Insert(Site.Owner, CairoTime.At(BookingDay, SevenPm), 120, 20, [Room(1), Room(2)]);
         Assert.Empty(LanguageTests.EnglishOn(await customer.Get(Floor(guests: 9, pick: [Table(10)]))));
 
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get($"/bookings?day={Iso(BookingDay)}"), code, rooms));
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get($"/bookings/{code}"), code));
@@ -450,7 +485,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
 
         Assert.StartsWith("/account/sign-in?returnUrl=", (await site.Open().Get(path)).Location);
         Assert.Equal(HttpStatusCode.NotFound, (await (await NewCustomer()).Download(path)).StatusCode);
-        foreach (var staff in new[] { await site.OpenAsEmployee(), await site.OpenAsAdmin() })
+        foreach (var staff in new[] { await site.OpenAsWaiter(), await site.OpenAsOwner() })
         {
             Assert.Equal($"Booking {code}", Ticket(await (await staff.Download(path)).Content.ReadAsByteArrayAsync()).Title);
         }
@@ -472,7 +507,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var soon = await Insert(email, before.AddMinutes(30), 120, 2, [Table(1)]);
         var later = await Insert(email, before.AddHours(3), 60, 2, [Table(2)]);
 
-        var employee = await site.OpenAsEmployee();
+        var employee = await site.OpenAsWaiter();
         var day = (await employee.Get($"/bookings/{soon}")).Html.QuerySelector("a.back")!.GetAttribute("href")!;
         var arrived = await employee.Press(day, $"Mark arrived {soon}");
         Assert.Equal(day, arrived.Location);
@@ -502,7 +537,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var mine = await customer.Get($"/bookings/{soon}");
         Assert.Equal("Arrived", Status(mine));
         Assert.Null(mine.Html.QuerySelector(".ticket--page form"));
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         foreach (var browser in new[] { customer, admin })
         {
             var cancel = await browser.Send($"/bookings/{soon}", $"/bookings/{soon}/cancel");
@@ -534,7 +569,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     [Fact]
     public async Task Each_ticket_takes_the_letters_of_its_language()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Fill("/site/look", ("EnglishTitleFont", "Fraunces"), ("EnglishTextFont", "Lora"));
         try
         {

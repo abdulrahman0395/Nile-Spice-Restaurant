@@ -49,7 +49,7 @@ public class PhoneTests(Site site)
         await site.Open().Register(email);
         Assert.Null(await PhoneOf(email));
 
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         (string, string)[] person = [("FullName", "Phone Person"), ("Email", NewEmail()), ("BirthDate", "1999-05-30"), ("Phone", "nope")];
         Assert.Equal([Problem], (await admin.Send("/team/add", [.. person, ("Password", "correct horse"), ("ConfirmPassword", "correct horse")])).Errors);
         Assert.Equal([Problem], (await admin.Send("/team/2/edit", person)).Errors);
@@ -60,7 +60,7 @@ public class PhoneTests(Site site)
     {
         var (number, second, third) = (Number.New(), Number.New("12"), Number.New("15"));
         var email = NewEmail();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         (string, string)[] person = [("FullName", "Phone Person"), ("Email", email), ("BirthDate", "1999-05-30")];
         await admin.Send("/team/add", [.. person, ("Phone", number.Typed), ("Password", "correct horse"), ("ConfirmPassword", "correct horse")]);
         var id = await IdOf(email);
@@ -70,7 +70,7 @@ public class PhoneTests(Site site)
         Assert.Equal(number.Shown, (await admin.Get($"/team/{id}/edit")).Html.QuerySelector("input[name=Phone]")!.GetAttribute("value"));
 
         // Other employees don't see it.
-        Assert.DoesNotContain(number.Shown, (await (await site.OpenAsEmployee()).Get("/team")).Text);
+        Assert.DoesNotContain(number.Shown, (await (await site.OpenAsWaiter()).Get("/team")).Text);
 
         // The admin can change it, and the employee can too.
         await admin.Send($"/team/{id}/edit", [.. person, ("Phone", second.Typed)]);
@@ -105,13 +105,13 @@ public class PhoneTests(Site site)
         var email = NewEmail();
         var browser = site.Open();
         await browser.Register(email, ("Phone", number.Typed));
-        var admin = await site.Db(db => db.Users.Where(u => u.Email == Site.Admin).Select(u => new { u.Id, u.Photo }).SingleAsync());
+        var admin = await site.Db(db => db.Users.Where(u => u.Email == Site.Owner).Select(u => new { u.Id, u.Photo }).SingleAsync());
 
         await browser.Send("/account/phone", ("Phone", second.Typed), ("Id", admin.Id.ToString()), ("UserId", admin.Id.ToString()),
-            ("Email", Site.Admin), ("FullName", "Hacked"), ("Role", "Admin"), ("PhoneNumberConfirmed", "true"));
+            ("Email", Site.Owner), ("FullName", "Hacked"), ("Role", "Owner"), ("PhoneNumberConfirmed", "true"));
 
         Assert.Equal(second.Kept, await PhoneOf(email));
-        Assert.Null(await PhoneOf(Site.Admin));
+        Assert.Null(await PhoneOf(Site.Owner));
         Assert.Equal(["Customer"], await site.RolesOf(email));
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.FullName == "Hacked" || u.PhoneNumberConfirmed)));
     }
@@ -157,7 +157,7 @@ public class PhoneTests(Site site)
         await browser.Register(second);
         Assert.Equal([Taken], (await browser.Send("/account/phone", ("Phone", number.Typed))).Errors);
 
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         Assert.Equal([Taken], (await admin.Fill($"/dashboard/users/{await IdOf(second)}/edit", ("Phone", number.Typed))).Errors);
         (string, string)[] employee = [("FullName", "Phone Person"), ("Email", NewEmail()), ("BirthDate", "1999-05-30"), ("Phone", number.Typed)];
         Assert.Equal([Taken], (await admin.Send("/team/add", [.. employee, ("Password", "correct horse"), ("ConfirmPassword", "correct horse")])).Errors);

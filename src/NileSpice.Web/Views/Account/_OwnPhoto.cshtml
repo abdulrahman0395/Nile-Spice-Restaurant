@@ -21,7 +21,7 @@
         </form>
     }
     <p class="field__error" id="photo-problem" role="alert">@Problem("PhotoFile")</p>
-    @if (User.IsInRole(Roles.Admin))
+    @if (User.Can(Permission.EditSite))
     {
         <details class="own-photo__link" open="@(Problem("Photo") is not null)">
             <summary>@L["Use a link instead"]</summary>

@@ -30,7 +30,7 @@ public sealed record UploadPhotoCommand(PhotoUpload Photo) : ICommand, ITracked
 }
 
 /// <summary>A link can point to any other site, so only admins may use one.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record UsePhotoLinkCommand(string? Photo) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditProfile);

@@ -25,7 +25,7 @@ public sealed class AccountController(
     [HttpGet("start")]
     [Authorize]
     public IActionResult Start() =>
-        Redirect(User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Employee) ? "/staff" : "/");
+        Redirect(User.Can(Permission.SeeStaffPages) ? "/staff" : "/");
 
     [HttpGet("sign-in")]
     public IActionResult SignIn(string? returnUrl, string? external)
@@ -99,7 +99,7 @@ public sealed class AccountController(
     }
 
     [HttpPost("photo/link")]
-    [Authorize(Policy = Policies.Admin)]
+    [Authorize(Policy = nameof(Permission.EditSite))]
     public async Task<IActionResult> UsePhotoLink(string? photo, CancellationToken cancellationToken) =>
         await FinishPhoto(await Sender.Send(new UsePhotoLinkCommand(photo), cancellationToken), cancellationToken);
 

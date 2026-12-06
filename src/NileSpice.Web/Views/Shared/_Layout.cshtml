@@ -1,7 +1,7 @@
 ﻿@inject ICurrentUser Me
 @inject PhotoCredits Credits
 @{
-    var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Employee);
+    var isStaff = User.Can(Permission.SeeStaffPages);
     var isSignedIn = User.Identity?.IsAuthenticated == true;
     var title = ViewData["Title"] as string;
     var content = Site.Current;
@@ -67,10 +67,16 @@
                     @if (isStaff)
                     {
                         <li><a href="/team" aria-current="@Current("/team")">@L["Team"]</a></li>
-                        <li><a href="/bookings" aria-current="@(Context.Request.Path.StartsWithSegments("/bookings") ? "page" : null)">@L["Bookings"]</a></li>
-                        @if (User.IsInRole(Roles.Admin))
+                        @if (User.Can(Permission.SeeBookings))
+                        {
+                            <li><a href="/bookings" aria-current="@(Context.Request.Path.StartsWithSegments("/bookings") ? "page" : null)">@L["Bookings"]</a></li>
+                        }
+                        @if (User.Can(Permission.SeeDashboard))
                         {
                             <li><a href="/dashboard" aria-current="@(Context.Request.Path.StartsWithSegments("/dashboard") ? "page" : null)">@L["Dashboard"]</a></li>
+                        }
+                        @if (User.Can(Permission.EditSite))
+                        {
                             <li><a href="/site" aria-current="@(Context.Request.Path.StartsWithSegments("/site") ? "page" : null)">@L["Edit site"]</a></li>
                         }
                     }

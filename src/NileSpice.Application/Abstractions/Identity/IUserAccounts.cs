@@ -7,7 +7,8 @@ public interface IUserAccounts
 {
     Task<UserDto?> FindAsync(int id, CancellationToken cancellationToken);
 
-    Task<UserDto?> FindInRoleAsync(int id, string role, CancellationToken cancellationToken);
+    /// <summary>Null when there is no such account.</summary>
+    Task<string?> FindRoleAsync(int id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<UserDto>> ListInRoleAsync(string role, CancellationToken cancellationToken);
 
@@ -22,13 +23,13 @@ public interface IUserAccounts
 
     Task<Result> SetPhoneAsync(int id, string? phone, CancellationToken cancellationToken);
 
-    /// <summary>Whether the person has the role now, and no admin locked the account.</summary>
-    Task<bool> IsActiveInRoleAsync(int id, string role, CancellationToken cancellationToken);
+    /// <summary>The person's role now. Null when the account is locked or gone.</summary>
+    Task<string?> FindActiveRoleAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>Replaces every role the person had, and ends their sessions.</summary>
     Task<Result> SetRoleAsync(int id, string role, CancellationToken cancellationToken);
 
-    /// <summary>Locks the account until an admin opens it, and ends its sessions. Or opens it.</summary>
+    /// <summary>Locks the account until someone opens it again, and ends its sessions. Or opens it.</summary>
     Task<Result> SetLockedAsync(int id, bool locked, CancellationToken cancellationToken);
 
     Task<Result> DeleteAsync(int id, CancellationToken cancellationToken);
@@ -38,7 +39,7 @@ public interface IUserAccounts
 
     Task<bool> CheckPasswordAsync(int id, string? password, CancellationToken cancellationToken);
 
-    /// <summary>Replaces the password without knowing the old one. For admins.</summary>
+    /// <summary>Replaces the password without knowing the old one. For staff who look after accounts.</summary>
     Task<Result> ReplacePasswordAsync(int id, string newPassword, CancellationToken cancellationToken);
 }
 

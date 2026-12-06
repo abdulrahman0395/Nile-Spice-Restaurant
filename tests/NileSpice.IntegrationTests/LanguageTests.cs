@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.IntegrationTests;
 
@@ -92,7 +93,29 @@ public partial class LanguageTests(Site site)
     [InlineData("/credits")]
     public async Task Arabic_pages_have_no_English_left(string path)
     {
-        var browser = path.StartsWith("/account/") && path is not ("/account/profile" or "/account/phone" or "/account/password") ? site.Open("ar") : await site.OpenAsAdmin();
+        var browser = path.StartsWith("/account/") && path is not ("/account/profile" or "/account/phone" or "/account/password") ? site.Open("ar") : await site.OpenAsOwner();
+        await browser.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
+
+        Assert.Empty(EnglishOn(await browser.Get(path)));
+    }
+
+    [Theory]
+    [InlineData(Roles.Manager, "/staff")]
+    [InlineData(Roles.Manager, "/site")]
+    [InlineData(Roles.Manager, "/team")]
+    [InlineData(Roles.Manager, "/team/add")]
+    [InlineData(Roles.Manager, "/dashboard")]
+    [InlineData(Roles.Manager, "/dashboard/users/1")]
+    [InlineData(Roles.Manager, "/dashboard/users/3")]
+    [InlineData(Roles.Chef, "/staff")]
+    [InlineData(Roles.Chef, "/menu/1/edit")]
+    [InlineData(Roles.Host, "/staff")]
+    [InlineData(Roles.Host, "/bookings")]
+    [InlineData(Roles.Waiter, "/staff")]
+    [InlineData(Roles.Waiter, "/team")]
+    public async Task Arabic_pages_have_no_English_left_for_the_rest_of_the_staff(string role, string path)
+    {
+        var browser = await site.OpenAsStaff(role);
         await browser.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
 
         Assert.Empty(EnglishOn(await browser.Get(path)));
@@ -119,14 +142,14 @@ public partial class LanguageTests(Site site)
         Assert.Equal(5, page.Errors.Length);
         Assert.All(page.Errors, e => Assert.DoesNotMatch("[A-Za-z]", e));
 
-        var failed = await site.Open("ar").SignIn(Site.Admin, "wrong-password");
+        var failed = await site.Open("ar").SignIn(Site.Owner, "wrong-password");
         Assert.Equal(["الإيميل أو رقم الموبايل أو الباسورد غلط."], failed.Errors);
     }
 
     [Fact]
     public async Task Numbers_are_read_the_same_in_both_languages()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/", "/language", ("language", "ar"), ("returnUrl", "/"));
 
         var saved = await admin.Send("/menu/add", ("NameEn", "Number test"), ("NameAr", "اختبار"), ("IngredientsEn", "x"),
@@ -144,7 +167,7 @@ public partial class LanguageTests(Site site)
     }
 
     // Sample people, the designer's name, a file name and the start of a web address stay as they are.
-    [GeneratedRegex(@"PNG|Demo Admin|Mariam Adel|Youssef Nabil|Salma Fathy|Abdulrahman Anwar|README\.md|https|English|\S+@\S+")]
+    [GeneratedRegex(@"PNG|Demo Admin|Mariam Adel|Youssef Nabil|Salma Fathy|Omar Saeed|Abdulrahman Anwar|README\.md|https|English|\S+@\S+")]
     private static partial Regex PeopleAndNames();
 
     [GeneratedRegex("[A-Za-z]{2,}")]

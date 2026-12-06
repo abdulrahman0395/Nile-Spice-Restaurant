@@ -1,112 +1,115 @@
 using Microsoft.EntityFrameworkCore;
+using NileSpice.Domain.Users;
 
 namespace NileSpice.IntegrationTests;
 
 [Collection("site")]
 public class AccessTests(Site site)
 {
-    // Columns: page, then what a visitor, customer, employee and admin get.
+    private static readonly string[] LowestFirst = [Roles.Waiter, Roles.Chef, Roles.Host, Roles.Manager, Roles.Owner];
+
+    // Columns: page, then what a visitor, customer, waiter, chef, host, manager and owner get.
     // "in" = sent to the sign-in page, "no" = not allowed, "ok" = opens.
     [Theory]
-    [InlineData("/", "ok", "ok", "ok", "ok")]
-    [InlineData("/menu", "ok", "ok", "ok", "ok")]
-    [InlineData("/account/profile", "in", "ok", "ok", "ok")]
-    [InlineData("/account/password", "in", "ok", "ok", "ok")]
-    [InlineData("/account/phone", "in", "ok", "ok", "ok")]
-    [InlineData("/staff", "in", "no", "ok", "ok")]
-    [InlineData("/book", "ok", "ok", "ok", "ok")]
-    [InlineData("/bookings", "in", "no", "ok", "ok")]
-    [InlineData("/account/bookings", "in", "ok", "no", "no")]
-    [InlineData("/team", "in", "no", "ok", "ok")]
-    [InlineData("/team/2", "in", "no", "no", "ok")]
-    [InlineData("/team/add", "in", "no", "no", "ok")]
-    [InlineData("/team/2/edit", "in", "no", "no", "ok")]
-    [InlineData("/menu/add", "in", "no", "no", "ok")]
-    [InlineData("/menu/1/edit", "in", "no", "no", "ok")]
-    [InlineData("/menu/courses", "in", "no", "no", "ok")]
-    [InlineData("/menu/courses/1/edit", "in", "no", "no", "ok")]
-    [InlineData("/dashboard", "in", "no", "no", "ok")]
-    [InlineData("/dashboard/users", "in", "no", "no", "ok")]
-    [InlineData("/dashboard/users/2", "in", "no", "no", "ok")]
-    [InlineData("/dashboard/activity", "in", "no", "no", "ok")]
-    [InlineData("/dashboard/users/add", "in", "no", "no", "ok")]
-    [InlineData("/dashboard/users/2/edit", "in", "no", "no", "ok")]
-    [InlineData("/credits", "ok", "ok", "ok", "ok")]
-    [InlineData("/reviews", "ok", "ok", "ok", "ok")]
-    [InlineData("/menu/1/reviews", "ok", "ok", "ok", "ok")]
-    [InlineData("/site", "in", "no", "no", "ok")]
-    [InlineData("/site/welcome", "in", "no", "no", "ok")]
-    [InlineData("/site/dishes", "in", "no", "no", "ok")]
-    [InlineData("/site/story", "in", "no", "no", "ok")]
-    [InlineData("/site/visit", "in", "no", "no", "ok")]
-    [InlineData("/site/hours", "in", "no", "no", "ok")]
-    [InlineData("/site/look", "in", "no", "no", "ok")]
-    [InlineData("/site/footer", "in", "no", "no", "ok")]
-    [InlineData("/site/emails", "in", "no", "no", "ok")]
-    [InlineData("/site/words", "in", "no", "no", "ok")]
-    [InlineData("/site/tables", "in", "no", "no", "ok")]
-    [InlineData("/site/tables?place=1", "in", "no", "no", "ok")]
-    [InlineData("/site/words/edit?area=Page&key=Our%20story", "in", "no", "no", "ok")]
-    public async Task Each_page_opens_only_for_the_right_people(string path, string visitor, string customer, string employee, string admin)
+    [InlineData("/", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/menu", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/account/profile", "in", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/account/password", "in", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/account/phone", "in", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/staff", "in", "no", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/book", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/bookings", "in", "no", "ok", "no", "ok", "ok", "ok")]
+    [InlineData("/account/bookings", "in", "ok", "no", "no", "no", "no", "no")]
+    [InlineData("/team", "in", "no", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/team/5", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/team/add", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/team/5/edit", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/menu/add", "in", "no", "no", "ok", "no", "ok", "ok")]
+    [InlineData("/menu/1/edit", "in", "no", "no", "ok", "no", "ok", "ok")]
+    [InlineData("/menu/courses", "in", "no", "no", "ok", "no", "ok", "ok")]
+    [InlineData("/menu/courses/1/edit", "in", "no", "no", "ok", "no", "ok", "ok")]
+    [InlineData("/dashboard", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/dashboard/users", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/dashboard/users/5", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/dashboard/activity", "in", "no", "no", "no", "no", "no", "ok")]
+    [InlineData("/dashboard/users/add", "in", "no", "no", "no", "no", "no", "ok")]
+    [InlineData("/dashboard/users/5/edit", "in", "no", "no", "no", "no", "no", "ok")]
+    [InlineData("/credits", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/reviews", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/menu/1/reviews", "ok", "ok", "ok", "ok", "ok", "ok", "ok")]
+    [InlineData("/site", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/welcome", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/dishes", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/story", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/visit", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/hours", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/look", "in", "no", "no", "no", "no", "no", "ok")]
+    [InlineData("/site/footer", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/emails", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/words", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/tables", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/tables?place=1", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/words/edit?area=Page&key=Our%20story", "in", "no", "no", "no", "no", "ok", "ok")]
+    [InlineData("/site/words/edit?area=Page&key=Nile%20%26%20Spice", "in", "no", "no", "no", "no", "404 ", "ok")]
+    public async Task Each_page_opens_only_for_the_right_people(
+        string path, string visitor, string customer, string waiter, string chef, string host, string manager, string owner)
     {
-        Assert.Equal(visitor, await Outcome(site.Open(), path));
-        Assert.Equal(customer, await Outcome(await site.OpenAsCustomer(), path));
-        Assert.Equal(employee, await Outcome(await site.OpenAsEmployee(), path));
-        Assert.Equal(admin, await Outcome(await site.OpenAsAdmin(), path));
+        List<string> outcomes = [Describe(await site.Open().Get(path)), Describe(await (await site.OpenAsCustomer()).Get(path))];
+        foreach (var role in LowestFirst) outcomes.Add(Describe(await (await site.OpenAsStaff(role)).Get(path)));
 
-        static async Task<string> Outcome(Browser browser, string path)
-        {
-            var page = await browser.Get(path);
-            return Describe(page);
-        }
+        Assert.Equal([visitor, customer, waiter, chef, host, manager, owner], outcomes);
     }
 
+    // Each form, and who on the staff may not send it besides waiters.
     [Theory]
-    [InlineData("/menu/add")]
-    [InlineData("/menu/1/edit")]
-    [InlineData("/menu/1/delete")]
-    [InlineData("/menu/courses")]
-    [InlineData("/menu/courses/1/edit")]
-    [InlineData("/menu/courses/1/move")]
-    [InlineData("/menu/courses/5/delete")]
-    [InlineData("/team/add")]
-    [InlineData("/team/2/edit")]
-    [InlineData("/team/2/delete")]
-    [InlineData("/dashboard/users/add")]
-    [InlineData("/dashboard/users/2/edit")]
-    [InlineData("/dashboard/users/2/role")]
-    [InlineData("/dashboard/users/2/lock")]
-    [InlineData("/dashboard/users/2/unlock")]
-    [InlineData("/dashboard/users/2/delete")]
-    [InlineData("/site/welcome")]
-    [InlineData("/site/dishes")]
-    [InlineData("/site/story")]
-    [InlineData("/site/visit")]
-    [InlineData("/site/hours")]
-    [InlineData("/site/look")]
-    [InlineData("/site/footer")]
-    [InlineData("/site/emails")]
-    [InlineData("/site/tables/add")]
-    [InlineData("/site/tables/1/edit")]
-    [InlineData("/site/tables/1/move")]
-    [InlineData("/site/tables/1/remove")]
-    [InlineData("/site/reset")]
-    [InlineData("/site/words/edit")]
-    [InlineData("/site/words/reset")]
-    public async Task Only_an_admin_can_send_the_staff_forms(string action)
+    [InlineData("/menu/add", Roles.Host)]
+    [InlineData("/menu/1/edit", Roles.Host)]
+    [InlineData("/menu/1/delete", Roles.Host, Roles.Chef)]
+    [InlineData("/menu/courses", Roles.Host)]
+    [InlineData("/menu/courses/1/edit", Roles.Host)]
+    [InlineData("/menu/courses/1/move", Roles.Host)]
+    [InlineData("/menu/courses/5/delete", Roles.Host)]
+    [InlineData("/team/add", Roles.Host, Roles.Chef)]
+    [InlineData("/team/2/edit", Roles.Host, Roles.Chef)]
+    [InlineData("/team/2/delete", Roles.Host, Roles.Chef)]
+    [InlineData("/dashboard/users/add", Roles.Host, Roles.Chef, Roles.Manager)]
+    [InlineData("/dashboard/users/2/edit", Roles.Host, Roles.Chef, Roles.Manager)]
+    [InlineData("/dashboard/users/2/role", Roles.Host, Roles.Chef)]
+    [InlineData("/dashboard/users/2/lock", Roles.Host, Roles.Chef)]
+    [InlineData("/dashboard/users/2/unlock", Roles.Host, Roles.Chef)]
+    [InlineData("/dashboard/users/2/delete", Roles.Host, Roles.Chef, Roles.Manager)]
+    [InlineData("/site/welcome", Roles.Host, Roles.Chef)]
+    [InlineData("/site/dishes", Roles.Host, Roles.Chef)]
+    [InlineData("/site/story", Roles.Host, Roles.Chef)]
+    [InlineData("/site/visit", Roles.Host, Roles.Chef)]
+    [InlineData("/site/hours", Roles.Host, Roles.Chef)]
+    [InlineData("/site/look", Roles.Host, Roles.Chef, Roles.Manager)]
+    [InlineData("/site/footer", Roles.Host, Roles.Chef)]
+    [InlineData("/site/emails", Roles.Host, Roles.Chef)]
+    [InlineData("/site/tables/add", Roles.Host, Roles.Chef)]
+    [InlineData("/site/tables/1/edit", Roles.Host, Roles.Chef)]
+    [InlineData("/site/tables/1/move", Roles.Host, Roles.Chef)]
+    [InlineData("/site/tables/1/remove", Roles.Host, Roles.Chef)]
+    [InlineData("/site/reset", Roles.Host, Roles.Chef)]
+    [InlineData("/site/words/edit", Roles.Host, Roles.Chef)]
+    [InlineData("/site/words/reset", Roles.Host, Roles.Chef)]
+    public async Task Staff_forms_refuse_whoever_may_not_send_them(string action, params string[] alsoRefused)
     {
         (string, string)[] fields =
         [
             ("NameEn", "Hacked"), ("IngredientsEn", "Hacked"), ("Price", "1"), ("CourseId", "2"), ("Photo", "/x.jpg"),
             ("FullName", "Hacked"), ("Email", "hacked@nilespice.test"), ("BirthDate", "2000-01-01"),
-            ("Password", "hacked-hacked"), ("ConfirmPassword", "hacked-hacked"), ("Role", "Admin"),
+            ("Password", "hacked-hacked"), ("ConfirmPassword", "hacked-hacked"), ("Role", Roles.Owner),
             ("part", "Story"), ("area", "Page"), ("key", "Our story"), ("English", "Hacked"), ("Arabic", "Hacked"),
             ("Kind", "Room"), ("Seats", "4"), ("Number", "50"), ("X", "500"), ("Y", "400")
         ];
 
         Assert.Equal("in", Describe(await site.Open().Send("/", action, fields)));
         Assert.Equal("no", Describe(await (await site.OpenAsCustomer()).Send("/", action, fields)));
-        Assert.Equal("no", Describe(await (await site.OpenAsEmployee()).Send("/", action, fields)));
+        foreach (var role in alsoRefused.Prepend(Roles.Waiter))
+        {
+            Assert.Equal((role, "no"), (role, Describe(await (await site.OpenAsStaff(role)).Send("/", action, fields))));
+        }
 
         Assert.Equal(["Starters", "Main dishes", "Desserts", "Drinks"], await site.Db(db => db.Courses.OrderBy(c => c.Position).Select(c => c.Name.English).ToListAsync()));
         Assert.True(await site.Db(db => db.Dishes.AnyAsync(d => d.Id == 1)));
@@ -117,19 +120,20 @@ public class AccessTests(Site site)
         Assert.False(await site.Db(db => db.SiteWords.AnyAsync()));
         Assert.Equal(14, await site.Db(db => db.Places.CountAsync()));
         Assert.False(await site.Db(db => db.Places.AnyAsync(p => p.Number == 50 || p.X == 500 || p.RemovedAt != null)));
-        Assert.Equal(["Employee"], await site.RolesOf(Site.Employee));
+        Assert.Equal(["Waiter"], await site.RolesOf(Site.Waiter));
+        Assert.Equal(["Manager"], await site.RolesOf(Site.Manager));
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Id == 2 && u.LockoutEnd != null)));
     }
 
     [Fact]
-    public async Task Only_an_admin_can_use_a_link_as_their_photo()
+    public async Task Only_those_who_edit_the_site_can_use_a_link_as_their_photo()
     {
         Assert.Equal("in", Describe(await site.Open().Send("/", "/account/photo/link", ("Photo", "/img/a.jpg"))));
         Assert.Equal("in", Describe(await site.Open().Send("/", "/account/photo", ("Photo", "/img/a.jpg"))));
         Assert.Equal("in", Describe(await site.Open().Send("/", "/account/photo/delete")));
         Assert.Equal("in", Describe(await site.Open().Send("/", "/account/phone", ("Phone", "01012345678"))));
         Assert.Equal("no", Describe(await (await site.OpenAsCustomer()).Send("/", "/account/photo/link", ("Photo", "/img/a.jpg"))));
-        Assert.Equal("no", Describe(await (await site.OpenAsEmployee()).Send("/", "/account/photo/link", ("Photo", "/img/a.jpg"))));
+        Assert.Equal("no", Describe(await (await site.OpenAsWaiter()).Send("/", "/account/photo/link", ("Photo", "/img/a.jpg"))));
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Photo == "/img/a.jpg")));
     }
 
@@ -155,7 +159,7 @@ public class AccessTests(Site site)
     [Fact]
     public async Task A_form_without_its_secret_token_is_refused()
     {
-        var page = await site.Open().SendRaw("/account/sign-in", ("Login", Site.Admin), ("Password", Site.AdminPassword));
+        var page = await site.Open().SendRaw("/account/sign-in", ("Login", Site.Owner), ("Password", Site.OwnerPassword));
 
         Assert.Equal(400, page.Code);
         Assert.Equal("That didn't work", page.Heading);

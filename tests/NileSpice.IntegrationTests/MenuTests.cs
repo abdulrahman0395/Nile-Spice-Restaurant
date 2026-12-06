@@ -11,7 +11,7 @@ public class MenuTests(Site site)
     [Fact]
     public async Task An_admin_adds_edits_and_deletes_a_dish_in_both_languages()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal("/menu", (await admin.Send("/menu/add", Dish("Bessara", "بصارة"))).Location);
         Assert.Contains("Bessara added to the menu.", (await admin.Get("/menu")).Text);
@@ -34,7 +34,7 @@ public class MenuTests(Site site)
     [Fact]
     public async Task Bad_values_are_explained()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
 
         Assert.Equal(["Enter a price from 0 to 100000"], (await admin.Send("/menu/add", Dish("Bad", price: "-1"))).Errors);
         Assert.Equal(["Choose a course"], (await admin.Send("/menu/add", Dish("Bad", course: ""))).Errors);
@@ -75,7 +75,7 @@ public class MenuTests(Site site)
     [Fact]
     public async Task A_dish_can_move_to_another_course()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/menu/add", Dish("Sahlab", course: "3"));
         var id = await site.Db(db => db.Dishes.Where(d => d.Name.English == "Sahlab").Select(d => d.Id).SingleAsync());
         Assert.Equal("course-3", await CourseOf());
@@ -91,7 +91,7 @@ public class MenuTests(Site site)
     [Fact]
     public async Task Dish_text_cannot_run_as_code()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/menu/add", Dish("<script>alert(1)</script>"));
 
         var page = await site.Open().Get("/menu");

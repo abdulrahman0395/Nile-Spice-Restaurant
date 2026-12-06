@@ -11,11 +11,8 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
 {
     public async Task<UserDto?> FindAsync(int id, CancellationToken cancellationToken) => (await GetAsync(id))?.ToDto();
 
-    public async Task<UserDto?> FindInRoleAsync(int id, string role, CancellationToken cancellationToken)
-    {
-        var user = await GetAsync(id);
-        return user is not null && await users.IsInRoleAsync(user, role) ? user.ToDto() : null;
-    }
+    public async Task<string?> FindRoleAsync(int id, CancellationToken cancellationToken) =>
+        await GetAsync(id) is { } user ? (await users.GetRolesAsync(user)).FirstOrDefault() : null;
 
     public async Task<IReadOnlyList<UserDto>> ListInRoleAsync(string role, CancellationToken cancellationToken)
     {
@@ -83,11 +80,8 @@ internal sealed class UserAccounts(UserManager<ApplicationUser> users, AppDbCont
         return (await users.UpdateAsync(user)).ToResult();
     }
 
-    public async Task<bool> IsActiveInRoleAsync(int id, string role, CancellationToken cancellationToken)
-    {
-        var user = await GetAsync(id);
-        return user is { IsBlocked: false } && await users.IsInRoleAsync(user, role);
-    }
+    public async Task<string?> FindActiveRoleAsync(int id, CancellationToken cancellationToken) =>
+        await GetAsync(id) is { IsBlocked: false } user ? (await users.GetRolesAsync(user)).FirstOrDefault() : null;
 
     public async Task<Result> SetRoleAsync(int id, string role, CancellationToken cancellationToken)
     {

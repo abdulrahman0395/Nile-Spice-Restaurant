@@ -4,27 +4,31 @@ using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Accounts;
 using NileSpice.Application.Messaging;
+using NileSpice.Application.People;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Common;
 using NileSpice.Domain.Users;
 
 namespace NileSpice.Application.Team;
 
-[RequireSignIn(Roles.Admin, Roles.Employee)]
-public sealed record GetTeamQuery : IQuery<IReadOnlyList<UserDto>>;
+[RequireSignIn(Permission.SeeStaffPages)]
+public sealed record GetTeamQuery : IQuery<IReadOnlyList<TeamMember>>;
 
-[RequireSignIn(Roles.Admin)]
-public sealed record GetEmployeeQuery(int Id) : IQuery<UserDto>;
+public sealed record TeamMember(UserDto Person, string Role);
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.ManageTeam)]
+public sealed record GetEmployeeQuery(int Id) : IQuery<TeamMember>;
+
+[RequireSignIn(Permission.ManageTeam)]
 public sealed record AddEmployeeCommand(
-    string FullName, string Email, DateOnly? BirthDate, string Password, string? Photo, string? Phone = null, PhotoUpload? Upload = null) : ICommand, ITracked
+    string FullName, string Email, DateOnly? BirthDate, string Password, string Role, string? Photo, string? Phone = null, PhotoUpload? Upload = null)
+    : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.AddEmployee, Subject: FullName);
 }
 
 /// <summary>Leave <see cref="NewPassword"/> empty to keep the current password.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.ManageTeam)]
 public sealed record EditEmployeeCommand(
     int Id, string FullName, string Email, DateOnly? BirthDate, string? Photo, string? NewPassword, string? Phone = null, PhotoUpload? Upload = null)
     : ICommand, ITracked
@@ -32,7 +36,7 @@ public sealed record EditEmployeeCommand(
     public TrackedAction Describe(Result result) => new(ActivityKind.EditEmployee, Subject: FullName);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.ManageTeam)]
 public sealed record DeleteEmployeeCommand(int Id) : ICommand<string>, ITracked
 {
     public TrackedAction Describe(Result result) =>
@@ -47,6 +51,7 @@ internal sealed class AddEmployeeValidator : AbstractValidator<AddEmployeeComman
         RuleFor(c => c.Email).Email();
         RuleFor(c => c.BirthDate).BirthDate(clock);
         RuleFor(c => c.Password).NewPassword();
+        RuleFor(c => c.Role).Must(Roles.Staff.Contains).WithErrorCode(PeopleErrors.UnknownRole.Code);
         RuleFor(c => c.Photo).OptionalPhoto();
         RuleFor(c => c.Phone).OptionalPhone();
     }
@@ -65,38 +70,53 @@ internal sealed class EditEmployeeValidator : AbstractValidator<EditEmployeeComm
     }
 }
 
-internal sealed class GetTeamHandler(IUserAccounts users) : IRequestHandler<GetTeamQuery, Result<IReadOnlyList<UserDto>>>
+internal sealed class GetTeamHandler(IUserAccounts users) : IRequestHandler<GetTeamQuery, Result<IReadOnlyList<TeamMember>>>
 {
-    public async Task<Result<IReadOnlyList<UserDto>>> Handle(GetTeamQuery request, CancellationToken cancellationToken) =>
-        Result<IReadOnlyList<UserDto>>.Success(await users.ListInRoleAsync(Roles.Employee, cancellationToken));
-}
-
-internal sealed class GetEmployeeHandler(IUserAccounts users) : IRequestHandler<GetEmployeeQuery, Result<UserDto>>
-{
-    public async Task<Result<UserDto>> Handle(GetEmployeeQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IReadOnlyList<TeamMember>>> Handle(GetTeamQuery request, CancellationToken cancellationToken)
     {
-        var employee = await users.FindInRoleAsync(request.Id, Roles.Employee, cancellationToken);
-        return employee is null ? AccountErrors.EmployeeNotFound : employee;
+        List<TeamMember> team = [];
+        foreach (var role in Roles.Staff)
+        {
+            team.AddRange((await users.ListInRoleAsync(role, cancellationToken)).Select(person => new TeamMember(person, role)));
+        }
+
+        return team;
     }
 }
 
-internal sealed class AddEmployeeHandler(IUserAccounts users, PhotoChange photo) : IRequestHandler<AddEmployeeCommand, Result>
+internal sealed class GetEmployeeHandler(PeopleGuard guard) : IRequestHandler<GetEmployeeQuery, Result<TeamMember>>
 {
-    public async Task<Result> Handle(AddEmployeeCommand request, CancellationToken cancellationToken) =>
-        await photo.ApplyAsync(request.Upload, request.Photo, oldLink: null, link =>
-        {
-            var user = new NewUser(request.FullName, request.Email, request.BirthDate, link, Roles.Employee, PhoneNumber.Normalize(request.Phone));
-            return users.CreateAsync(user, request.Password, cancellationToken);
-        }, cancellationToken);
+    public async Task<Result<TeamMember>> Handle(GetEmployeeQuery request, CancellationToken cancellationToken)
+    {
+        var member = await guard.FindTeamMemberAsync(request.Id, cancellationToken);
+        return member.IsSuccess ? new TeamMember(member.Value.Person, member.Value.Role) : Result<TeamMember>.Failure(member.Errors);
+    }
 }
 
-internal sealed class EditEmployeeHandler(IUserAccounts users, PhotoChange photo) : IRequestHandler<EditEmployeeCommand, Result>
+internal sealed class AddEmployeeHandler(IUserAccounts users, PeopleGuard guard, PhotoChange photo) : IRequestHandler<AddEmployeeCommand, Result>
+{
+    public async Task<Result> Handle(AddEmployeeCommand request, CancellationToken cancellationToken)
+    {
+        // A manager can't make anyone a manager or an owner.
+        var mine = await guard.MyRoleAsync(Permission.ManageTeam, cancellationToken);
+        if (mine is null || !Access.TeamRolesFor(mine).Contains(request.Role)) return Result.Failure(PeopleErrors.NotAllowed);
+
+        return await photo.ApplyAsync(request.Upload, request.Photo, oldLink: null, link =>
+        {
+            var user = new NewUser(request.FullName, request.Email, request.BirthDate, link, request.Role, PhoneNumber.Normalize(request.Phone));
+            return users.CreateAsync(user, request.Password, cancellationToken);
+        }, cancellationToken);
+    }
+}
+
+internal sealed class EditEmployeeHandler(IUserAccounts users, PeopleGuard guard, PhotoChange photo) : IRequestHandler<EditEmployeeCommand, Result>
 {
     public async Task<Result> Handle(EditEmployeeCommand request, CancellationToken cancellationToken)
     {
-        // Looking the person up by role stops this form from being used on admins or customers.
-        var employee = await users.FindInRoleAsync(request.Id, Roles.Employee, cancellationToken);
-        if (employee is null) return Result.Failure(AccountErrors.EmployeeNotFound);
+        // Only staff the asker may handle, so this form can't be used on customers, on themselves, or by a manager on a manager.
+        var member = await guard.FindTeamMemberAsync(request.Id, cancellationToken);
+        if (member.IsFailure) return Result.Failure(member.Errors);
+        var employee = member.Value.Person;
 
         var updated = await photo.ApplyAsync(request.Upload, request.Photo, employee.Photo, link =>
         {
@@ -109,12 +129,13 @@ internal sealed class EditEmployeeHandler(IUserAccounts users, PhotoChange photo
     }
 }
 
-internal sealed class DeleteEmployeeHandler(IUserAccounts users, PhotoChange photo) : IRequestHandler<DeleteEmployeeCommand, Result<string>>
+internal sealed class DeleteEmployeeHandler(IUserAccounts users, PeopleGuard guard, PhotoChange photo) : IRequestHandler<DeleteEmployeeCommand, Result<string>>
 {
     public async Task<Result<string>> Handle(DeleteEmployeeCommand request, CancellationToken cancellationToken)
     {
-        var employee = await users.FindInRoleAsync(request.Id, Roles.Employee, cancellationToken);
-        if (employee is null) return AccountErrors.EmployeeNotFound;
+        var member = await guard.FindTeamMemberAsync(request.Id, cancellationToken);
+        if (member.IsFailure) return Result<string>.Failure(member.Errors);
+        var employee = member.Value.Person;
 
         var deleted = await users.DeleteAsync(request.Id, cancellationToken);
         if (deleted.IsFailure) return Result<string>.Failure(deleted.Errors);

@@ -8,30 +8,30 @@ using NileSpice.Domain.Users;
 
 namespace NileSpice.Application.Menu;
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditMenu)]
 public sealed record ListCoursesQuery : IQuery<IReadOnlyList<CourseDto>>;
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditMenu)]
 public sealed record AddCourseCommand(LocalizedText Name) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.AddCourse, Subject: Name.English);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditMenu)]
 public sealed record RenameCourseCommand(int Id, LocalizedText Name) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditCourse, Subject: Name.English);
 }
 
 /// <summary>Swaps places with the course above or below. Returns the name of the course that moved.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditMenu)]
 public sealed record MoveCourseCommand(int Id, bool Up) : ICommand<LocalizedText>, ITracked
 {
     public TrackedAction Describe(Result result) =>
         new(ActivityKind.EditCourse, Subject: result is Result<LocalizedText> { IsSuccess: true } moved ? moved.Value.English : null);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditMenu)]
 public sealed record DeleteCourseCommand(int Id) : ICommand<LocalizedText>, ITracked
 {
     public TrackedAction Describe(Result result) =>

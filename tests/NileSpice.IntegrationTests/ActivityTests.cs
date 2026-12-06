@@ -115,7 +115,7 @@ public class ActivityTests(Site site)
         var everything = string.Join(' ', await site.Db(async db => (await db.Activities.ToListAsync())
             .SelectMany(a => new[] { a.Email, a.Subject, a.Reason, a.Method, a.Device, a.IpAddress })));
         Assert.All(
-            ["correct horse", "wrong-password", "nope-nope", "battery staple", "third password", Site.AdminPassword, token],
+            ["correct horse", "wrong-password", "nope-nope", "battery staple", "third password", Site.OwnerPassword, token],
             secret => Assert.DoesNotContain(secret, everything));
     }
 
@@ -132,7 +132,7 @@ public class ActivityTests(Site site)
     [Fact]
     public async Task Menu_changes_are_recorded()
     {
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         (string, string)[] dish = [("IngredientsEn", "x"), ("Price", "45"), ("CourseId", "2"), ("Photo", "/img/a.jpg")];
         await admin.Send("/menu/add", [("NameEn", "Tracked dish"), .. dish]);
         var id = await site.Db(db => db.Dishes.Where(d => d.Name.English == "Tracked dish").Select(d => d.Id).SingleAsync());
@@ -141,7 +141,7 @@ public class ActivityTests(Site site)
 
         var entries = await site.Db(db => db.Activities.Where(a => a.Subject!.StartsWith("Tracked dish")).OrderBy(a => a.Id).ToListAsync());
         Assert.Equal(["AddDish ok", "EditDish ok", "DeleteDish ok"], entries.Select(Site.Describe));
-        Assert.All(entries, e => Assert.Equal(Site.Admin, e.Email));
+        Assert.All(entries, e => Assert.Equal(Site.Owner, e.Email));
     }
 
     [Theory]
@@ -150,7 +150,7 @@ public class ActivityTests(Site site)
     public async Task A_new_email_has_to_be_proven_again(bool change)
     {
         var email = NewEmail();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         await admin.Send("/team/add", ("FullName", "Proven One"), ("Email", email), ("BirthDate", "1999-05-30"),
             ("Password", "correct horse"), ("ConfirmPassword", "correct horse"));
         var id = await site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
@@ -168,7 +168,7 @@ public class ActivityTests(Site site)
     public async Task Team_changes_are_recorded_and_outlive_the_account()
     {
         var email = NewEmail();
-        var admin = await site.OpenAsAdmin();
+        var admin = await site.OpenAsOwner();
         (string, string)[] person = [("Email", email), ("BirthDate", "1999-05-30"), ("Password", "correct horse"), ("ConfirmPassword", "correct horse")];
         await admin.Send("/team/add", [("FullName", "Tracked One"), .. person]);
         var id = await site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
@@ -179,7 +179,7 @@ public class ActivityTests(Site site)
         var entries = await site.Db(db => db.Activities.Where(a => a.Subject!.StartsWith("Tracked ") && a.Subject != "Tracked dish" && a.Subject != "Tracked dish two")
             .OrderBy(a => a.Id).ToListAsync());
         Assert.Equal(["AddEmployee ok", "EditEmployee ok", "DeleteEmployee ok"], entries.Select(Site.Describe));
-        Assert.All(entries, e => Assert.Equal(Site.Admin, e.Email));
+        Assert.All(entries, e => Assert.Equal(Site.Owner, e.Email));
 
         Assert.False(await site.Db(db => db.Users.AnyAsync(u => u.Id == id)));
         Assert.Equal(["SignIn ok"], await site.History(email));

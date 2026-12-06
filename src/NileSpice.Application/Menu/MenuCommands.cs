@@ -1,4 +1,5 @@
 using NileSpice.Application.Abstractions;
+using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Messaging;
 using NileSpice.Domain.Activities;
@@ -9,19 +10,19 @@ using NileSpice.Domain.Users;
 namespace NileSpice.Application.Menu;
 
 /// <summary>An uploaded photo is used instead of the link in the details.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditMenu)]
 public sealed record AddDishCommand(DishDetails Details, PhotoUpload? Photo = null) : ICommand<DishDto>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.AddDish, Subject: Details.Name.English);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditMenu)]
 public sealed record EditDishCommand(int Id, DishDetails Details, PhotoUpload? Photo = null) : ICommand<DishDto>, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditDish, Subject: Details.Name.English);
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.PriceMenu)]
 public sealed record DeleteDishCommand(int Id) : ICommand<DishDto>, ITracked
 {
     public TrackedAction Describe(Result result) =>
@@ -44,13 +45,14 @@ internal sealed class AddDishHandler(IDishRepository dishes, ICourseRepository c
         }, cancellationToken);
 }
 
-internal sealed class EditDishHandler(IDishRepository dishes, ICourseRepository courses, IUnitOfWork unitOfWork, PhotoChange photo)
+internal sealed class EditDishHandler(IDishRepository dishes, ICourseRepository courses, IUnitOfWork unitOfWork, PhotoChange photo, ICurrentUser me)
     : IRequestHandler<EditDishCommand, Result<DishDto>>
 {
     public async Task<Result<DishDto>> Handle(EditDishCommand request, CancellationToken cancellationToken)
     {
         var dish = await dishes.FindAsync(request.Id, cancellationToken);
         if (dish is null) return DishErrors.NotFound;
+        if (request.Details.Price != dish.Price && !me.Can(Permission.PriceMenu)) return DishErrors.PriceLocked;
 
         return await photo.ApplyAsync<Result<DishDto>>(request.Photo, request.Details.Photo, dish.Photo, async link =>
         {

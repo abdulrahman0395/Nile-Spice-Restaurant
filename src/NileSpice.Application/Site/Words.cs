@@ -1,10 +1,12 @@
 using System.Text.RegularExpressions;
 using NileSpice.Application.Abstractions;
+using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Dashboard;
 using NileSpice.Application.Messaging;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Common;
+using NileSpice.Domain.Site;
 using NileSpice.Domain.Users;
 
 namespace NileSpice.Application.Site;
@@ -18,20 +20,20 @@ public sealed record EditableWord(Word Original, string? English, string? Arabic
     public bool IsChanged => English != Original.English || Arabic != Original.Arabic;
 }
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record ListWordsQuery(string? Search, bool OnlyChanged, int Page) : IQuery<PagedList<EditableWord>>;
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record GetWordQuery(WordArea Area, string Key) : IQuery<EditableWord>;
 
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record SaveWordsCommand(IReadOnlyList<WordEdit> Words) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditWords, Subject: Words.Count == 1 ? Words[0].English ?? Words[0].Arabic : null);
 }
 
 /// <summary>Puts back the text the site came with.</summary>
-[RequireSignIn(Roles.Admin)]
+[RequireSignIn(Permission.EditSite)]
 public sealed record ResetWordCommand(WordArea Area, string Key) : ICommand, ITracked
 {
     public TrackedAction Describe(Result result) => new(ActivityKind.EditWords, Subject: Area == WordArea.Page ? Key : null);
@@ -51,8 +53,11 @@ public static class WordErrors
 internal sealed record WordChange(WordKey Key, string? Text);
 
 /// <summary>Reads and checks texts, so nothing an admin types here can break a page.</summary>
-internal sealed partial class WordBook(IWordCatalog catalog, ISiteContent site)
+internal sealed partial class WordBook(IWordCatalog catalog, ISiteContent site, ICurrentUser me)
 {
+    /// <summary>The name and the other texts of the look are only for those who may change the look.</summary>
+    public bool MayEdit(Word word) => me.Can(Permission.EditLook) || !catalog.In(SitePart.Look).Contains(word);
+
     public EditableWord Open(Word word) => new(word, Now(word, Language.English, word.English), Now(word, Language.Arabic, word.Arabic));
 
     /// <summary>Every problem there is, or what has to change.</summary>
@@ -63,7 +68,7 @@ internal sealed partial class WordBook(IWordCatalog catalog, ISiteContent site)
         for (var i = 0; i < edits.Count; i++)
         {
             var edit = edits[i];
-            if (catalog.Find(edit.Area, edit.Key) is not { } word) return WordErrors.NotFound;
+            if (catalog.Find(edit.Area, edit.Key) is not { } word || !MayEdit(word)) return WordErrors.NotFound;
 
             Check(word, Language.English, word.English, edit.English, $"Words[{i}].English");
             Check(word, Language.Arabic, word.Arabic, edit.Arabic, $"Words[{i}].Arabic");
@@ -119,7 +124,7 @@ internal sealed class ListWordsHandler(IWordCatalog catalog, WordBook book) : IR
 {
     public Task<Result<PagedList<EditableWord>>> Handle(ListWordsQuery request, CancellationToken cancellationToken)
     {
-        var words = catalog.All.Select(book.Open);
+        var words = catalog.All.Where(book.MayEdit).Select(book.Open);
         if (request.OnlyChanged) words = words.Where(w => w.IsChanged);
         if (request.Search?.Trim() is { Length: > 0 } search)
         {
@@ -138,7 +143,7 @@ internal sealed class GetWordHandler(IWordCatalog catalog, WordBook book) : IReq
 {
     public Task<Result<EditableWord>> Handle(GetWordQuery request, CancellationToken cancellationToken)
     {
-        Result<EditableWord> result = catalog.Find(request.Area, request.Key) is { } word ? book.Open(word) : WordErrors.NotFound;
+        Result<EditableWord> result = catalog.Find(request.Area, request.Key) is { } word && book.MayEdit(word) ? book.Open(word) : WordErrors.NotFound;
         return Task.FromResult(result);
     }
 }
@@ -149,11 +154,11 @@ internal sealed class SaveWordsHandler(SiteEditor editor) : IRequestHandler<Save
         editor.SaveAsync(request.Words, content => content, cancellationToken);
 }
 
-internal sealed class ResetWordHandler(IWordCatalog catalog, ISiteContent site) : IRequestHandler<ResetWordCommand, Result>
+internal sealed class ResetWordHandler(IWordCatalog catalog, ISiteContent site, WordBook book) : IRequestHandler<ResetWordCommand, Result>
 {
     public async Task<Result> Handle(ResetWordCommand request, CancellationToken cancellationToken)
     {
-        if (catalog.Find(request.Area, request.Key) is not { } word) return Result.Failure(WordErrors.NotFound);
+        if (catalog.Find(request.Area, request.Key) is not { } word || !book.MayEdit(word)) return Result.Failure(WordErrors.NotFound);
 
         await site.ChangeAsync(content => WordBook.Forget(content, [word]), cancellationToken);
         return Result.Success();

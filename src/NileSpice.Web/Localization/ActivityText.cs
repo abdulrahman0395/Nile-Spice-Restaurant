@@ -62,8 +62,11 @@ public static class ActivityText
 
     public static string Role(this IStringLocalizer<UiText> text, string role) => role switch
     {
-        Roles.Admin => text["Admin"],
-        Roles.Employee => text["Employee"],
+        Roles.Owner => text["Owner"],
+        Roles.Manager => text["Manager"],
+        Roles.Host => text["Host"],
+        Roles.Chef => text["Chef"],
+        Roles.Waiter => text["Waiter"],
         Roles.Customer => text["Customer"],
         _ => role
     };

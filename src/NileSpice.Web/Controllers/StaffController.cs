@@ -4,13 +4,14 @@ using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Staff;
+using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 
 namespace NileSpice.Web.Controllers;
 
 [Route("staff")]
-[Authorize(Policy = Policies.Staff)]
+[Authorize(Policy = nameof(Permission.SeeStaffPages))]
 public sealed class StaffController(ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors, ISiteContent site)
     : AppController(sender, text, errors)
 {

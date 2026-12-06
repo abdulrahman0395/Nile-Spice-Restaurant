@@ -256,13 +256,13 @@ public class BookingTests
         Booking Booked() => Booking.Create("ABCDEFGH", 1, Seven, Nine, 2, null, [1], Seven.AddDays(-1)).Value;
 
         var booking = Booked();
-        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven, byAdmin: false)));
-        Assert.True(booking.Cancel(Seven.AddMinutes(-1), byAdmin: false).IsSuccess);
+        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven, byStaff: false)));
+        Assert.True(booking.Cancel(Seven.AddMinutes(-1), byStaff: false).IsSuccess);
         Assert.Equal(Seven.AddMinutes(-1), booking.CancelledAt);
-        Assert.Equal(["booking.cancel.already"], Codes(booking.Cancel(Seven.AddMinutes(-1), byAdmin: false)));
+        Assert.Equal(["booking.cancel.already"], Codes(booking.Cancel(Seven.AddMinutes(-1), byStaff: false)));
 
-        Assert.True(Booked().Cancel(Nine.AddMinutes(-1), byAdmin: true).IsSuccess);
-        Assert.Equal(["booking.cancel.too-late"], Codes(Booked().Cancel(Nine, byAdmin: true)));
+        Assert.True(Booked().Cancel(Nine.AddMinutes(-1), byStaff: true).IsSuccess);
+        Assert.Equal(["booking.cancel.too-late"], Codes(Booked().Cancel(Nine, byStaff: true)));
     }
 
     [Fact]
@@ -281,12 +281,12 @@ public class BookingTests
         Assert.Equal(Seven.AddMinutes(-60), booking.ArrivedAt);
 
         // Once the guests are in, nobody cancels the booking, not even an admin.
-        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven.AddMinutes(-30), byAdmin: false)));
-        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven, byAdmin: true)));
+        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven.AddMinutes(-30), byStaff: false)));
+        Assert.Equal(["booking.cancel.too-late"], Codes(booking.Cancel(Seven, byStaff: true)));
         Assert.Null(booking.CancelledAt);
 
         var cancelled = Booked();
-        Assert.True(cancelled.Cancel(Seven.AddHours(-2), byAdmin: false).IsSuccess);
+        Assert.True(cancelled.Cancel(Seven.AddHours(-2), byStaff: false).IsSuccess);
         Assert.Equal(["booking.arrive.cancelled"], Codes(cancelled.MarkArrived(Seven)));
         Assert.Null(cancelled.ArrivedAt);
     }
@@ -295,7 +295,7 @@ public class BookingTests
     public void The_pages_offer_a_button_exactly_when_the_booking_allows_it()
     {
         DateTimeOffset[] moments = [Seven.AddMinutes(-61), Seven.AddMinutes(-60), Seven.AddMinutes(-1), Seven, Nine.AddMinutes(-1), Nine];
-        Func<Booking, Result>[] states = [_ => Result.Success(), b => b.MarkArrived(Seven.AddMinutes(-30)), b => b.Cancel(Seven.AddHours(-2), byAdmin: false)];
+        Func<Booking, Result>[] states = [_ => Result.Success(), b => b.MarkArrived(Seven.AddMinutes(-30)), b => b.Cancel(Seven.AddHours(-2), byStaff: false)];
 
         foreach (var state in states)
         {
@@ -311,8 +311,8 @@ public class BookingTests
             foreach (var now in moments)
             {
                 Assert.Equal(Booked().MarkArrived(now).IsSuccess, shown.CanMarkArrived(now));
-                Assert.Equal(Booked().Cancel(now, byAdmin: false).IsSuccess, shown.CanCancel(now, byAdmin: false));
-                Assert.Equal(Booked().Cancel(now, byAdmin: true).IsSuccess, shown.CanCancel(now, byAdmin: true));
+                Assert.Equal(Booked().Cancel(now, byStaff: false).IsSuccess, shown.CanCancel(now, byStaff: false));
+                Assert.Equal(Booked().Cancel(now, byStaff: true).IsSuccess, shown.CanCancel(now, byStaff: true));
             }
         }
     }

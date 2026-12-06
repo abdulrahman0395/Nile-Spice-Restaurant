@@ -1,12 +1,12 @@
 # Nile & Spice
 
-A website for an Egyptian restaurant, in English and Egyptian Arabic. Guests read the menu, and customers rate the dishes and the restaurant, and can add a comment. Employees see the team. Admins edit the whole site, the menu and the accounts without code, and see who signs in.
+A website for an Egyptian restaurant, in English and Egyptian Arabic. Guests read the menu, and customers rate the dishes and the restaurant, and can add a comment. The staff each have a role, from owner to waiter, and see only what their work needs. The owner and managers edit the whole site, the menu and the accounts without code, and see who signs in.
 
 Built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server.
 
-## See the admin side
+## See the staff side
 
-The admin and employee logins are private. If you'd like to see those pages, [message me on LinkedIn](https://www.linkedin.com/in/abdulrahman203/) and I'll show you.
+The staff logins are private. If you'd like to see those pages, [message me on LinkedIn](https://www.linkedin.com/in/abdulrahman203/) and I'll show you.
 
 | The dashboard | The charts |
 | --- | --- |
@@ -14,7 +14,7 @@ The admin and employee logins are private. If you'd like to see those pages, [me
 
 | Editing the site | Changing the colors |
 | --- | --- |
-| ![The list of parts of the site an admin can edit](docs/screenshots/edit-site.png) | ![The form where an admin changes the site's colors](docs/screenshots/edit-look.png) |
+| ![The list of parts of the site the owner and managers can edit](docs/screenshots/edit-site.png) | ![The form where the owner changes the site's colors](docs/screenshots/edit-look.png) |
 
 The people in these pictures are made up.
 
@@ -24,14 +24,19 @@ The people in these pictures are made up.
 | --- | --- |
 | Visitor | Read the home page and menu, open a dish to see a bigger photo, read what customers said, search and sort dishes, see which tables are free, switch language, create an account |
 | Customer | Everything above, plus a profile with a photo and mobile number, book a table or family room, download its ticket and cancel it, and give each dish and the restaurant 1 to 5 stars, with a comment if they like |
-| Employee | Their own profile, the staff home page, the team, each day's bookings, and letting guests in at the door |
-| Admin | Edit the site itself (see below). Add, edit and delete dishes. Add, rename, reorder and delete courses (only empty ones). Lay out the tables and family rooms. See and cancel bookings. Add, edit, lock, delete and change the role of any other account. Open the dashboard. Admins and employees can't add, change or remove a rating or a comment |
+| Waiter | Their own profile, the staff home page, the team, each day's bookings without the guests' mobile numbers, and letting guests in at the door |
+| Chef | Their own profile, the staff home page, the team, and the menu: add and edit dishes and their photos, and add, rename, reorder and delete courses (only empty ones). A chef sets the price of a new dish, but only the owner or a manager changes it later or deletes a dish |
+| Host | What a waiter does, plus the guests' mobile numbers and cancelling any booking |
+| Manager | What a host and a chef do, plus prices and deleting dishes, the tables and family rooms, the site's texts, hours, story and contact details (see below), and the dashboard. They see every account, lock customers and the crew (hosts, chefs and waiters), move people between crew roles, and add, edit and remove the crew on the team page |
+| Owner | Everything. Only the owner changes the restaurant's name, logo, colors and letters, adds, edits and deletes any account, makes or removes owners and managers, and sees the activity history |
+
+Each person has one role. Nobody on the staff can add, change or remove a rating or a comment.
 
 People sign in with their email or mobile number and a password, or with Google. Forgotten passwords are reset by email. Once signed in, pressing their name in the top bar opens their profile, their bookings (customers only) and Sign out.
 
 ### Editing the site
 
-Sign in as an admin and open Edit site in the top bar (`/site`), or press "Edit this part" on the home page. Changes show to guests as soon as they are saved.
+Sign in as the owner or a manager and open Edit site in the top bar (`/site`), or press "Edit this part" on the home page. Changes show to guests as soon as they are saved. The name, logo, colors and letters, and their words, are only for the owner.
 
 | Page | What can change |
 | --- | --- |
@@ -51,7 +56,7 @@ The photos the site came with may only be used if their makers are named. Keep t
 
 ### Tables and rooms
 
-Edit site has a Tables and rooms page (`/site/tables`) with a drawing of the restaurant. It starts with twelve tables (five for 2 by the windows, four for 3 and three for 5) and two family rooms (for 8 and 12). Admins can:
+Edit site has a Tables and rooms page (`/site/tables`) with a drawing of the restaurant. It starts with twelve tables (five for 2 by the windows, four for 3 and three for 5) and two family rooms (for 8 and 12). The owner and managers can:
 
 - drag a table or room to move it, or move it with the arrow keys or the arrow buttons. It stops at the walls;
 - press one to change its number or seats. Tables have 2 to 10 seats and family rooms 4 to 20. Two tables can't share a number, but a table and a room can;
@@ -68,32 +73,32 @@ Anyone can open the floor at `/book`, and customers book there in three steps: h
 - A group gets the smallest free table or room that seats them. Bigger ones are kept for bigger groups until the smaller ones are taken. When no single table or room is free, the group picks tables to push together, no more than it needs.
 - A booked place shows when it is free again for the same stay. Pressing it moves the time there.
 - A booking is for 1 to 20 people. A customer can have 3 bookings coming up, and two of theirs can't overlap. Two people pressing at the same moment can't get the same table.
-- Customers find their bookings under their name in the top bar, and can cancel one until it starts. Admins can cancel until it ends, for guests who call to say they can't come. Employees can look but not cancel.
-- Staff see each day's bookings at `/bookings`, with the name and mobile number of who booked. A day's list runs from 6 AM to 6 AM, so a booking at 1 AM after Friday is on Friday's list. The staff home page counts today's.
+- Customers find their bookings under their name in the top bar, and can cancel one until it starts. The owner, managers and hosts can cancel until it ends, for guests who call to say they can't come. Waiters can look but not cancel.
+- Everyone on the staff but the chefs sees each day's bookings at `/bookings`, with the name of who booked. The owner, managers and hosts also see their mobile number. A day's list runs from 6 AM to 6 AM, so a booking at 1 AM after Friday is on Friday's list. The staff home page counts today's.
 - Every booking has an 8-character booking number and a square code to scan (a QR code). The customer can download a one-page PDF ticket with both, in the site's colors and letters and in the language they use the site in.
 - At the door, the staff scan the code with a phone. It opens the booking, where they press Mark arrived. They can do that from an hour before the booking starts until it ends, also from the day's list. Once the guests are in, nobody can cancel the booking.
 
 ### Accounts
 
-An admin can't lock, delete or change the role of their own account, so one admin always stays. Their own password changes only from their profile, where the current one is needed. Changing their own email needs the current password too. Locking, deleting or changing a role ends the person's open sessions at once. Only an admin can end a lock an admin made. A new password does not.
+Nobody can lock, delete or change the role of their own account, and only an owner makes or removes owners, so one owner always stays. Their own password changes only from their profile, where the current one is needed. Changing their own email needs the current password too. Locking, deleting or changing a role ends the person's open sessions at once. Only someone who may lock the account can open it again. A new password does not.
 
 ### Ratings and comments
 
 Only customers rate. Each one can rate each dish once and the restaurant once, and can edit or remove their own rating at any time. A rating is 1 to 5 stars and, if they like, a comment of up to 500 characters. Both are saved together.
 
-The site gives admins and employees no way to add, change or hide what customers said, good or bad. Deleting a dish deletes its ratings, and that is the only way. When an account is deleted, its ratings stay and show as "A former customer". Readers see the first name only.
+The site gives the staff no way to add, change or hide what customers said, good or bad. Deleting a dish deletes its ratings, and that is the only way. When an account is deleted, its ratings stay and show as "A former customer". Readers see the first name only.
 
 The newest comments about the restaurant are on the home page, and all of them are at `/reviews`. The ones about a dish are in its card on the menu and at `/menu/{id}/reviews`.
 
 ### Photos
 
-Dishes, employees and customers can have a photo from a phone or computer: JPG, PNG or WebP, up to 10 MB. People change their own photo by pressing it on their profile, and admins change a dish photo by pressing it on the dish page. A dish without a photo shows a star. Only admins can use a link instead. The site makes a smaller WebP copy and keeps only that copy, so hidden details such as where the photo was taken are gone. A photo is deleted when nothing uses it any more.
+Dishes, the staff and customers can have a photo from a phone or computer: JPG, PNG or WebP, up to 10 MB. People change their own photo by pressing it on their profile, and those who edit the menu change a dish photo by pressing it on the dish page. A dish without a photo shows a star. For their own photo, only the owner and managers can use a link instead. The site makes a smaller WebP copy and keeps only that copy, so hidden details such as where the photo was taken are gone. A photo is deleted when nothing uses it any more.
 
 Photos are kept in `src/NileSpice.Web/App_Data/photos`, not in the database. Back up both. To move the folder, set `Photos:Folder`.
 
 ### Mobile numbers
 
-They are optional. People can sign in with theirs instead of their email, so no two accounts can have the same number. Egyptian mobile numbers can be typed in any common way. Numbers from other countries start with + and the country code. All are saved in one form, such as `+201012345678`. Only the person and admins see a number. The site doesn't check who owns it, and never writes it to the logs or the activity history.
+They are optional. People can sign in with theirs instead of their email, so no two accounts can have the same number. Egyptian mobile numbers can be typed in any common way. Numbers from other countries start with + and the country code. All are saved in one form, such as `+201012345678`. Only the person, the owner and managers see a number, and hosts see it on bookings. The site doesn't check who owns it, and never writes it to the logs or the activity history.
 
 ## Run it on your computer
 
@@ -105,14 +110,14 @@ dotnet run --project src/NileSpice.Web --launch-profile http
 
 Open http://localhost:5154. The first run creates the database and fills it with sample dishes, a sample team and a customer. Sign in as the customer with `customer@nilespice.test` and the password `Guest123!`.
 
-Your copy has no admin until you make one. Pick your own email and password, then restart the site:
+Your copy has no owner until you make one. Pick your own email and password, then restart the site:
 
 ```sh
 dotnet user-secrets set "FirstAdmin:Email" "your email" --project src/NileSpice.Web
 dotnet user-secrets set "FirstAdmin:Password" "your password" --project src/NileSpice.Web
 ```
 
-They stay on your computer and are never part of the code. Once there is an admin, these settings do nothing, so you can remove the password. To see the employee pages, open Dashboard, then Users, and give one of the sample employees a new password.
+They stay on your computer and are never part of the code. Once there is an owner, these settings do nothing, so you can remove the password. To see what the other roles see, open Dashboard, then Users, and give one of the sample staff a new password: Mariam is a manager, Salma a host, Youssef a chef and Omar a waiter.
 
 In Visual Studio, open `NileSpice.sln` and press F5.
 
@@ -143,7 +148,7 @@ A new Google account always uses the email Google confirmed. Nobody can type a d
 
 ## Dashboard and logs
 
-Sign in as an admin and open Dashboard in the top bar (`/dashboard`).
+Sign in as the owner or a manager and open Dashboard in the top bar (`/dashboard`). Only the owner sees the Activity page and each person's history.
 
 | Page | What it shows |
 | --- | --- |
@@ -175,7 +180,7 @@ Set these as environment variables on the server. Write `__` instead of `:` (for
 | `Site:PublicUrl` | The site's address, used in emails and in the code on booking tickets. The site won't start without it. |
 | `AllowedHosts` | The site's domain name |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Set to `true` if the site sits behind a proxy such as nginx. Google sign-in needs it there. The proxy also has to pass the site's domain name on. |
-| `FirstAdmin:Email`, `FirstAdmin:Password` | Creates the first admin if there isn't one. Remove the password after the first start. |
+| `FirstAdmin:Email`, `FirstAdmin:Password` | Creates the first owner if there isn't one. Remove the password after the first start. |
 | `Email:Host`, `Port`, `User`, `Password`, `FromAddress` | The mail server for password reset emails. The sender's name is the restaurant's name. |
 | `Photos:Folder` | Where uploaded photos are kept. Choose a folder that stays when you put a new version online. The site needs to be able to write there. |
 | `Logs:Folder`, `Logs:KeepDays`, `Activity:KeepDays` | Where the log files go, and how many days logs and activity are kept. All have defaults. |
@@ -194,7 +199,7 @@ Booking tickets are made with [QuestPDF](https://www.questpdf.com/license/). It 
 
 ### Moving from the old version
 
-Back up the database first. The update keeps all dishes and users. Old dish ratings are removed, because an admin typed them in. Ratings from customers are kept. Dishes that are not samples start as main dishes, and an admin can move them.
+Back up the database first. The update keeps all dishes and users. Old dish ratings are removed, because an admin typed them in. Ratings from customers are kept. Dishes that are not samples start as main dishes, and the staff who edit the menu can move them. Admins become owners and employees become waiters.
 
 The old site stored passwords as plain text. The first start after the update turns them into secure hashes, so start the site right after updating. Everyone keeps their password.
 
@@ -223,7 +228,7 @@ The project follows clean architecture. Each part may only use the parts above i
 | Chain of responsibility | `Application/Messaging` | Every request is logged, checked for permission, checked for mistakes, then added to the activity history |
 | Repository, Unit of work | `DishRepository`, `CourseRepository`, `RatingRepository`, `BookingRepository`, `AppDbContext` | Rules don't depend on the database |
 | Adapter | `UserAccounts`, `ExternalLogins`, `PhotoStore` | The rest of the app never touches Identity or photo files directly |
-| Decorator | `EditableLocalizer` | Texts an admin changed go on top of the ones the site came with |
+| Decorator | `EditableLocalizer` | Texts the staff changed go on top of the ones the site came with |
 | Strategy | `TextFormat`, `IEmailSender` | Swap how text is written or email is sent |
 | Factory | `Dish.Create`, `Course.Create`, `TextFormatFactory` | An invalid dish or course can't exist; the right language is picked in one place |
 | Value object | `LocalizedText` | English and Arabic text always travel together |
@@ -232,7 +237,7 @@ The project follows clean architecture. Each part may only use the parts above i
 
 ### Changing text
 
-Admins change any text on the site itself. Their changes are kept in the database (tables `SiteParts` and `SiteWords`), and the texts below are what the site comes with.
+The owner and managers change any text on the site itself. Their changes are kept in the database (tables `SiteParts` and `SiteWords`), and the texts below are what the site comes with.
 
 English text is written in the pages as `@L["Our menu"]`. The Arabic is in `src/NileSpice.Web/Localization/UiText.ar.resx`. It is written in Egyptian dialect. A test fails if a text has no Arabic, or uses common formal words.
 

@@ -41,13 +41,12 @@ public class AddEmployeeForm : EmployeeForm
     [Compare(nameof(Password), ErrorMessage = "The passwords don't match")]
     [DataType(DataType.Password)]
     public string ConfirmPassword { get; set; } = "";
+
+    public string Role { get; set; } = Roles.Waiter;
 }
 
-/// <summary>The same as adding an employee, for any role.</summary>
-public sealed class AddPersonForm : AddEmployeeForm
-{
-    public string Role { get; set; } = Roles.Employee;
-}
+/// <summary>The same as adding someone to the team, for any role, customers included.</summary>
+public sealed class AddPersonForm : AddEmployeeForm;
 
 public sealed class EditPersonForm : PersonForm
 {
@@ -58,7 +57,7 @@ public sealed class EditPersonForm : PersonForm
     [DataType(DataType.Password)]
     public string? NewPassword { get; set; }
 
-    /// <summary>For admins who change their own email.</summary>
+    /// <summary>For owners who change their own email.</summary>
     [DataType(DataType.Password)]
     public string? CurrentPassword { get; set; }
 

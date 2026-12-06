@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NileSpice.Application.Abstractions;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Common;
+using NileSpice.Domain.Users;
 using NileSpice.Infrastructure.Identity;
 using NileSpice.Infrastructure.Persistence;
 
@@ -16,11 +17,14 @@ namespace NileSpice.IntegrationTests;
 /// <summary>The whole site on a throwaway database. Only Google and the mail server are stand-ins.</summary>
 public class Site : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    public const string Admin = "admin@nilespice.test";
-    public const string Employee = "mariam@nilespice.test";
+    public const string Owner = "admin@nilespice.test";
+    public const string Manager = "mariam@nilespice.test";
+    public const string Chef = "youssef@nilespice.test";
+    public const string Host = "salma@nilespice.test";
+    public const string Waiter = "omar@nilespice.test";
     public const string Customer = "customer@nilespice.test";
-    public const string AdminPassword = "admin of the tests";
-    public const string EmployeePassword = "employee of the tests";
+    public const string OwnerPassword = "owner of the tests";
+    public const string StaffPassword = "staff of the tests";
     public const string CustomerPassword = "Guest123!";
 
     private readonly string _connection =
@@ -58,8 +62,8 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
         if (WithAdmin)
         {
             builder.UseSetting("FirstAdmin:FullName", "Demo Admin");
-            builder.UseSetting("FirstAdmin:Email", Admin);
-            builder.UseSetting("FirstAdmin:Password", AdminPassword);
+            builder.UseSetting("FirstAdmin:Email", Owner);
+            builder.UseSetting("FirstAdmin:Password", OwnerPassword);
         }
 
         if (WithProviderKeys)
@@ -88,23 +92,30 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
         return browser;
     }
 
-    public Task<Browser> OpenAsAdmin() => OpenAs(Admin, AdminPassword);
+    public Task<Browser> OpenAsOwner() => OpenAs(Owner, OwnerPassword);
 
-    /// <summary>The sample employees have passwords nobody knows, so this one gets a new one first.</summary>
-    public async Task<Browser> OpenAsEmployee()
+    /// <summary>Sees the day's bookings and lets guests in, nothing more. What employees used to be.</summary>
+    public Task<Browser> OpenAsWaiter() => OpenAsStaff(Roles.Waiter);
+
+    /// <summary>The sample staff have passwords nobody knows, so the one with this role gets a new one first.</summary>
+    public async Task<Browser> OpenAsStaff(string role)
     {
+        if (role == Roles.Owner) return await OpenAsOwner();
+
+        var email = role switch { Roles.Manager => Manager, Roles.Chef => Chef, Roles.Host => Host, _ => Waiter };
         await using (var scope = Services.CreateAsyncScope())
         {
             var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var employee = (await users.FindByEmailAsync(Employee))!;
-            if (!await users.CheckPasswordAsync(employee, EmployeePassword))
+            var member = (await users.FindByEmailAsync(email))!;
+            Assert.Equal([role], await users.GetRolesAsync(member));
+            if (!await users.CheckPasswordAsync(member, StaffPassword))
             {
-                await users.RemovePasswordAsync(employee);
-                Assert.True((await users.AddPasswordAsync(employee, EmployeePassword)).Succeeded);
+                await users.RemovePasswordAsync(member);
+                Assert.True((await users.AddPasswordAsync(member, StaffPassword)).Succeeded);
             }
         }
 
-        return await OpenAs(Employee, EmployeePassword);
+        return await OpenAs(email, StaffPassword);
     }
 
     public Task<Browser> OpenAsTeamMember(string email, string password) => OpenAs(email, password);

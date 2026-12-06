@@ -3,7 +3,10 @@
 @{
     var person = Model.Person;
     ViewData["Title"] = person.User.FullName;
-    var pager = new PagerModel(Model.History.Page, Model.History.PageCount, $"/dashboard/users/{person.User.Id}", []);
+    var mine = Me.Role ?? "";
+    var canEdit = User.Can(Permission.EditPeople);
+    var canLock = Access.CanLock(mine, person.Role);
+    var roles = Roles.All.Where(role => role == person.Role || Access.CanMove(mine, person.Role, role)).ToList();
 }
 <div class="wrap page">
     <a class="link back" href="/dashboard/users">@L["Back to users"]</a>
@@ -25,57 +28,76 @@
         <h2 id="manage-title">@L["Manage this account"]</h2>
         @if (person.User.Id == Me.Id)
         {
-            <p class="muted">@L["This is your own account. Only another admin can change its role, lock it or delete it."]</p>
-            <div class="form__actions">
-                <a class="btn btn--quiet" href="/dashboard/users/@person.User.Id/edit">@L["Edit details"]</a>
-            </div>
+            <p class="muted">@L["This is your own account. Only another owner can change its role, lock it or delete it."]</p>
+            if (canEdit)
+            {
+                <div class="form__actions">
+                    <a class="btn btn--quiet" href="/dashboard/users/@person.User.Id/edit">@L["Edit details"]</a>
+                </div>
+            }
+        }
+        else if (!canEdit && !canLock && roles.Count < 2)
+        {
+            <p class="muted">@L["Only an owner can change this account."]</p>
         }
         else
         {
-            <form class="role-form" action="/dashboard/users/@person.User.Id/role" method="post" asp-antiforgery="true">
-                <div class="field">
-                    <label for="role">@L["Role"]</label>
-                    <select id="role" name="role">
-                        @foreach (var role in Roles.All)
-                        {
-                            <option value="@role" selected="@(role == person.Role)">@L.Role(role)</option>
-                        }
-                    </select>
-                </div>
-                <button class="btn btn--quiet" type="submit">@L["Change the role"]</button>
-                <p class="field__hint">@L["Admins can change everything. Employees see the team. Customers rate dishes."]</p>
-            </form>
+            if (roles.Count > 1)
+            {
+                <form class="role-form" action="/dashboard/users/@person.User.Id/role" method="post" asp-antiforgery="true">
+                    <div class="field">
+                        <label for="role">@L["Role"]</label>
+                        <select id="role" name="role">
+                            @foreach (var role in roles)
+                            {
+                                <option value="@role" selected="@(role == person.Role)">@L.Role(role)</option>
+                            }
+                        </select>
+                    </div>
+                    <button class="btn btn--quiet" type="submit">@L["Change the role"]</button>
+                    <p class="field__hint">@L["Owners can change everything. Managers run the day, hosts handle bookings, chefs keep the menu and waiters let guests in. Customers book and rate dishes."]</p>
+                </form>
+            }
             <div class="form__actions">
-                <a class="btn btn--quiet" href="/dashboard/users/@person.User.Id/edit">@L["Edit details"]</a>
-                @if (person.IsLocked)
+                @if (canEdit)
+                {
+                    <a class="btn btn--quiet" href="/dashboard/users/@person.User.Id/edit">@L["Edit details"]</a>
+                }
+                @if (canLock && person.IsLocked)
                 {
                     <form action="/dashboard/users/@person.User.Id/unlock" method="post" asp-antiforgery="true">
                         <button class="btn btn--quiet" type="submit">@L["Let them sign in again"]</button>
                     </form>
                 }
-                else
+                else if (canLock)
                 {
                     <form action="/dashboard/users/@person.User.Id/lock" method="post" asp-antiforgery="true" data-confirm="@L["Lock this account?"]" data-confirm-text="@L["They are signed out and can't sign in until you let them."]" data-confirm-button="@L["Lock it"]">
                         <button class="btn btn--quiet-danger" type="submit">@L["Lock the account"]</button>
                     </form>
                 }
-                <form action="/dashboard/users/@person.User.Id/delete" method="post" asp-antiforgery="true" data-confirm="@L["Delete {0}?", person.User.FullName]" data-confirm-text="@L["Their account and photo will be gone. Their ratings stay, without their name. You can't undo this."]">
-                    <button class="btn btn--quiet-danger" type="submit">@L["Delete the account"]</button>
-                </form>
+                @if (canEdit)
+                {
+                    <form action="/dashboard/users/@person.User.Id/delete" method="post" asp-antiforgery="true" data-confirm="@L["Delete {0}?", person.User.FullName]" data-confirm-text="@L["Their account and photo will be gone. Their ratings stay, without their name. You can't undo this."]">
+                        <button class="btn btn--quiet-danger" type="submit">@L["Delete the account"]</button>
+                    </form>
+                }
             </div>
         }
     </section>
 
-    <section class="dashboard-part" aria-labelledby="history-title">
-        <h2 id="history-title">@L["History"]</h2>
-        @if (Model.History.Items.Count == 0)
-        {
-            <p class="empty">@L["No activity yet."]</p>
-        }
-        else
-        {
-            <partial name="_ActivityTable" model="Model.History.Items" />
-            <partial name="_Pager" model="pager" />
-        }
-    </section>
+    @if (Model.History is { } history)
+    {
+        <section class="dashboard-part" aria-labelledby="history-title">
+            <h2 id="history-title">@L["History"]</h2>
+            @if (history.Items.Count == 0)
+            {
+                <p class="empty">@L["No activity yet."]</p>
+            }
+            else
+            {
+                <partial name="_ActivityTable" model="history.Items" />
+                <partial name="_Pager" model="@(new PagerModel(history.Page, history.PageCount, $"/dashboard/users/{person.User.Id}", []))" />
+            }
+        </section>
+    }
 </div>

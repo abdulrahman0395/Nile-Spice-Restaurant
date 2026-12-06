@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = L["Edit dish"].Value;
     ViewData["Submit"] = L["Save changes"].Value;
+    ViewData["PriceLocked"] = !User.Can(Permission.PriceMenu);
 }
 <div class="wrap page">
     <a class="link back" href="/menu">@L["Back to menu"]</a>
