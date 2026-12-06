@@ -19,7 +19,7 @@
         <div class="field">
             <label asp-for="Photo" class="sr-only">@L["Photo link"]</label>
             <input asp-for="Photo" dir="ltr" data-preview-source>
-            <span class="field__hint">@L["A web address, or a path on this site such as"] <bdi dir="ltr">/img/dishes/koshari.jpg</bdi></span>
+            <span class="field__hint">@(User.Can(Permission.EditSite) ? L["A web address, or a path on this site such as"] : L["A path on this site, such as"]) <bdi dir="ltr">/img/dishes/koshari.jpg</bdi></span>
         </div>
     </details>
     <span asp-validation-for="Photo" class="field__error"></span>

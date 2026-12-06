@@ -92,7 +92,7 @@ The newest comments about the restaurant are on the home page, and all of them a
 
 ### Photos
 
-Dishes, the staff and customers can have a photo from a phone or computer: JPG, PNG or WebP, up to 10 MB. People change their own photo by pressing it on their profile, and those who edit the menu change a dish photo by pressing it on the dish page. A dish without a photo shows a star. For their own photo, only the owner and managers can use a link instead. The site makes a smaller WebP copy and keeps only that copy, so hidden details such as where the photo was taken are gone. A photo is deleted when nothing uses it any more.
+Dishes, the staff and customers can have a photo from a phone or computer: JPG, PNG or WebP, up to 10 MB. People change their own photo by pressing it on their profile, and those who edit the menu change a dish photo by pressing it on the dish page. A dish without a photo shows a star. Only the owner and managers can use a link to a photo on another site instead, for a dish or for themselves. The site makes a smaller WebP copy and keeps only that copy, so hidden details such as where the photo was taken are gone. A photo is deleted when nothing uses it any more.
 
 Photos are kept in `src/NileSpice.Web/App_Data/photos`, not in the database. Back up both. To move the folder, set `Photos:Folder`.
 

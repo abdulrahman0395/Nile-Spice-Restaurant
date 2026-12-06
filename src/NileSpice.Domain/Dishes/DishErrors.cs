@@ -12,5 +12,6 @@ public static class DishErrors
     public static readonly Error PriceLocked = new("dish.price.locked", "Price");
     public static readonly Error CourseInvalid = new("dish.course.invalid", "CourseId");
     public static readonly Error PhotoInvalid = new("photo.invalid", "Photo");
+    public static readonly Error PhotoElsewhere = new("dish.photo.elsewhere", "Photo");
     public static readonly Error NotFound = Error.NotFound("dish.not-found");
 }

@@ -158,6 +158,17 @@ public class RoleTests(Site site) : IClassFixture<Site>
         Assert.Equal(["Only the owner or a manager can change the price"], raised.Errors);
         Assert.Equal(("Chef's koshari", dish.Price), await site.Db(db => db.Dishes.Where(d => d.Id == dish.Id).Select(d => ValueTuple.Create(d.Name.English, d.Price)).SingleAsync()));
 
+        // A photo from another site is the owner's or a manager's to pick. One already there stays when the chef saves.
+        var outside = await EditDish(chef, dish.Id, "Chef's koshari", dish.Price, "https://example.com/koshari.jpg");
+        Assert.Equal(["Only the owner or a manager can use a photo from another site. Upload it instead."], outside.Errors);
+        Assert.Equal("/img/a.jpg", await site.Db(db => db.Dishes.Where(d => d.Id == dish.Id).Select(d => d.Photo).SingleAsync()));
+        Assert.Equal("/menu", (await EditDish(await site.OpenAsStaff(Roles.Manager), dish.Id, "Chef's koshari", dish.Price, "https://example.com/koshari.jpg")).Location);
+        Assert.Equal("/menu", (await EditDish(chef, dish.Id, "Koshari again", dish.Price, "https://example.com/koshari.jpg")).Location);
+        Assert.Equal("https://example.com/koshari.jpg", await site.Db(db => db.Dishes.Where(d => d.Id == dish.Id).Select(d => d.Photo).SingleAsync()));
+        Assert.Equal(["Only the owner or a manager can use a photo from another site. Upload it instead."],
+            (await chef.Send("/menu/add", ("NameEn", "Outside dish"), ("IngredientsEn", "x"), ("Price", "75"), ("CourseId", "2"), ("Photo", "https://example.com/x.jpg"))).Errors);
+        Assert.Contains("A path on this site, such as", (await chef.Get($"/menu/{dish.Id}/edit")).Text);
+
         // Deleting takes the ratings too, so it's not theirs either.
         Assert.Empty((await chef.Get("/menu")).Html.QuerySelectorAll("form[action$='/delete']"));
         Assert.StartsWith("/account/denied", (await chef.Send("/menu", $"/menu/{dish.Id}/delete")).Location);
@@ -179,8 +190,8 @@ public class RoleTests(Site site) : IClassFixture<Site>
 
     private static Task<Page> Role(Browser browser, int id, string role) => browser.Send("/staff", $"/dashboard/users/{id}/role", ("role", role));
 
-    private static Task<Page> EditDish(Browser browser, int id, string name, int price) => browser.Send($"/menu/{id}/edit",
-        ("NameEn", name), ("IngredientsEn", "x"), ("Price", price.ToString()), ("CourseId", "2"), ("Photo", "/img/a.jpg"));
+    private static Task<Page> EditDish(Browser browser, int id, string name, int price, string photo = "/img/a.jpg") => browser.Send($"/menu/{id}/edit",
+        ("NameEn", name), ("IngredientsEn", "x"), ("Price", price.ToString()), ("CourseId", "2"), ("Photo", photo));
 
     private static Task<Page> AddToTeam(Browser browser, string email, string role, string name) => browser.Send("/team/add",
         ("FullName", name), ("Email", email), ("BirthDate", "1995-02-03"), ("Password", Password), ("ConfirmPassword", Password), ("Role", role));

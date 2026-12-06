@@ -11,7 +11,10 @@ public static class PhotoLink
         if (link.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase)) return true;
         if (link.StartsWith('/')) return !link.StartsWith("//") && !link.StartsWith("/\\");
 
-        return Uri.TryCreate(link, UriKind.Absolute, out var uri)
-            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        return IsElsewhere(link);
     }
+
+    /// <summary>Whether the photo is on another site, so every visitor's browser asks that site for it.</summary>
+    public static bool IsElsewhere(string? link) =>
+        Uri.TryCreate(link?.Trim(), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 }

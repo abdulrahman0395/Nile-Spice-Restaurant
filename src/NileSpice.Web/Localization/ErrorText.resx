@@ -11,6 +11,7 @@
   <data name="dish.ingredients.too-long" xml:space="preserve"><value>The ingredients are too long</value></data>
   <data name="dish.price.range" xml:space="preserve"><value>This price is out of range</value></data>
   <data name="dish.price.locked" xml:space="preserve"><value>Only the owner or a manager can change the price</value></data>
+  <data name="dish.photo.elsewhere" xml:space="preserve"><value>Only the owner or a manager can use a photo from another site. Upload it instead.</value></data>
   <data name="dish.course.invalid" xml:space="preserve"><value>Choose a course</value></data>
   <data name="course.name.required" xml:space="preserve"><value>Enter the course name in English</value></data>
   <data name="course.name.too-long" xml:space="preserve"><value>The course name is too long</value></data>

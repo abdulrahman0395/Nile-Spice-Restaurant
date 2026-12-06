@@ -29,11 +29,14 @@ public sealed record DeleteDishCommand(int Id) : ICommand<DishDto>, ITracked
         new(ActivityKind.DeleteDish, Subject: result is Result<DishDto> { IsSuccess: true } deleted ? deleted.Value.Name.English : null);
 }
 
-internal sealed class AddDishHandler(IDishRepository dishes, ICourseRepository courses, IUnitOfWork unitOfWork, PhotoChange photo)
+internal sealed class AddDishHandler(IDishRepository dishes, ICourseRepository courses, IUnitOfWork unitOfWork, PhotoChange photo, ICurrentUser me)
     : IRequestHandler<AddDishCommand, Result<DishDto>>
 {
-    public Task<Result<DishDto>> Handle(AddDishCommand request, CancellationToken cancellationToken) =>
-        photo.ApplyAsync<Result<DishDto>>(request.Photo, request.Details.Photo, oldLink: null, async link =>
+    public async Task<Result<DishDto>> Handle(AddDishCommand request, CancellationToken cancellationToken)
+    {
+        if (!me.MayShow(request.Photo, request.Details.Photo, current: null)) return DishErrors.PhotoElsewhere;
+
+        return await photo.ApplyAsync<Result<DishDto>>(request.Photo, request.Details.Photo, oldLink: null, async link =>
         {
             var created = Dish.Create(request.Details with { Photo = link ?? "" });
             if (created.IsFailure) return Result<DishDto>.Failure(created.Errors);
@@ -43,6 +46,7 @@ internal sealed class AddDishHandler(IDishRepository dishes, ICourseRepository c
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return DishDto.From(created.Value);
         }, cancellationToken);
+    }
 }
 
 internal sealed class EditDishHandler(IDishRepository dishes, ICourseRepository courses, IUnitOfWork unitOfWork, PhotoChange photo, ICurrentUser me)
@@ -53,6 +57,7 @@ internal sealed class EditDishHandler(IDishRepository dishes, ICourseRepository 
         var dish = await dishes.FindAsync(request.Id, cancellationToken);
         if (dish is null) return DishErrors.NotFound;
         if (request.Details.Price != dish.Price && !me.Can(Permission.PriceMenu)) return DishErrors.PriceLocked;
+        if (!me.MayShow(request.Photo, request.Details.Photo, dish.Photo)) return DishErrors.PhotoElsewhere;
 
         return await photo.ApplyAsync<Result<DishDto>>(request.Photo, request.Details.Photo, dish.Photo, async link =>
         {
@@ -65,6 +70,16 @@ internal sealed class EditDishHandler(IDishRepository dishes, ICourseRepository 
             return DishDto.From(dish);
         }, cancellationToken);
     }
+}
+
+internal static class DishPhotoRule
+{
+    /// <summary>
+    /// A photo on another site is fetched from there by every guest's browser, so only those who edit the site may pick one,
+    /// as with their own photo. Uploads, paths on this site and the photo the dish already has are fine for anyone.
+    /// </summary>
+    public static bool MayShow(this ICurrentUser me, PhotoUpload? upload, string? link, string? current) =>
+        upload is not null || !PhotoLink.IsElsewhere(link) || link!.Trim() == current || me.Can(Permission.EditSite);
 }
 
 internal sealed class DeleteDishHandler(IDishRepository dishes, IUnitOfWork unitOfWork, PhotoChange photo) : IRequestHandler<DeleteDishCommand, Result<DishDto>>
