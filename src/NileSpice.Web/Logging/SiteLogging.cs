@@ -16,7 +16,8 @@ public sealed class LogFileOptions
 /// <summary>Serilog: what happens on the site goes to the console and to one file per day.</summary>
 public static class SiteLogging
 {
-    private const string Template = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}";
+    // Such as "2026-12-06 17:55:03 +02:00 INF Request: GET /book answered 200 in 5 ms, user 6, ::1".
+    private const string Template = "{Timestamp:yyyy-MM-dd HH:mm:ss zzz} {Level:u3} {LogSource}: {Message:lj}{NewLine}{Exception}";
     private const long MaxFileBytes = 10 * 1024 * 1024;
     private const int MaxFiles = 100;
 
@@ -29,6 +30,7 @@ public static class SiteLogging
             logger.ReadFrom.Configuration(builder.Configuration)
                 .Enrich.FromLogContext()
                 .Enrich.With<SingleLineEnricher>()
+                .Enrich.With<SourceEnricher>()
                 .WriteTo.Console(outputTemplate: Template);
 
             if (string.IsNullOrWhiteSpace(files.Folder)) return;
@@ -64,6 +66,28 @@ public static class SiteLogging
             _ => LogEventLevel.Information
         };
     });
+
+    /// <summary>
+    /// A short name for where a line comes from: "Request" for page views, the class name for the site's own code, and the last
+    /// two parts of the name for the rest, such as "Hosting.Lifetime".
+    /// </summary>
+    internal sealed class SourceEnricher : ILogEventEnricher
+    {
+        public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
+        {
+            var name = logEvent.Properties.GetValueOrDefault(Constants.SourceContextPropertyName) is ScalarValue { Value: string full } ? full : "";
+            logEvent.AddOrUpdateProperty(propertyFactory.CreateProperty("LogSource", Shorten(name)));
+        }
+
+        private static string Shorten(string name)
+        {
+            if (name.Length == 0) return "Site";
+            if (name == "Serilog.AspNetCore.RequestLoggingMiddleware") return "Request";
+
+            var parts = name.Split('.');
+            return name.StartsWith("NileSpice.", StringComparison.Ordinal) || parts.Length < 2 ? parts[^1] : $"{parts[^2]}.{parts[^1]}";
+        }
+    }
 
     /// <summary>Takes line breaks out of logged values, so nobody can fake log lines with a trick address.</summary>
     internal sealed class SingleLineEnricher : ILogEventEnricher

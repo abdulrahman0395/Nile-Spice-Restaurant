@@ -159,7 +159,11 @@ Sign in as the owner or a manager and open Dashboard in the top bar (`/dashboard
 
 Google itself only shows totals for the whole project, so this list is kept in the site's own database. Accounts and sign-ins from before the dashboard was added have no dates.
 
-The site also writes a text log with [Serilog](https://serilog.net), one file per day, in `src/NileSpice.Web/App_Data/logs`.
+The site also writes a text log with [Serilog](https://serilog.net), one file per day, in `src/NileSpice.Web/App_Data/logs`. Each line says when, how serious (`INF` for what's normal, `WRN` for warnings, `ERR` for errors), where it came from, and what happened:
+
+```
+2026-12-06 17:55:03 +02:00 INF Request: GET /book answered 200 in 5 ms, user 6, ::1
+```
 
 | | Activity page | Log files |
 | --- | --- | --- |

@@ -278,12 +278,14 @@ public class LogFileTests(SiteWithLogs site) : IClassFixture<SiteWithLogs>
         var log = site.ReadLogs();
         var lines = log.Split('\n');
 
-        Assert.Contains($"SignIn worked: user {id}, Password", log);
+        // Each line: the time to the second, the level, a short name for where it came from, and what happened.
+        Assert.All(lines.Where(l => !string.IsNullOrWhiteSpace(l)), l => Assert.Matches(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d\d:\d\d (VRB|DBG|INF|WRN|ERR|FTL) [A-Za-z.]+: ", l));
+        Assert.Contains(lines, l => l.Contains($" INF ActivityLog: SignIn worked: user {id}, Password"));
         Assert.Contains($"SignIn account.sign-in.failed: user {id}, Password", log);
         Assert.Contains($"AccessDenied forbidden: user {id}", log);
-        Assert.Contains(lines, l => l.Contains("[INF]") && l.Contains("POST /account/sign-in answered 302"));
+        Assert.Contains(lines, l => l.Contains(" INF Request: POST /account/sign-in answered 302"));
         Assert.Contains(lines, l => l.Contains($"GET /staff answered 302") && l.Contains($"user {id}"));
-        Assert.Contains(lines, l => l.Contains("[WRN]") && l.Contains("/nothing 2026-01-01 [ERR] faked answered 404"));
+        Assert.Contains(lines, l => l.Contains(" WRN Request: GET /nothing 2026-01-01 [ERR] faked answered 404"));
         Assert.DoesNotContain(lines, l => l.StartsWith("2026-01-01"));
 
         Assert.All([Site.CustomerPassword, "wrong-password", "very-secret-token", Site.Customer, "site.css"], text => Assert.DoesNotContain(text, log));
