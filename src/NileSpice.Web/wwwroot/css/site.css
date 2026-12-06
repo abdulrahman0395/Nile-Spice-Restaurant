@@ -655,6 +655,9 @@ span.stepper__button { color: var(--line); }
 .stepper--words output { min-width: 8.5rem; font-size: 1.3rem; }
 .stepper__input { width: 3.6rem; padding: .35rem 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: var(--display-weight) 1.7rem/1 var(--display); text-align: center; }
 .stepper__input:hover { background: var(--linen); }
+/* No square around the number; the stepper's own border shows where the keyboard is. */
+.stepper__input:focus-visible { outline: 0; }
+.stepper:has(.stepper__input:focus-visible) { border-color: var(--nile); }
 .ticket__late { font-size: .92rem; }
 
 .booking__body { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--gap); align-items: start; margin-top: 2.75rem; }
