@@ -222,13 +222,13 @@ You don't need a domain. The emails come from your own Gmail address.
 
 1. Turn on 2-Step Verification on your Google account. Google asks for it before it makes app passwords.
 2. Open [App passwords](https://myaccount.google.com/apppasswords), make one named "Nile Spice" and copy it.
-3. Save the settings with your Gmail address. In PowerShell, the last line reads the app password you copied, so it never shows on the screen or in the terminal's history:
+3. Save the settings with your Gmail address. In PowerShell, the last line asks for the app password and hides it as you paste it, so it never shows on the screen or in the terminal's history:
 
 ```powershell
 dotnet user-secrets set "Email:Host" "smtp.gmail.com" --project src/NileSpice.Web
 dotnet user-secrets set "Email:User" "you@gmail.com" --project src/NileSpice.Web
 dotnet user-secrets set "Email:FromAddress" "you@gmail.com" --project src/NileSpice.Web
-dotnet user-secrets set "Email:Password" $((Get-Clipboard).Replace(' ', '')) --project src/NileSpice.Web
+dotnet user-secrets set "Email:Password" $([Net.NetworkCredential]::new('', (Read-Host 'App password' -AsSecureString)).Password.Replace(' ', '')) --project src/NileSpice.Web
 ```
 
 4. Restart the site, press "Forgot password" for an account with your real email, and the email should arrive.
