@@ -119,12 +119,18 @@ public sealed class Booking
     /// </summary>
     public Result Cancel(DateTimeOffset at, bool byStaff, CancelledBy by = CancelledBy.Guest)
     {
-        if (CancelledAt is not null || NobodyCame(at)) return Result.Failure(BookingErrors.AlreadyCancelled);
-        if (ArrivedAt is not null || (!byStaff && at >= StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
+        var allowed = CanCancel(at, byStaff);
+        if (allowed.IsFailure) return allowed;
 
         CancelledAt = at;
         Owe(by == CancelledBy.Restaurant ? BookingEmailKind.CancelledByRestaurant : BookingEmailKind.CancelledAsAsked, at);
         return Result.Success();
+    }
+
+    public Result CanCancel(DateTimeOffset at, bool byStaff)
+    {
+        if (CancelledAt is not null || NobodyCame(at)) return Result.Failure(BookingErrors.AlreadyCancelled);
+        return ArrivedAt is not null || (!byStaff && at >= StartsAt) ? Result.Failure(BookingErrors.TooLateToCancel) : Result.Success();
     }
 
     /// <summary>The staff let the guests in, from an hour before their time until half an hour after it.</summary>

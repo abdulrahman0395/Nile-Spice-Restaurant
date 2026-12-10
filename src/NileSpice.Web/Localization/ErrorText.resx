@@ -104,4 +104,5 @@
   <data name="booking.arrive.nobody-came" xml:space="preserve"><value>Nobody came by half an hour after the time, so the booking cancelled itself.</value></data>
   <data name="place.has-bookings" xml:space="preserve"><value>It has bookings coming up. Cancel them first, or wait until they're over.</value></data>
   <data name="place.seats.has-bookings" xml:space="preserve"><value>It has bookings coming up, so it can't lose seats until they're over.</value></data>
+  <data name="booking.cancel.who" xml:space="preserve"><value>Say who wanted it cancelled: the guest or the restaurant.</value></data>
 </root>

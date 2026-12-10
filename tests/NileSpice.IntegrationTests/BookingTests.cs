@@ -320,6 +320,46 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Staff_say_who_wanted_someone_elses_booking_cancelled()
+    {
+        var at = CairoTime.At(BookingDay, SevenPm);
+        var (asked, ours, unsaid) = (await Insert(Site.Customer, at, 120, 2, [Table(1)]), await Insert(Site.Customer, at, 120, 2, [Table(2)]),
+            await Insert(Site.Customer, at, 120, 2, [Table(3)]));
+        var host = await site.OpenAsStaff(Roles.Host);
+
+        var page = await host.Get($"/bookings/{asked}");
+        Assert.Equal(["The guest asked", "We're cancelling it"], CancelButtons(page));
+        Assert.Contains("We'll email the guest.", page.Html.QuerySelector("form[action$='/cancel']")!.GetAttribute("data-confirm-text"));
+
+        Assert.Contains($"Booking {asked} cancelled.", (await host.Get((await host.Press($"/bookings/{asked}", "The guest asked")).Location!)).Text);
+        await host.Press($"/bookings/{ours}", "We're cancelling it");
+        Assert.Equal(BookingEmailKind.CancelledAsAsked, await Cancellation(asked));
+        Assert.Equal(BookingEmailKind.CancelledByRestaurant, await Cancellation(ours));
+
+        // From a page left open from before the choice, the post doesn't say.
+        var refused = await host.Send($"/bookings/{unsaid}", $"/bookings/{unsaid}/cancel");
+        Assert.Contains("Say who wanted it cancelled: the guest or the restaurant.", (await host.Get(refused.Location!)).Text);
+        Assert.Null((await Saved(unsaid)).CancelledAt);
+    }
+
+    [Fact]
+    public async Task Cancelling_your_own_booking_needs_no_choice()
+    {
+        var customer = await site.OpenAsCustomer();
+        var code = Code(await customer.Press(Floor(pick: [Table(1)]), "Book this table"));
+        Assert.Equal(["Cancel booking"], CancelButtons(await customer.Get($"/bookings/{code}")));
+        await customer.Press($"/bookings/{code}", "Cancel booking");
+        Assert.Equal(BookingEmailKind.CancelledAsAsked, await Cancellation(code));
+
+        // Staff who booked for themselves are the guest too.
+        var own = await Insert(Site.Host, CairoTime.At(BookingDay, SevenPm), 120, 2, [Table(2)]);
+        var host = await site.OpenAsStaff(Roles.Host);
+        Assert.Equal(["Cancel booking"], CancelButtons(await host.Get($"/bookings/{own}")));
+        await host.Send($"/bookings/{own}", $"/bookings/{own}/cancel");
+        Assert.Equal(BookingEmailKind.CancelledAsAsked, await Cancellation(own));
+    }
+
+    [Fact]
     public async Task Only_its_customer_and_the_staff_see_a_booking_and_admins_cancel_one_that_started()
     {
         var customer = await site.OpenAsCustomer();
@@ -349,7 +389,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var refused = await customer.Send($"/bookings/{started}", $"/bookings/{started}/cancel");
         Assert.Contains("It's too late to cancel that booking.", (await customer.Get(refused.Location!)).Text);
 
-        var byAdmin = await admin.Press($"/bookings/{started}", "Cancel booking");
+        var byAdmin = await admin.Press($"/bookings/{started}", "The guest asked");
         Assert.Contains($"Booking {started} cancelled.", (await admin.Get(byAdmin.Location!)).Text);
         Assert.NotNull((await Saved(started)).CancelledAt);
     }
@@ -383,7 +423,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         // Hosts can call the guest and cancel.
         var host = await site.OpenAsStaff(Roles.Host);
         Assert.All(new[] { await host.Get(booking), await host.Get(day) }, page => Assert.NotNull(page.Html.QuerySelector("main a[href^='tel:+20']")));
-        var cancelled = await host.Press(booking, "Cancel booking");
+        var cancelled = await host.Press(booking, "The guest asked");
         Assert.Contains($"Booking {code} cancelled.", (await host.Get(cancelled.Location!)).Text);
         Assert.NotNull((await Saved(code)).CancelledAt);
     }
@@ -410,7 +450,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         Assert.Contains("1:00 AM to 2:00 AM", (await customer.Get($"/bookings/{late}")).Text);
 
         var admin = await site.OpenAsOwner();
-        var cancelled = await admin.Press($"/bookings?day={Iso(BookingDay)}", "Cancel booking");
+        var cancelled = await admin.Press($"/bookings?day={Iso(BookingDay)}", "We're cancelling it");
         Assert.Equal($"/bookings?day={Iso(BookingDay)}", cancelled.Location);
         var after = await admin.Get(cancelled.Location!);
         Assert.Contains($"Booking {code} cancelled.", after.Text);
@@ -550,7 +590,7 @@ public partial class BookingTests(Site site) : IAsyncLifetime
         var nobody = await Insert(Site.Customer, DateTimeOffset.UtcNow.AddMinutes(-40), 120, 2, [Table(5)]);
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get($"/bookings/{nobody}"), nobody));
 
-        var cancelled = await admin.Press($"/bookings/{code}", "الغي");
+        var cancelled = await admin.Press($"/bookings/{code}", "الضيف طلب");
         Assert.Empty(LanguageTests.EnglishOn(await admin.Get(cancelled.Location!), code));
     }
 
@@ -827,6 +867,14 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     }
 
     private Task<Guid> UserId(string email) => site.Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
+
+    private static string[] CancelButtons(Page page) =>
+        [.. page.Html.QuerySelectorAll("main form[action$='/cancel'] button").Select(b => b.TextContent.Trim())];
+
+    /// <summary>Which cancellation email the booking owes its guest.</summary>
+    private Task<BookingEmailKind> Cancellation(string code) => site.Db(db => db.Set<BookingEmail>()
+        .Where(e => e.Booking.Code == code && (e.Kind == BookingEmailKind.CancelledAsAsked || e.Kind == BookingEmailKind.CancelledByRestaurant))
+        .Select(e => e.Kind).SingleAsync());
 
     private Task<Booking> Saved(string code) => site.Db(db => db.Bookings.AsNoTracking().Include(b => b.Places).SingleAsync(b => b.Code == code));
 

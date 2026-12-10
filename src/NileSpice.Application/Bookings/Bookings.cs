@@ -85,7 +85,8 @@ public sealed record GetBookingFloorQuery(DateOnly? Day, int? Time, int? Length,
 }
 
 [RequireSignIn(Roles.Customer)]
-public sealed record BookTableCommand(DateOnly Day, int Time, int Length, int Guests, IReadOnlyList<int> Pick, string? Note)
+/// <param name="Language">The language of the page it was booked on. The guest's emails come in it.</param>
+public sealed record BookTableCommand(DateOnly Day, int Time, int Length, int Guests, IReadOnlyList<int> Pick, string? Note, Language Language = Language.English)
     : ICommand<BookingDto>, ITracked
 {
     public TrackedAction Describe(Result result) =>
@@ -94,7 +95,8 @@ public sealed record BookTableCommand(DateOnly Day, int Time, int Length, int Gu
 
 /// <summary>Customers cancel their own bookings. Admins can cancel anyone's.</summary>
 [RequireSignIn]
-public sealed record CancelBookingCommand(string Code) : ICommand<BookingDto>, ITracked
+/// <param name="By">Who wanted it cancelled. Staff say so for someone else's booking; on your own, you are the guest.</param>
+public sealed record CancelBookingCommand(string Code, CancelledBy? By = null) : ICommand<BookingDto>, ITracked
 {
     public TrackedAction Describe(Result result) =>
         new(ActivityKind.CancelBooking, Subject: result is Result<BookingDto> { IsSuccess: true } cancelled ? cancelled.Value.EnglishName : null);
@@ -216,7 +218,7 @@ internal sealed class BookTableHandler(
         var code = Booking.NewCode();
         while (await bookings.CodeTakenAsync(code, cancellationToken)) code = Booking.NewCode();
 
-        bookings.Add(Booking.Create(code, customerId, from, to, request.Guests, request.Note, request.Pick, now).Value);
+        bookings.Add(Booking.Create(code, customerId, from, to, request.Guests, request.Note, request.Pick, now, request.Language).Value);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await held.CommitAsync(cancellationToken);
         return (await reader.FindAsync(code, cancellationToken))!;
@@ -232,7 +234,12 @@ internal sealed class CancelBookingHandler(IBookingRepository bookings, IBooking
         var byStaff = me.Can(Permission.CancelBookings);
         if (booking is null || (booking.UserId != me.Id && !byStaff)) return BookingErrors.NotFound;
 
-        var cancelled = booking.Cancel(clock.GetUtcNow(), byStaff);
+        var now = clock.GetUtcNow();
+        var allowed = booking.CanCancel(now, byStaff);
+        if (allowed.IsFailure) return Result<BookingDto>.Failure(allowed.Errors);
+        if ((booking.UserId == me.Id ? CancelledBy.Guest : request.By) is not { } by) return BookingErrors.WhoCancels;
+
+        var cancelled = booking.Cancel(now, byStaff, by);
         if (cancelled.IsFailure) return Result<BookingDto>.Failure(cancelled.Errors);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

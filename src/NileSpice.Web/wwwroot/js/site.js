@@ -56,20 +56,58 @@
     // Ask before something that can't be undone
     const dialog = $('#confirm');
     const accept = $('[data-accept]', dialog);
+    const close = $('[data-close]', dialog);
     const usual = accept.textContent;
+    const usualClose = close.textContent;
     let pending = null;
-    document.addEventListener('submit', e => {
-        const form = e.target;
-        if (!form.dataset.confirm || !dialog.showModal) return;
-        e.preventDefault();
-        pending = form;
+    const ask = form => {
         $('#confirm-title').textContent = form.dataset.confirm;
         $('#confirm-text').textContent = form.dataset.confirmText;
         accept.textContent = form.dataset.confirmButton || usual;
+        close.textContent = form.dataset.confirmClose || usualClose;
         dialog.showModal();
+    };
+    document.addEventListener('submit', e => {
+        const form = e.target;
+        if (!form.dataset.confirm || form.dataset.choices || !dialog.showModal) return;
+        e.preventDefault();
+        pending = form;
+        ask(form);
     });
-    $('[data-close]', dialog).addEventListener('click', () => dialog.close());
+    close.addEventListener('click', () => dialog.close());
     accept.addEventListener('click', () => { if (pending) pending.submit(); });
+    dialog.addEventListener('close', () => {
+        dialog.querySelectorAll('[data-choice]').forEach(choice => choice.remove());
+        accept.hidden = false;
+        pending = null;
+    });
+
+    // A form with several real buttons, such as who wanted a booking cancelled, shows one button that asks which in the box.
+    // Forms always carry the attribute, so only one with a value is folded.
+    if (dialog.showModal) document.querySelectorAll('form[data-choices]:not([data-choices=""])').forEach(form => {
+        const buttons = [...form.querySelectorAll('button[type=submit]')];
+        const opener = document.createElement('button');
+        opener.type = 'button';
+        opener.className = buttons[0].className;
+        opener.textContent = form.dataset.choices;
+        const which = $('.sr-only', buttons[0]);
+        if (which) opener.append(which.cloneNode(true));
+        buttons.forEach(button => button.hidden = true);
+        form.append(opener);
+        opener.addEventListener('click', () => {
+            accept.hidden = true;
+            for (const button of buttons) {
+                const choice = document.createElement('button');
+                choice.type = 'button';
+                choice.className = 'btn btn--danger';
+                choice.dataset.choice = '';
+                choice.textContent = button.firstChild.textContent;
+                choice.addEventListener('click', () => form.requestSubmit(button));
+                accept.before(choice);
+            }
+            ask(form);
+        });
+    });
 
     // Opening hours, always in Cairo time. Minutes past midnight; 26:00 means 2 AM the next day.
     const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

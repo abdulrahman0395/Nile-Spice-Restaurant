@@ -1,0 +1,31 @@
+@model CancelForm
+@inject ICurrentUser Me
+@using NileSpice.Domain.Bookings
+@*
+    The one way to cancel a booking. On someone else's booking the staff say who wanted it, since the guest's email says
+    so: two real buttons, which the script folds into one that asks in the confirm box. In a list, a screen reader also
+    hears which booking each button is for.
+*@
+@{
+    var booking = Model.Booking;
+    var own = booking.CustomerId == Me.Id;
+    var free = L["Its place will be free for others again."].Value;
+}
+<form action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
+      data-confirm="@L["Cancel this booking?"]" data-confirm-text="@(own ? free : $"{free} {L["We'll email the guest."]}")"
+      data-confirm-button="@L["Cancel booking"]" data-confirm-close="@L["Keep it"]" data-choices="@(own ? null : L["Cancel booking"].Value)">
+    @if (Model.ReturnUrl is { } returnUrl)
+    {
+        <input type="hidden" name="returnUrl" value="@returnUrl">
+    }
+    @if (own)
+    {
+        <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]@if (Model.ReturnUrl is not null) {<span class="sr-only"> @booking.Code</span>}</button>
+    }
+    else
+    {
+        <button type="submit" name="by" value="@nameof(CancelledBy.Guest)" class="btn btn--quiet-danger btn--small">@L["The guest asked"]@if (Model.ReturnUrl is not null) {<span class="sr-only"> @booking.Code</span>}</button>
+        <button type="submit" name="by" value="@nameof(CancelledBy.Restaurant)" class="btn btn--quiet-danger btn--small">@L["We're cancelling it"]@if (Model.ReturnUrl is not null) {<span class="sr-only"> @booking.Code</span>}</button>
+    }
+</form>
+

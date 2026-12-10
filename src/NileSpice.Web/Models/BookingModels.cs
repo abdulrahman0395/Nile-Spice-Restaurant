@@ -91,5 +91,8 @@ public sealed record DayBookingsPage(DayBookings Day, DateTimeOffset Now)
 }
 
 /// <param name="ForStaff">The staff see who booked it. Customers see the date, since their list spans many days.</param>
+/// <param name="ReturnUrl">Where cancelling comes back to. Only a booking in a list has one.</param>
+public sealed record CancelForm(BookingDto Booking, string? ReturnUrl);
+
 /// <param name="ReturnUrl">Where cancelling it comes back to.</param>
 public sealed record BookingItem(BookingDto Booking, DateTimeOffset Now, bool ForStaff, string ReturnUrl);

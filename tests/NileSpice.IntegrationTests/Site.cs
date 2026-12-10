@@ -95,9 +95,9 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
         BaseAddress = new Uri($"https://{host}")
     }), language);
 
-    public async Task<Browser> OpenAs(string email, string password)
+    public async Task<Browser> OpenAs(string email, string password, string language = "en")
     {
-        var browser = Open();
+        var browser = Open(language);
         Assert.Equal("/account/start", (await browser.SignIn(email, password)).Location);
         return browser;
     }

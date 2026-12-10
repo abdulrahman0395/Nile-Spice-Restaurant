@@ -104,4 +104,5 @@
   <data name="booking.arrive.nobody-came" xml:space="preserve"><value>محدش جه لحد نص ساعة بعد الميعاد، فالحجز اتلغى لوحده.</value></data>
   <data name="place.has-bookings" xml:space="preserve"><value>عليها حجوزات جاية. الغيها الأول، أو استنى لما تخلص.</value></data>
   <data name="place.seats.has-bookings" xml:space="preserve"><value>عليها حجوزات جاية، فمينفعش تقل كراسيها لحد ما تخلص.</value></data>
+  <data name="booking.cancel.who" xml:space="preserve"><value>قول مين اللي طلب الإلغاء: الضيف ولا المطعم.</value></data>
 </root>

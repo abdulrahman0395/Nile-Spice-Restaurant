@@ -25,7 +25,7 @@ public sealed class BookController(
     [Authorize(Policy = Policies.Customer)]
     public async Task<IActionResult> Book(BookForm form, CancellationToken cancellationToken)
     {
-        var result = await Sender.Send(new BookTableCommand(form.Day, form.Time, form.Length, form.Guests, form.Pick, form.Note), cancellationToken);
+        var result = await Sender.Send(new BookTableCommand(form.Day, form.Time, form.Length, form.Guests, form.Pick, form.Note, format.Language), cancellationToken);
         if (result.IsSuccess)
         {
             var booking = result.Value;

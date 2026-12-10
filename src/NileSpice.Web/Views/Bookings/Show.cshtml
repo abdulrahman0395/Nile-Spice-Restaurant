@@ -76,10 +76,7 @@
                 }
                 @if (mayCancel)
                 {
-                    <form action="/bookings/@booking.Code/cancel" method="post" asp-antiforgery="true"
-                          data-confirm="@L["Cancel this booking?"]" data-confirm-text="@L["Its place will be free for others again."]">
-                        <button type="submit" class="btn btn--quiet-danger btn--small">@L["Cancel booking"]</button>
-                    </form>
+                    <partial name="_CancelForm" model="new CancelForm(booking, null)" />
                 }
             </div>
         }

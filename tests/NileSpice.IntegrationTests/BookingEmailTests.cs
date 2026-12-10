@@ -43,6 +43,18 @@ public class BookingEmailTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_booking_made_on_the_Arabic_page_gets_its_emails_in_Arabic()
+    {
+        var code = await Book(9, "ar");
+
+        await site.SendBookingEmails(DateTimeOffset.UtcNow);
+
+        var sent = Assert.Single(MailFor(code));
+        Assert.Equal("ar", new HtmlParser().ParseDocument(sent.Html).DocumentElement.GetAttribute("lang"));
+        Assert.Equal(Language.Arabic, await site.Db(db => db.Bookings.Where(b => b.Code == code).Select(b => b.Language).SingleAsync()));
+    }
+
+    [Fact]
     public async Task The_reminder_goes_three_hours_before()
     {
         var code = await Book(9);
@@ -232,13 +244,14 @@ public class BookingEmailTests(Site site) : IAsyncLifetime
         Assert.Contains("42 Tahrir St", page.Body!.TextContent);
     }
 
-    /// <summary>Books table 1 at 7 PM, some days ahead, the way a customer does.</summary>
-    private async Task<string> Book(int daysAhead)
+    /// <summary>Books table 1 at 7 PM, some days ahead, from the booking page in that language.</summary>
+    private async Task<string> Book(int daysAhead, string language = "en")
     {
         var day = CairoTime.DateOf(DateTimeOffset.UtcNow).AddDays(daysAhead).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var table = await site.Db(db => db.Places.Where(p => p.RemovedAt == null && p.Kind == PlaceKind.Table && p.Number == 1).Select(p => p.Id).SingleAsync());
-        var customer = await site.OpenAsCustomer();
-        var booked = await customer.Press($"/book?day={day}&time={19 * 60}&length=120&guests=2&pick={table}", "Book this table");
+        var customer = await site.OpenAs(Site.Customer, Site.CustomerPassword, language);
+        var booked = await customer.Send($"/book?day={day}&pick={table}", "/book",
+            ("Day", day), ("Time", $"{19 * 60}"), ("Length", "120"), ("Guests", "2"), ("Note", ""), ("Pick", $"{table}"));
         Assert.StartsWith("/bookings/", booked.Location);
         var code = booked.Location!["/bookings/".Length..];
         _codes.Add(code);

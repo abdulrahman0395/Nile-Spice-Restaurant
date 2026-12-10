@@ -23,6 +23,7 @@ public static class BookingErrors
     public static readonly Error NotFound = Error.NotFound("booking.not-found");
     public static readonly Error AlreadyCancelled = Error.Conflict("booking.cancel.already");
     public static readonly Error TooLateToCancel = Error.Conflict("booking.cancel.too-late");
+    public static readonly Error WhoCancels = new("booking.cancel.who", "By");
     public static readonly Error ArrivedButCancelled = Error.Conflict("booking.arrive.cancelled");
     public static readonly Error AlreadyArrived = Error.Conflict("booking.arrive.already");
     public static readonly Error TooEarlyToArrive = Error.Conflict("booking.arrive.too-early");

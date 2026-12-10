@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using NileSpice.Application.Abstractions.Messaging;
 using NileSpice.Application.Bookings;
+using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Users;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
@@ -69,9 +70,9 @@ public sealed class BookingsController(
 
     [HttpPost("{code}/cancel")]
     [Authorize]
-    public async Task<IActionResult> Cancel(string code, string? returnUrl, CancellationToken cancellationToken)
+    public async Task<IActionResult> Cancel(string code, CancelledBy? by, string? returnUrl, CancellationToken cancellationToken)
     {
-        var result = await Sender.Send(new CancelBookingCommand(code.ToUpperInvariant()), cancellationToken);
+        var result = await Sender.Send(new CancelBookingCommand(code.ToUpperInvariant(), by), cancellationToken);
         if (Refusal(result) is { } refusal) return refusal;
 
         if (result.IsSuccess) Notify(Text["Booking {0} cancelled.", result.Value.Code]);
