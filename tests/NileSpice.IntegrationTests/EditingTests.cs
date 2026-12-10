@@ -1,3 +1,4 @@
+using AngleSharp.Html.Parser;
 using AngleSharp.Dom;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -278,8 +279,8 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
         Assert.Contains("#1b4d2b", await (await site.Open().Download("/theme/mark.svg")).Content.ReadAsStringAsync());
         Assert.Equal(0, site.CountPhotos());
 
-        var email = await EmailText();
-        Assert.Equal(("Cairo Kitchen", "Reset your Cairo Kitchen password"), (email.SiteName, email.Subject));
+        var email = await PasswordEmail();
+        Assert.Equal(("Cairo Kitchen", "Reset your Cairo Kitchen password"), (email.FromName, email.Subject));
     }
 
     [Fact]
@@ -369,7 +370,11 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
         var admin = await site.OpenAsOwner();
         await admin.Fill("/site/emails", ("Words[0].English", "{0}: new password"), ("Words[1].English", "Dear {0}!"), ("Words[4].English", ""), ("Words[4].Arabic", ""));
 
-        Assert.Equal(("Nile & Spice: new password", "Dear Nour!", ""), (await EmailText()) is var t ? (t.Subject, t.Greeting, t.Ignore) : default);
+        var email = await PasswordEmail();
+        var text = new HtmlParser().ParseDocument(email.Html).Body!.TextContent;
+        Assert.Equal("Nile & Spice: new password", email.Subject);
+        Assert.Contains("Dear Nour!", text);
+        Assert.DoesNotContain("ignore this email", text);
         Assert.Equal(["Keep the parts in curly brackets, such as {0}, and add no others"], (await admin.Fill("/site/emails", ("Words[1].English", "Dear guest"))).Errors);
     }
 
@@ -482,10 +487,10 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
         Assert.Contains(Site.Owner, page.Text);
     }
 
-    private async Task<PasswordResetText> EmailText()
+    private async Task<EmailMessage> PasswordEmail()
     {
         await using var scope = site.Services.CreateAsyncScope();
-        return scope.ServiceProvider.GetRequiredService<IEmailTexts>().PasswordReset("Nour", Language.English);
+        return scope.ServiceProvider.GetRequiredService<IEmailWriter>().PasswordReset("Nour", "nour@example.com", "https://nilespice.test/x", Language.English);
     }
 
     private static string? Value(Page page, string name) => page.Html.QuerySelector($"[name='{name}']:not([type=checkbox])")!.GetAttribute("value");

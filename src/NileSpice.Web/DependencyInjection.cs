@@ -10,6 +10,7 @@ using NileSpice.Application.Abstractions.Identity;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Common;
 using NileSpice.Domain.Users;
+using NileSpice.Web.Emails;
 using NileSpice.Web.Identity;
 using NileSpice.Web.Localization;
 using NileSpice.Web.Tickets;
@@ -26,7 +27,9 @@ public static class DependencyInjection
         AddMvc(services);
         AddAccess(services, environment);
         PdfSetup.Configure();
+        services.AddScoped<SiteLogo>();
         services.AddScoped<TicketPdf>();
+        services.AddScoped<IEmailWriter, EmailWriter>();
 
         services.AddOptions<SiteOptions>()
             .Bind(configuration.GetSection("Site"))
@@ -42,7 +45,6 @@ public static class DependencyInjection
         services.AddSingleton<ResourceManagerStringLocalizerFactory>();
         services.AddSingleton<IStringLocalizerFactory, EditableLocalizerFactory>();
         services.AddSingleton<IWordCatalog, WordCatalog>();
-        services.AddScoped<IEmailTexts, EmailTexts>();
         services.AddScoped<ITextFormat>(TextFormatFactory.Create);
 
         // Arabic letters stay readable in the page source instead of turning into codes.

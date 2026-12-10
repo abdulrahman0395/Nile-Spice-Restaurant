@@ -45,6 +45,18 @@ public static class BookingText
     public static string PlaceNames(this IStringLocalizer<UiText> text, ITextFormat format, IEnumerable<PlaceDto> places) =>
         string.Join(" + ", places.Select(p => text.PlaceName(format, p)));
 
+    /// <summary>The booking's details as the ticket and the emails list them.</summary>
+    /// <returns>Typed values are the customer's own words, in whatever language they wrote them.</returns>
+    public static IEnumerable<(string Label, string Value, bool Typed)> Facts(this IStringLocalizer<UiText> text, ITextFormat format, BookingDto booking)
+    {
+        yield return (text["Day"].Value, text.DateOf(format, booking.StartsAt), false);
+        yield return (text["Time"].Value, text.Span(format, booking), false);
+        yield return (text["Stay"].Value, format.Length(booking.Minutes), false);
+        yield return (text["Guests"].Value, format.Count("person", booking.Guests), false);
+        yield return (text["Name"].Value, booking.CustomerName, true);
+        if (booking.Note is { } note) yield return (text["Note"].Value, note, true);
+    }
+
     /// <summary>Where a booking stands, as a style name and in words. The pages, the lists and the ticket all say the same.</summary>
     public static (string Css, string Words) Status(this IStringLocalizer<UiText> text, BookingDto booking, DateTimeOffset now) =>
         booking.NobodyCame ? ("cancelled", text["Nobody came"].Value)

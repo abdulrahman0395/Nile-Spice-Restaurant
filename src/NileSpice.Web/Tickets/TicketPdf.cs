@@ -2,7 +2,6 @@ using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions;
 using NileSpice.Application.Bookings;
 using NileSpice.Domain.Common;
-using NileSpice.Infrastructure.Photos;
 using NileSpice.Web.Localization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -11,8 +10,7 @@ using QuestPDF.Infrastructure;
 namespace NileSpice.Web.Tickets;
 
 /// <summary>The ticket a customer downloads: the booking, its number and the code the staff scan at the door, in the site's colors and letters.</summary>
-public sealed class TicketPdf(
-    IStringLocalizer<UiText> text, ITextFormat format, ISiteContent site, PhotoFolder photos, IWebHostEnvironment environment)
+public sealed class TicketPdf(IStringLocalizer<UiText> text, ITextFormat format, ISiteContent site, SiteLogo siteLogo)
 {
     private const float Mm = 72f / 25.4f;
     private const string Danger = "#b3161f";
@@ -28,7 +26,7 @@ public sealed class TicketPdf(
         var titleFont = look.TitleFontFor(format.Language);
         var title = TextStyle.Default.FontFamily(titleFont, look.TitleFont).Weight((FontWeight)Theme.TitleWeight(titleFont));
         var (css, status) = text.Status(booking, now);
-        var logo = Logo();
+        var logo = siteLogo.Find();
         var name = text["Nile & Spice"].Value;
         var rightToLeft = format.Language == Language.Arabic;
 
@@ -71,7 +69,7 @@ public sealed class TicketPdf(
                         columns.RelativeColumn();
                     });
 
-                    foreach (var (label, value, typed) in Facts(booking))
+                    foreach (var (label, value, typed) in text.Facts(format, booking))
                     {
                         table.Cell().PaddingVertical(1.2f * Mm).Text(label).FontColor(muted);
                         var cell = table.Cell().PaddingVertical(1.2f * Mm);
@@ -119,17 +117,6 @@ public sealed class TicketPdf(
         return document.WithMetadata(new DocumentMetadata { Title = text["Booking {0}", booking.Code].Value, Author = name }).GeneratePdf();
     }
 
-    /// <param name="Typed">Written by the customer, in whatever language they like.</param>
-    private IEnumerable<(string Label, string Value, bool Typed)> Facts(BookingDto booking)
-    {
-        yield return (text["Day"].Value, text.DateOf(format, booking.StartsAt), false);
-        yield return (text["Time"].Value, text.Span(format, booking), false);
-        yield return (text["Stay"].Value, format.Length(booking.Minutes), false);
-        yield return (text["Guests"].Value, format.Count("person", booking.Guests), false);
-        yield return (text["Name"].Value, booking.CustomerName, true);
-        if (booking.Note is { } note) yield return (text["Note"].Value, note, true);
-    }
-
     /// <summary>
     /// Typed words run in the direction of their first letter, so an English note on an Arabic ticket still ends
     /// with its full stop. The page keeps its own side, so they stay next to their label.
@@ -138,18 +125,5 @@ public sealed class TicketPdf(
     {
         var own = typed.FirstOrDefault(char.IsLetter) is (>= '֐' and <= 'ࣿ') or (>= 'יִ' and <= 'ﻼ');
         return own == rightToLeft ? container : own ? container.ContentFromRightToLeft() : container.ContentFromLeftToRight();
-    }
-
-    /// <summary>The admin's own photo, or the drawn lotus in the site's colors.</summary>
-    private (byte[]? Photo, string? Drawing) Logo()
-    {
-        var look = site.Current.Look;
-        if (look.Logo is { } link && Path.Combine(photos.Path, Path.GetFileName(link)) is var file && File.Exists(file))
-        {
-            return (File.ReadAllBytes(file), null);
-        }
-
-        using var reader = new StreamReader(environment.WebRootFileProvider.GetFileInfo("img/logo/mark.svg").CreateReadStream());
-        return (null, Theme.Paint(reader.ReadToEnd(), look.Colors));
     }
 }

@@ -44,10 +44,12 @@ public static class TextFormatFactory
 {
     public static ITextFormat Create(IServiceProvider services)
     {
-        var counts = services.GetRequiredService<IStringLocalizer<CountText>>();
-        var text = services.GetRequiredService<IStringLocalizer<UiText>>();
-        return Languages.Current == Language.Arabic ? new ArabicTextFormat(counts, text) : new EnglishTextFormat(counts, text);
+        return For(Languages.Current, services.GetRequiredService<IStringLocalizer<CountText>>(), services.GetRequiredService<IStringLocalizer<UiText>>());
     }
+
+    /// <summary>For a reader who isn't the visitor, such as the guest an email goes to.</summary>
+    public static ITextFormat For(Language language, IStringLocalizer<CountText> counts, IStringLocalizer<UiText> text) =>
+        language == Language.Arabic ? new ArabicTextFormat(counts, text) : new EnglishTextFormat(counts, text);
 }
 
 public abstract class TextFormat(IStringLocalizer<CountText> counts, IStringLocalizer<UiText> text, CultureInfo culture, string[] pluralForms) : ITextFormat

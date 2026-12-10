@@ -646,4 +646,26 @@
   <data name="Only an owner can change this account." xml:space="preserve"><value>صاحب المكان بس اللي يقدر يغيّر الحساب ده.</value></data>
   <data name="Only the owner or a manager can change the price." xml:space="preserve"><value>صاحب المكان أو المدير بس اللي يقدروا يغيّروا السعر.</value></data>
   <data name="Hosts handle bookings, chefs keep the menu and waiters let guests in." xml:space="preserve"><value>الاستقبال بيظبط الحجوزات، والشيف بيظبط المنيو، والجرسون بيدخّل الضيوف.</value></data>
+  <data name="Open your booking" xml:space="preserve"><value>افتح الحجز</value></data>
+  <data name="The ticket is there to download." xml:space="preserve"><value>هتلاقي التذكرة هناك لو عايز تنزّلها.</value></data>
+  <data name="Book another time" xml:space="preserve"><value>احجز في ميعاد تاني</value></data>
+  <data name="Your booking at {0} is confirmed" xml:space="preserve"><value>حجزك في {0} اتأكد</value></data>
+  <data name="Your booking is confirmed" xml:space="preserve"><value>حجزك اتأكد</value></data>
+  <data name="We're holding {0} for you on {1}, {2}. Show the code below at the door." xml:space="preserve"><value>حجزنالك {0} يوم {1}، {2}. ورّي الكود اللي تحت على الباب.</value></data>
+  <data name="Your booking at {0} is coming up" xml:space="preserve"><value>ميعاد حجزك في {0} قرّب</value></data>
+  <data name="See you soon" xml:space="preserve"><value>نشوفك قريب</value></data>
+  <data name="A reminder of your booking: {0} on {1}, {2}. Show the code below at the door." xml:space="preserve"><value>بنفكّرك بحجزك: {0} يوم {1}، {2}. ورّي الكود اللي تحت على الباب.</value></data>
+  <data name="Your booking at {0} is cancelled" xml:space="preserve"><value>حجزك في {0} اتلغى</value></data>
+  <data name="Your booking is cancelled" xml:space="preserve"><value>حجزك اتلغى</value></data>
+  <data name="As you asked, we cancelled {0} on {1}, {2}." xml:space="preserve"><value>زي ما طلبت، لغينا {0} يوم {1}، {2}.</value></data>
+  <data name="If you didn't ask for this, call us on {0}." xml:space="preserve"><value>لو مطلبتش ده، كلمنا على {0}.</value></data>
+  <data name="We had to cancel your booking at {0}" xml:space="preserve"><value>اضطرينا نلغي حجزك في {0}</value></data>
+  <data name="We're sorry" xml:space="preserve"><value>إحنا آسفين</value></data>
+  <data name="We're sorry, but we had to cancel {0} on {1}, {2}." xml:space="preserve"><value>آسفين، اضطرينا نلغي {0} يوم {1}، {2}.</value></data>
+  <data name="Call us on {0} and we'll find you another time." xml:space="preserve"><value>كلمنا على {0} ونلاقيلك ميعاد تاني.</value></data>
+  <data name="We missed you at {0}" xml:space="preserve"><value>استنيناك في {0}</value></data>
+  <data name="We missed you" xml:space="preserve"><value>استنيناك</value></data>
+  <data name="Nobody had come by {0}, half an hour after the start, so the booking cancelled itself." xml:space="preserve"><value>محدش جه لحد {0}، يعني بعد الميعاد بنص ساعة، فالحجز اتلغى لوحده.</value></data>
+  <data name="Call us on {0}" xml:space="preserve"><value>كلمنا على {0}</value></data>
+  <data name="You're getting this email because you booked at {0}." xml:space="preserve"><value>الإيميل ده وصلك عشان حجزت في {0}.</value></data>
 </root>
