@@ -47,7 +47,8 @@ Sign in as the owner or a manager and open Edit site in the top bar (`/site`), o
 | Address and phones | Address, map link and up to 4 phone numbers, or hide them |
 | Name, logo and colors | Restaurant name, logo, 5 colors, letters and currency. English pages can have letters of their own. |
 | Bottom of the pages | Photo credits, and the designer's name and link |
-| Emails | The words of the password reset email |
+| Emails | The words of the password reset email, and the greeting and "call us" line every email uses |
+| Booking emails | The words of the five emails about a booking: confirmed, reminder, cancelled as asked, cancelled by the restaurant, and nobody came. Some lines can be left empty, and the email then leaves them out. |
 | All other words | Every other text and message on the site, in both languages |
 
 Each part has a button that puts it back the way it was at first. The site refuses colors that would make text hard to read, and opening hours that overlap. Some texts keep parts in curly brackets, such as `{0}`, where the page puts a name or a number.
@@ -73,11 +74,12 @@ Anyone can open the floor at `/book`, and customers book there in three steps: h
 - A group gets the smallest free table or room that seats them. Bigger ones are kept for bigger groups until the smaller ones are taken. When no single table or room is free, the group picks tables to push together, or more than one family room, no more than it needs. Tables and rooms aren't mixed in one booking.
 - A booked place shows when it is free again for the same stay. Pressing it moves the time there.
 - A booking is for 1 person up to as many as all the family rooms seat together (20 with the rooms the site starts with). If there are no rooms, it is all the tables together. Bigger groups are asked to call. A customer can have 3 bookings coming up, and two of theirs can't overlap. Two people pressing at the same moment can't get the same table.
-- Customers find their bookings under their name in the top bar, and can cancel one until it starts. The owner, managers and hosts can cancel until half an hour after it starts, for guests who call to say they can't come. Waiters can look but not cancel.
+- Customers find their bookings under their name in the top bar, and can cancel one until it starts. The owner, managers and hosts can cancel until half an hour after it starts, for guests who call to say they can't come. When they cancel someone else's booking, they say whether the guest asked or the restaurant is cancelling it. Waiters can look but not cancel.
 - Everyone on the staff but the chefs sees each day's bookings at `/bookings`, with the name of who booked. The owner, managers and hosts also see their mobile number. A day's list runs from 6 AM to 6 AM, so a booking at 1 AM after Friday is on Friday's list. The staff home page counts today's.
 - Every booking has an 8-character booking number and a square code to scan (a QR code). The customer can download a one-page PDF ticket with both, in the site's colors and letters and in the language they use the site in.
 - At the door, the staff scan the code with a phone. It opens the booking, where they press Mark arrived. They can do that from an hour before the booking starts until half an hour after, also from the day's list. Once the guests are in, nobody can cancel the booking.
 - If nobody has come half an hour after the start, the booking cancels itself and its places are free to book again. Coming late doesn't make a booking longer: one from 5:00 to 6:00 ends at 6:00 even if the guests come at 5:29. The booking page, the booking and the ticket all say so.
+- The guest gets emails about the booking, in the language they booked in: one when they book, a reminder 3 hours before, one if it is cancelled (saying whether they asked or the restaurant did), and one if nobody came. The first two carry the code to scan. An email that no longer fits, such as a reminder for a cancelled booking or a confirmation after the booking is over, isn't sent. Right after booking, the booking page says the email is on its way, with a button that opens the inbox for Gmail, Outlook, Yahoo, iCloud and Proton addresses.
 
 ### Accounts
 
@@ -171,7 +173,7 @@ The site also writes a text log with [Serilog](https://serilog.net), one file pe
 | --- | --- | --- |
 | Where | Database table `Activities` | `App_Data/logs` |
 | Kept for | 365 days (`Activity:KeepDays`, 0 means forever) | 30 days (`Logs:KeepDays`) |
-| Has emails | Yes | No, only account ids |
+| Has emails | Yes | No, only account ids. An email address inside an error shows as `[email]` |
 | Has IP addresses | Yes | Yes |
 | Has passwords or reset links | No | No |
 
@@ -188,7 +190,8 @@ Set these as environment variables on the server. Write `__` instead of `:` (for
 | `AllowedHosts` | The site's domain name |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Set to `true` if the site sits behind a proxy such as nginx. Google sign-in needs it there. The proxy also has to pass the site's domain name on. |
 | `FirstAdmin:Email`, `FirstAdmin:Password` | Creates the first owner if there isn't one. Remove the password after the first start. |
-| `Email:Host`, `Port`, `User`, `Password`, `FromAddress` | The mail server for password reset emails. The sender's name is the restaurant's name. |
+| `Email:Host`, `Port`, `User`, `Password`, `FromAddress` | The mail server for the password reset and booking emails. The sender's name is the restaurant's name. |
+| `Email:QueueSeconds` | How often, in seconds, the site sends the booking emails that are due. 30 unless set. 0 turns sending them off, and they wait in the database. |
 | `Photos:Folder` | Where uploaded photos are kept. Choose a folder that stays when you put a new version online. The site needs to be able to write there. |
 | `Logs:Folder`, `Logs:KeepDays`, `Activity:KeepDays` | Where the log files go, and how many days logs and activity are kept. All have defaults. |
 | `Authentication:...` | The Google keys. Also add `https://your-site/signin-google` in the Google Cloud console. |
@@ -214,7 +217,7 @@ If two old accounts share an email, the older account keeps it. The other gets `
 
 ## Emails during development
 
-No mail server is needed. Emails are saved in `src/NileSpice.Web/App_Data/mail`. Open the newest file and click the link.
+No mail server is needed. Emails are saved in `src/NileSpice.Web/App_Data/mail` as web pages, with their pictures inside. Open the newest file and click the link. Booking emails are saved there too, within half a minute of when they are due.
 
 ### Send real emails with Gmail
 
@@ -231,9 +234,9 @@ dotnet user-secrets set "Email:FromAddress" "you@gmail.com" --project src/NileSp
 dotnet user-secrets set "Email:Password" $([Net.NetworkCredential]::new('', (Read-Host 'App password' -AsSecureString)).Password.Replace(' ', '')) --project src/NileSpice.Web
 ```
 
-4. Restart the site, press "Forgot password" for an account with your real email, and the email should arrive.
+4. Restart the site, press "Forgot password" for an account with your real email, and the email should arrive. Booking a table with that account sends the booking email too.
 
-The settings stay on your computer, and the tests never use them. Emails to the sample accounts come back as undelivered, because their addresses (`@nilespice.test`) are made up. If sending fails, the page still works and the log says "Could not send the password reset email". To save emails as files again, run `dotnet user-secrets remove "Email:Host" --project src/NileSpice.Web`. The app password can be cancelled at any time on the same Google page.
+The settings stay on your computer, and the tests never use them. From then on, every booking on your copy sends real emails to its guest. Emails to the sample accounts (`@nilespice.test`) aren't sent, because those addresses are made up. If a password reset email fails, the page still works and the log says "Could not send the password reset email". A booking email that fails is tried again after 1, 5, 15 and 60 minutes, and the log says "Could not send the ... email for booking ..." each time. To save emails as files again, run `dotnet user-secrets remove "Email:Host" --project src/NileSpice.Web`. The app password can be cancelled at any time on the same Google page.
 
 ## How the code is organized
 
