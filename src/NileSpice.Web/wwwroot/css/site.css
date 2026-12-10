@@ -571,6 +571,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .notice__close { width: 2.5rem; height: 2.5rem; flex: none; border: 0; border-radius: 50%; background: none; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .notice__close:hover { background: rgb(255 255 255 / .15); }
 .notice :focus-visible { outline-color: var(--turmeric); }
+/* Right after booking: the email is on its way, and a way to the inbox. */
+.booked-mail { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block: 0 1.25rem; }
+.booked-mail p { margin: 0; }
+
 .confirm { width: min(27rem, calc(100vw - 2.5rem)); padding: 2rem; border: 0; border-radius: 12px; color: var(--ink); }
 .confirm::backdrop { background: rgb(42 11 27 / .6); }
 .confirm p { margin-block: .6rem 1.6rem; }

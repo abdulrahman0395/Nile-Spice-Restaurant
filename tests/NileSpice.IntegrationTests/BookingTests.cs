@@ -320,6 +320,28 @@ public partial class BookingTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Right_after_booking_the_page_points_to_the_inbox()
+    {
+        const string OnTheWay = "The details are on their way to your email.";
+        var gmail = await NewCustomer("gmail.com");
+        var booked = (await gmail.Press(Floor(pick: [Table(1)]), "Book this table")).Location!;
+
+        var first = await gmail.Get(booked);
+        Assert.Contains(OnTheWay, first.Text);
+        Assert.Equal(["https://mail.google.com/mail/"], first.Html.QuerySelectorAll("main a[target=_blank]").Select(a => a.GetAttribute("href")));
+
+        var later = await gmail.Get(booked);
+        Assert.DoesNotContain(OnTheWay, later.Text);
+        Assert.Empty(later.Html.QuerySelectorAll("main a[target=_blank]"));
+
+        // An address with no inbox to open still hears the email is coming.
+        var other = await NewCustomer();
+        var shown = await other.Get((await other.Press(Floor(pick: [Table(2)]), "Book this table")).Location!);
+        Assert.Contains(OnTheWay, shown.Text);
+        Assert.Empty(shown.Html.QuerySelectorAll("main a[target=_blank]"));
+    }
+
+    [Fact]
     public async Task Staff_say_who_wanted_someone_elses_booking_cancelled()
     {
         var at = CairoTime.At(BookingDay, SevenPm);
@@ -857,9 +879,9 @@ public partial class BookingTests(Site site) : IAsyncLifetime
 
     private int Room(int number) => _floor.Single(p => p.Kind == PlaceKind.Room && p.Number == number).Id;
 
-    private async Task<Browser> NewCustomer()
+    private async Task<Browser> NewCustomer(string domain = "example.test")
     {
-        var email = $"{Guid.NewGuid():N}@example.test";
+        var email = $"{Guid.NewGuid():N}@{domain}";
         _newPeople.Add(email);
         var browser = site.Open();
         await browser.Register(email);

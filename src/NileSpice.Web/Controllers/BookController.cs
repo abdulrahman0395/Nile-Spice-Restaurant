@@ -17,6 +17,9 @@ public sealed class BookController(
     ISender sender, IStringLocalizer<UiText> text, IStringLocalizer<ErrorText> errors, ITextFormat format, TimeProvider clock)
     : AppController(sender, text, errors)
 {
+    /// <summary>Kept for the next page only, so the booking page says the email is coming just once.</summary>
+    public const string JustBooked = "JustBooked";
+
     [HttpGet("")]
     public Task<IActionResult> Index(BookQuery query, CancellationToken cancellationToken) =>
         ShowAsync(query.Day, query.Time, query.Length, query.GuestCount, query.Pick, null, null, cancellationToken);
@@ -30,6 +33,7 @@ public sealed class BookController(
         {
             var booking = result.Value;
             Notify(Text["Booked. {0} is yours on {1}, {2}.", Text.PlaceNames(format, booking.Places), Text.DateOf(format, booking.StartsAt), Text.Span(format, booking)]);
+            TempData[JustBooked] = booking.Code;
             // Written out, since the site makes the addresses it builds lowercase and the number is printed in capitals.
             return Redirect($"/bookings/{booking.Code}");
         }

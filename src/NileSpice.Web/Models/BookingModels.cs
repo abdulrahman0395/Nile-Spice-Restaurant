@@ -76,7 +76,9 @@ public sealed record BookPage(BookingFloor Floor, DateOnly Today, string? Note =
 }
 
 /// <param name="Link">The address the code on the ticket opens.</param>
-public sealed record BookingPage(BookingDto Booking, DateTimeOffset Now, string Link);
+/// <param name="JustBooked">The customer has just booked it, so the page says the email is on its way.</param>
+/// <param name="Inbox">Where to read that email, when the address belongs to a mail service the site knows.</param>
+public sealed record BookingPage(BookingDto Booking, DateTimeOffset Now, string Link, bool JustBooked = false, Inbox? Inbox = null);
 
 public sealed record MyBookingsPage(IReadOnlyList<BookingDto> Bookings, DateTimeOffset Now)
 {

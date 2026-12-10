@@ -15,6 +15,16 @@
 }
 <div class="wrap page page--narrow">
     <a class="link back" href="@back">@(isStaff ? L["Back to bookings"] : L["Back to your bookings"])</a>
+    @if (Model.JustBooked)
+    {
+        <div class="booked-mail">
+            <p>@L["The details are on their way to your email."]</p>
+            @if (Model.Inbox is { } inbox)
+            {
+                <a class="btn btn--primary btn--small" href="@inbox.Url" target="_blank" rel="noopener">@inbox.Label(L)</a>
+            }
+        </div>
+    }
     <article class="ticket ticket--page" aria-labelledby="booking-title">
         <p class="booking-status booking-status--@css">@status</p>
         <h1 class="ticket__name" id="booking-title">@L.PlaceNames(F, booking.Places)</h1>

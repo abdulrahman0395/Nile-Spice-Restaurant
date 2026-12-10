@@ -693,4 +693,5 @@
   <data name="Sent when someone books, before they come, and when a booking is cancelled." xml:space="preserve"><value>بتتبعت لما حد يحجز، وقبل ما ييجي، ولما الحجز يتلغي.</value></data>
   <data name="Each one goes out in the language of the page the guest booked on." xml:space="preserve"><value>كل إيميل بيروح باللغة اللي الضيف حجز بيها.</value></data>
   <data name="Back to the booking emails" xml:space="preserve"><value>ارجع لإيميلات الحجز</value></data>
+  <data name="The details are on their way to your email." xml:space="preserve"><value>التفاصيل في الطريق لإيميلك.</value></data>
 </root>

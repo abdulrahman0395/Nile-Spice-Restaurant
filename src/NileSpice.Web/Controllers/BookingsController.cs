@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using NileSpice.Application.Abstractions.Messaging;
+using NileSpice.Application.Accounts;
 using NileSpice.Application.Bookings;
 using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Users;
@@ -41,7 +42,15 @@ public sealed class BookingsController(
     public async Task<IActionResult> Show(string code, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new GetBookingQuery(code.ToUpperInvariant()), cancellationToken);
-        return result.IsSuccess ? View(new BookingPage(result.Value, clock.GetUtcNow(), Link(result.Value.Code))) : NotFound();
+        if (result.IsFailure) return NotFound();
+
+        var booking = result.Value;
+        var page = new BookingPage(booking, clock.GetUtcNow(), Link(booking.Code));
+        if (TempData[BookController.JustBooked] as string != booking.Code) return View(page);
+
+        // Right after booking, the guest hears the email is coming, with a button to their inbox when we know where it is.
+        var me = await Sender.Send(new GetProfileQuery(), cancellationToken);
+        return View(me.IsSuccess && me.Value.User.Id == booking.CustomerId ? page with { JustBooked = true, Inbox = Inboxes.For(me.Value.User.Email) } : page);
     }
 
     [HttpGet("{code}/ticket")]
