@@ -1,6 +1,8 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using NileSpice.Application.Abstractions;
 using NileSpice.Application.Abstractions.Messaging;
+using NileSpice.Application.Bookings;
 using NileSpice.Application.Messaging;
 using NileSpice.Application.People;
 using NileSpice.Application.Site;
@@ -20,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<WordBook>();
         services.AddScoped<SiteEditor>();
         services.AddScoped<PeopleGuard>();
+        services.AddScoped<IBookingMail, BookingMail>();
 
         // Order matters: log everything, then check permission, then check input, then add to the history.
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));

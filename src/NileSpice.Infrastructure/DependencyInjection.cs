@@ -105,6 +105,7 @@ public static class DependencyInjection
         var section = configuration.GetSection("Email");
         services.Configure<EmailOptions>(section);
         services.AddScoped<IAccountEmails, AccountEmails>();
+        services.AddHostedService<BookingMailer>();
 
         if (!string.IsNullOrWhiteSpace(section["Host"])) services.AddScoped<IEmailSender, SmtpEmailSender>();
         else if (environment.IsDevelopment()) services.AddScoped<IEmailSender, FolderEmailSender>();

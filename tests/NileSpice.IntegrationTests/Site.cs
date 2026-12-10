@@ -81,6 +81,8 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.AddSingleton<IAccountEmails>(Emails);
             services.AddSingleton<IEmailSender>(Mail);
+            // Its first run comes as the site starts, and could forget the emails of the years-old bookings some tests make.
+            services.Remove(services.Single(s => s.ImplementationType?.Name == "ActivityCleanup"));
             services.Configure<GoogleOptions>(GoogleDefaults.AuthenticationScheme, o => o.BackchannelHttpHandler = Provider);
         });
     }
@@ -132,6 +134,13 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await using var scope = Services.CreateAsyncScope();
         return await read(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
+
+    /// <summary>Sends the booking emails due by <paramref name="now"/>, the way the site does every half a minute.</summary>
+    public async Task SendBookingEmails(DateTimeOffset now)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IBookingMail>().SendDueAsync(now, CancellationToken.None);
     }
 
     public Task<Guid> IdOf(string email) => Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
