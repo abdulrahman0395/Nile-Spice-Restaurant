@@ -189,6 +189,12 @@
   <data name="Back to sign in" xml:space="preserve"><value>ارجع لتسجيل الدخول</value></data>
   <data name="Check your email" xml:space="preserve"><value>بُص على الإيميل بتاعك</value></data>
   <data name="If that email has an account, a link is on its way. It works for one hour." xml:space="preserve"><value>لو الإيميل ده ليه حساب، هيوصله لينك شغال لمدة ساعة.</value></data>
+  <data name="Open Gmail" xml:space="preserve"><value>افتح الجيميل</value></data>
+  <data name="Open Outlook" xml:space="preserve"><value>افتح أوتلوك</value></data>
+  <data name="Open Yahoo Mail" xml:space="preserve"><value>افتح ياهو</value></data>
+  <data name="Open iCloud Mail" xml:space="preserve"><value>افتح آي كلاود</value></data>
+  <data name="Open Proton Mail" xml:space="preserve"><value>افتح بروتون</value></data>
+  <data name="Not there? Look in Spam." xml:space="preserve"><value>مش لاقي الإيميل؟ بُص في السبام.</value></data>
   <data name="Choose a new password" xml:space="preserve"><value>اختار باسورد جديد</value></data>
   <data name="New password" xml:space="preserve"><value>الباسورد الجديد</value></data>
   <data name="Save password" xml:space="preserve"><value>احفظ الباسورد</value></data>

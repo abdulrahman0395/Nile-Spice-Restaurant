@@ -252,4 +252,38 @@ public class AccountTests(Site site)
         Assert.Equal("Check your email", page.Heading);
         Assert.DoesNotContain(site.Emails.All, m => m.To == unknown);
     }
+
+    [Theory]
+    [InlineData("gmail.com")]
+    [InlineData("GMAIL.COM")]
+    public async Task Forgot_password_links_a_Gmail_address_to_its_inbox(string domain)
+    {
+        var page = await site.Open().Send("/account/forgot-password", ("Email", $"{Guid.NewGuid():N}@{domain}"));
+
+        var inbox = Assert.Single(page.Html.QuerySelectorAll("a[target=_blank]"));
+        Assert.Equal("https://mail.google.com/mail/", inbox.GetAttribute("href"));
+        Assert.Equal("Open Gmail", inbox.TextContent.Trim());
+        Assert.Contains("noopener", inbox.GetAttribute("rel"));
+        Assert.Contains("Not there? Look in Spam.", page.Html.Body!.TextContent);
+    }
+
+    [Fact]
+    public async Task Forgot_password_shows_no_inbox_for_other_addresses()
+    {
+        var page = await site.Open().Send("/account/forgot-password", ("Email", NewEmail()));
+
+        Assert.Empty(page.Html.QuerySelectorAll("a[target=_blank]"));
+        Assert.Contains("Not there? Look in Spam.", page.Html.Body!.TextContent);
+    }
+
+    [Fact]
+    public async Task Forgot_password_names_the_inbox_in_Arabic()
+    {
+        var page = await site.Open("ar").Send("/account/forgot-password", ("Email", $"{Guid.NewGuid():N}@hotmail.com"));
+
+        var inbox = Assert.Single(page.Html.QuerySelectorAll("a[target=_blank]"));
+        Assert.Equal("https://outlook.live.com/mail/", inbox.GetAttribute("href"));
+        Assert.Equal("افتح أوتلوك", inbox.TextContent.Trim());
+        Assert.Contains("مش لاقي الإيميل؟ بُص في السبام.", page.Html.Body!.TextContent);
+    }
 }

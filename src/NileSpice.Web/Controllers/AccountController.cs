@@ -174,7 +174,7 @@ public sealed class AccountController(
         var siteUrl = site.Value.PublicUrl.TrimEnd('/');
         var result = await Sender.Send(
             new ForgotPasswordCommand(form.Email, $"{siteUrl}/account/reset-password", format.Language), cancellationToken);
-        if (result.IsSuccess) return View("ForgotPasswordSent");
+        if (result.IsSuccess) return View("ForgotPasswordSent", Inboxes.For(form.Email));
 
         AddErrors(result);
         return View(form);
