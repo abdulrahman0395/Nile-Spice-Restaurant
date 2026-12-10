@@ -8,6 +8,8 @@
     <ProjectReference Include="..\NileSpice.Infrastructure\NileSpice.Infrastructure.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Serilog.AspNetCore" />
+    <!-- Serilog and the EF tools bring in System.Text.Json 11.0.0, which has a known vulnerability. Naming it here takes the fixed version. -->
+    <PackageReference Include="System.Text.Json" />
   </ItemGroup>
   <ItemGroup>
     <!-- The letters for the booking tickets travel inside the site, so every server draws them the same. -->
