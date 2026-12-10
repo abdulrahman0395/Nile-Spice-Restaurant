@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NileSpice.Domain.Activities;
+using NileSpice.Domain.Bookings;
 using NileSpice.Infrastructure.Identity;
 
 namespace NileSpice.IntegrationTests;
@@ -206,13 +207,22 @@ public class ActivityTests(Site site)
 public class ActivityProblemTests(SiteWithLogs site) : IClassFixture<SiteWithLogs>
 {
     [Fact]
-    public async Task Old_entries_are_deleted_and_a_broken_history_never_stops_people()
+    public async Task Old_history_and_booking_emails_are_deleted_and_a_broken_history_never_stops_people()
     {
+        var (over, recent) = (Booking.NewCode(), Booking.NewCode());
         await site.Db(async db =>
         {
             foreach (var days in new[] { 400, 366, 300 })
             {
                 db.Activities.Add(ActivityEntry.Create(DateTimeOffset.UtcNow.AddDays(-days), ActivityKind.SignIn, null, null, $"{days}@old.test", null, null, null, null));
+            }
+
+            var userId = await db.Users.Where(u => u.Email == Site.Customer).Select(u => u.Id).SingleAsync();
+            var place = await db.Places.Select(p => p.Id).FirstAsync();
+            foreach (var (code, days) in new[] { (over, 31), (recent, 29) })
+            {
+                var startsAt = DateTimeOffset.UtcNow.AddDays(-days).AddHours(-2);
+                db.Bookings.Add(Booking.Create(code, userId, startsAt, startsAt.AddHours(2), 2, null, [place], startsAt.AddDays(-1)).Value);
             }
 
             return await db.SaveChangesAsync();
@@ -222,21 +232,26 @@ public class ActivityProblemTests(SiteWithLogs site) : IClassFixture<SiteWithLog
         await using (var second = site.WithWebHostBuilder(_ => { }))
         {
             second.CreateClient();
-            for (var i = 0; i < 100 && await Left() > 1; i++) await Task.Delay(100);
+            for (var i = 0; i < 100 && (await Left() > 1 || await Owed(over) > 0); i++) await Task.Delay(100);
         }
 
         Assert.Equal("300@old.test", await site.Db(db => db.Activities.Where(a => a.Email!.EndsWith("@old.test")).Select(a => a.Email).SingleAsync()));
+        Assert.Equal((0, 3), (await Owed(over), await Owed(recent)));
 
         await site.Db(db => db.Database.ExecuteSqlRawAsync("DROP TABLE Activities"));
         await site.OpenAsCustomer();
         Assert.Contains("Could not save SignIn in the activity history", site.ReadLogs());
 
         Task<int> Left() => site.Db(db => db.Activities.CountAsync(a => a.Email!.EndsWith("@old.test")));
+
+        Task<int> Owed(string code) => site.Db(db => db.Set<BookingEmail>().CountAsync(e => e.Booking.Code == code));
     }
 }
 
 public sealed class SiteWithLogs : Site
 {
+    protected override bool WithDailyCleanup => true;
+
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"NileSpiceLogs_{Guid.NewGuid():N}");
 
     protected override string LogFolder => _folder;

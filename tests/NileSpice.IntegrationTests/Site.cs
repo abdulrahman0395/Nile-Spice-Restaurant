@@ -45,6 +45,8 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected virtual bool WithAdmin => true;
 
+    protected virtual bool WithDailyCleanup => false;
+
     protected virtual string LogFolder => "";
 
     protected virtual string LogLevel => "Fatal";
@@ -82,7 +84,7 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IAccountEmails>(Emails);
             services.AddSingleton<IEmailSender>(Mail);
             // Its first run comes as the site starts, and could forget the emails of the years-old bookings some tests make.
-            services.Remove(services.Single(s => s.ImplementationType?.Name == "ActivityCleanup"));
+            if (!WithDailyCleanup) services.Remove(services.Single(s => s.ImplementationType?.Name == "ActivityCleanup"));
             services.Configure<GoogleOptions>(GoogleDefaults.AuthenticationScheme, o => o.BackchannelHttpHandler = Provider);
         });
     }
