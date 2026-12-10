@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using Microsoft.EntityFrameworkCore;
@@ -238,6 +239,36 @@ public class BookingEmailTests(Site site) : IAsyncLifetime
         {
             await admin.Send("/site", "/site/reset", ("part", nameof(SitePart.Visit)));
         }
+    }
+
+    [Fact]
+    public async Task The_address_on_the_band_opens_the_map_in_the_bands_color()
+    {
+        // Mail apps turn an address into a blue link of their own, which can't be read on the band.
+        const string Address = "42 Tahrir St, Downtown, Cairo";
+        var (_, page) = await Write(BookingEmailKind.Confirmation);
+        var link = Assert.Single(page.QuerySelectorAll("a"), a => a.TextContent == Address);
+        Assert.Equal(VisitPart.Default.MapLink, link.GetAttribute("href"));
+        var color = Color(link.GetAttribute("style"));
+        Assert.NotEmpty(color);
+        Assert.Equal(Color(link.ParentElement!.GetAttribute("style")), color);
+        Assert.Contains("text-decoration:none", link.GetAttribute("style"));
+
+        // With no map link set, it opens a map search for the address instead of being left for the mail app to color.
+        var admin = await site.OpenAsOwner();
+        await admin.Fill("/site/visit", ("MapLink", ""));
+        try
+        {
+            var (_, noMap) = await Write(BookingEmailKind.Confirmation);
+            var search = Assert.Single(noMap.QuerySelectorAll("a"), a => a.TextContent == Address);
+            Assert.Equal("https://www.google.com/maps/search/?api=1&query=42%20Tahrir%20St%2C%20Downtown%2C%20Cairo", search.GetAttribute("href"));
+        }
+        finally
+        {
+            await admin.Send("/site", "/site/reset", ("part", nameof(SitePart.Visit)));
+        }
+
+        static string Color(string? style) => Regex.Match(style ?? "", "(?:^|;)color:([^;]+)").Groups[1].Value;
     }
 
     [Fact]

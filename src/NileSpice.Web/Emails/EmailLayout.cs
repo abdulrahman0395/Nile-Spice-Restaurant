@@ -13,8 +13,11 @@ public sealed record EmailTicket(
 
 public sealed record EmailButton(string Text, string Link, string? Note);
 
+/// <summary>The restaurant's address and the map it opens.</summary>
+public sealed record EmailPlace(string Text, string Map);
+
 public sealed record EmailPage(
-    Language Language, Palette Colors, string SiteName, string? Address, string Subject, string Title, string Greeting, string Message,
+    Language Language, Palette Colors, string SiteName, EmailPlace? Address, string Subject, string Title, string Greeting, string Message,
     EmailTicket? Ticket, EmailButton? Button, string? SmallPrint, IReadOnlyList<string> Footer);
 
 /// <summary>
@@ -60,7 +63,11 @@ public static class EmailLayout
             <td style="vertical-align:middle;text-align:{start}">
             <div style="font-family:{titleFont};font-weight:{titleWeight};font-size:26px;line-height:1.2;color:#ffffff">{Encode(page.SiteName)}</div>
             """);
-        if (page.Address is { } address) html.Append($"""<div style="margin-top:4px;font-size:13px;color:{onMain}">{Encode(address)}</div>""");
+        // A link of our own in the band's color: mail apps leave it alone, where they'd turn a bare address into a blue link.
+        if (page.Address is { } address)
+        {
+            html.Append($"""<div style="margin-top:4px;font-size:13px;color:{onMain}"><a href="{Encode(address.Map)}" style="color:{onMain};text-decoration:none">{Encode(address.Text)}</a></div>""");
+        }
         html.Append($"""
             </td>
             </tr></table>

@@ -98,10 +98,12 @@ public sealed class EmailWriter(
     }
 
     /// <summary>Only while the Visit part is shown on the site, the same as the ticket.</summary>
-    private string? Address()
+    private EmailPlace? Address()
     {
-        if (!site.Current.Visit.IsShown) return null;
-        return text["Downtown, Cairo"].Value is { Length: > 0 } second ? text["{0}, {1}", text["42 Tahrir St"], second] : text["42 Tahrir St"];
+        var visit = site.Current.Visit;
+        if (!visit.IsShown) return null;
+        var address = text["Downtown, Cairo"].Value is { Length: > 0 } second ? text["{0}, {1}", text["42 Tahrir St"], second].Value : text["42 Tahrir St"].Value;
+        return new EmailPlace(address, visit.MapLink ?? $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(address)}");
     }
 
     /// <summary>Each number kept left to right, so an Arabic sentence doesn't scramble its brackets and plus sign.</summary>
