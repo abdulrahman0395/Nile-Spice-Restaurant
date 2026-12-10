@@ -71,10 +71,25 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(b => b.Code).IsUnique();
         builder.Property(b => b.Note).HasMaxLength(Booking.MaxNoteLength);
         builder.HasIndex(b => b.StartsAt);
+        builder.Property(b => b.Language).HasConversion<string>().HasMaxLength(10);
 
         // Deleting an account takes its bookings along.
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(b => b.Places).WithOne().HasForeignKey(p => p.BookingId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(b => b.Emails).WithOne(e => e.Booking).HasForeignKey(e => e.BookingId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class BookingEmailConfiguration : IEntityTypeConfiguration<BookingEmail>
+{
+    public void Configure(EntityTypeBuilder<BookingEmail> builder)
+    {
+        builder.ToTable("BookingEmails");
+        builder.Property(e => e.Kind).HasConversion<string>().HasMaxLength(30);
+        builder.Property(e => e.Outcome).HasConversion<string>().HasMaxLength(10);
+
+        // The sender only ever looks for emails not done yet.
+        builder.HasIndex(e => e.DueAt).HasFilter("[DoneAt] IS NULL");
     }
 }
 

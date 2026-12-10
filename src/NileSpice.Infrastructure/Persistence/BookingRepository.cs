@@ -37,6 +37,13 @@ internal sealed class BookingRepository(AppDbContext db) : IBookingRepository
 
     public void Add(Booking booking) => db.Bookings.Add(booking);
 
+    public Task<List<BookingEmail>> ListDueEmailsAsync(DateTimeOffset now, int take, CancellationToken cancellationToken) =>
+        db.Set<BookingEmail>().Include(e => e.Booking).Where(e => e.DoneAt == null && e.DueAt <= now)
+            .OrderBy(e => e.DueAt).ThenBy(e => e.Id).Take(take).ToListAsync(cancellationToken);
+
+    public Task<int> ForgetEmailsAsync(DateTimeOffset endedBefore, CancellationToken cancellationToken) =>
+        db.Set<BookingEmail>().Where(e => e.Booking.EndsAt < endedBefore).ExecuteDeleteAsync(cancellationToken);
+
     // Not cancelled, and somebody came or still can. The same rule as Booking.NobodyCame, in a form the database runs.
     private IQueryable<Booking> Holding(DateTimeOffset now)
     {

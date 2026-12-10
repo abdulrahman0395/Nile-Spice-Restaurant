@@ -18,7 +18,7 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -252,6 +252,11 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                     b.Property<int>("Guests")
                         .HasColumnType("int");
 
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<string>("Note")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
@@ -277,6 +282,45 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_Bookings_Times", "[EndsAt] > [StartsAt]");
                         });
+                });
+
+            modelBuilder.Entity("NileSpice.Domain.Bookings.BookingEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Failures")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("DueAt")
+                        .HasFilter("[DoneAt] IS NULL");
+
+                    b.ToTable("BookingEmails", (string)null);
                 });
 
             modelBuilder.Entity("NileSpice.Domain.Bookings.Place", b =>
@@ -644,6 +688,17 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("NileSpice.Domain.Bookings.BookingEmail", b =>
+                {
+                    b.HasOne("NileSpice.Domain.Bookings.Booking", "Booking")
+                        .WithMany("Emails")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
             modelBuilder.Entity("NileSpice.Domain.Dishes.Dish", b =>
                 {
                     b.HasOne("NileSpice.Domain.Dishes.Course", null)
@@ -665,8 +720,11 @@ namespace NileSpice.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull);
                 });
+
             modelBuilder.Entity("NileSpice.Domain.Bookings.Booking", b =>
                 {
+                    b.Navigation("Emails");
+
                     b.Navigation("Places");
                 });
 #pragma warning restore 612, 618

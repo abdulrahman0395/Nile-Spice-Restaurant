@@ -29,6 +29,7 @@ public sealed class Booking
     private const string CodeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     private readonly List<BookedPlace> _places = [];
+    private readonly List<BookingEmail> _emails = [];
 
     // For EF Core.
     private Booking()
@@ -62,6 +63,11 @@ public sealed class Booking
 
     public IReadOnlyList<BookedPlace> Places => _places;
 
+    /// <summary>The language the guest booked in. Their emails are written in it.</summary>
+    public Language Language { get; private set; }
+
+    public IReadOnlyList<BookingEmail> Emails => _emails;
+
     public static string NewCode() => RandomNumberGenerator.GetString(CodeLetters, CodeLength);
 
     /// <summary>Nobody came by <see cref="NoShowAt"/>. Nothing is saved then: the booking counts as cancelled from that moment.</summary>
@@ -88,28 +94,36 @@ public sealed class Booking
     }
 
     public static Result<Booking> Create(
-        string code, Guid userId, DateTimeOffset startsAt, DateTimeOffset endsAt, int guests, string? note, IEnumerable<int> placeIds, DateTimeOffset now)
+        string code, Guid userId, DateTimeOffset startsAt, DateTimeOffset endsAt, int guests, string? note, IEnumerable<int> placeIds,
+        DateTimeOffset now, Language language = Language.English)
     {
         var check = Check(guests, note);
         if (check.IsFailure) return Result<Booking>.Failure(check.Errors);
 
         var booking = new Booking
         {
-            Code = code, UserId = userId, StartsAt = startsAt, EndsAt = endsAt, Guests = guests, Note = FreeText.Clean(note), CreatedAt = now
+            Code = code, UserId = userId, StartsAt = startsAt, EndsAt = endsAt, Guests = guests, Note = FreeText.Clean(note), CreatedAt = now,
+            Language = language
         };
         booking._places.AddRange(placeIds.Distinct().Select(id => new BookedPlace(id)));
+        booking.Owe(BookingEmailKind.Confirmation, now);
+        var reminder = startsAt.AddMinutes(-BookingEmail.ReminderBefore);
+        if (reminder > now) booking.Owe(BookingEmailKind.Reminder, reminder);
+        booking.Owe(BookingEmailKind.NobodyCame, booking.NoShowAt);
         return booking;
     }
 
     /// <summary>
     /// Customers can cancel until it starts. Staff can until it cancels itself, for guests who call to say they can't come.
+    /// The guest gets an email saying who wanted it cancelled.
     /// </summary>
-    public Result Cancel(DateTimeOffset at, bool byStaff)
+    public Result Cancel(DateTimeOffset at, bool byStaff, CancelledBy by = CancelledBy.Guest)
     {
         if (CancelledAt is not null || NobodyCame(at)) return Result.Failure(BookingErrors.AlreadyCancelled);
         if (ArrivedAt is not null || (!byStaff && at >= StartsAt)) return Result.Failure(BookingErrors.TooLateToCancel);
 
         CancelledAt = at;
+        Owe(by == CancelledBy.Restaurant ? BookingEmailKind.CancelledByRestaurant : BookingEmailKind.CancelledAsAsked, at);
         return Result.Success();
     }
 
@@ -124,6 +138,8 @@ public sealed class Booking
         ArrivedAt = at;
         return Result.Success();
     }
+
+    private void Owe(BookingEmailKind kind, DateTimeOffset dueAt) => _emails.Add(new BookingEmail(this, kind, dueAt));
 }
 
 /// <summary>One of the places a booking holds.</summary>

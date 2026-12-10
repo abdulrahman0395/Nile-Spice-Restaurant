@@ -25,6 +25,12 @@ public interface IBookingRepository
     Task<bool> PlaceIsBookedAsync(int placeId, DateTimeOffset now, CancellationToken cancellationToken);
 
     void Add(Booking booking);
+
+    /// <summary>Emails due by <paramref name="now"/> and not done yet, with their bookings, oldest first.</summary>
+    Task<List<BookingEmail>> ListDueEmailsAsync(DateTimeOffset now, int take, CancellationToken cancellationToken);
+
+    /// <summary>Deletes the emails of bookings that ended before <paramref name="endedBefore"/>. Returns how many went.</summary>
+    Task<int> ForgetEmailsAsync(DateTimeOffset endedBefore, CancellationToken cancellationToken);
 }
 
 public interface IBookingLock : IAsyncDisposable

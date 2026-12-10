@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Bookings;
+using NileSpice.Domain.Common;
 using NileSpice.Infrastructure.Persistence;
 
 namespace NileSpice.IntegrationTests;
@@ -195,6 +196,20 @@ public class OldDatabaseTests(SiteOnOldDatabase site) : IClassFixture<SiteOnOldD
                 """);
             Assert.Equal(6, await db.Database.SqlQueryRaw<int>("SELECT Id AS Value FROM AspNetUsers WHERE FullName = N'Next'").SingleAsync());
             await db.Database.ExecuteSqlRawAsync("DELETE FROM AspNetUsers WHERE FullName = N'Next'");
+            await migrator.MigrateAsync();
+            return 0;
+        });
+
+        // A booking from before the emails is in English and owes nobody an email, and the emails can be taken away again.
+        await site.Db(async db =>
+        {
+            var old = await db.Bookings.AsNoTracking().Include(b => b.Emails).SingleAsync(b => b.Code == "MOVEDBKG");
+            Assert.Equal((Language.English, 0), (old.Language, old.Emails.Count));
+
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync("AccountGuids");
+            Assert.DoesNotContain("BookingEmails", await TablesIn(db));
+            Assert.DoesNotContain("Language", await ColumnsOf(db, "Bookings"));
             await migrator.MigrateAsync();
             return 0;
         });
