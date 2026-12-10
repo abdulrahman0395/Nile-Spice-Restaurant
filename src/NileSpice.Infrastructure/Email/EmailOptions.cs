@@ -15,4 +15,7 @@ public sealed class EmailOptions
 
     /// <summary>Where emails are saved during development, so links can be opened without a mail server.</summary>
     public string Folder { get; set; } = "App_Data/mail";
+
+    /// <summary>How often the booking emails waiting to go out are sent, in seconds. 0 turns the sending off.</summary>
+    public int QueueSeconds { get; set; } = 30;
 }

@@ -35,6 +35,8 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
 
     public SentEmails Emails { get; } = new();
 
+    public SentMail Mail { get; } = new();
+
     public FakeProvider Provider { get; } = new();
 
     protected virtual bool WithProviderKeys => true;
@@ -59,6 +61,9 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Serilog:MinimumLevel:Default", LogLevel);
         builder.UseSetting("Serilog:MinimumLevel:Override:Microsoft.AspNetCore", "Fatal");
         builder.UseSetting("Serilog:MinimumLevel:Override:Microsoft.EntityFrameworkCore", "Fatal");
+
+        // Tests send the booking emails themselves, at the times they choose.
+        builder.UseSetting("Email:QueueSeconds", "0");
         if (WithAdmin)
         {
             builder.UseSetting("FirstAdmin:FullName", "Demo Admin");
@@ -75,6 +80,7 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IAccountEmails>(Emails);
+            services.AddSingleton<IEmailSender>(Mail);
             services.Configure<GoogleOptions>(GoogleDefaults.AuthenticationScheme, o => o.BackchannelHttpHandler = Provider);
         });
     }
@@ -187,6 +193,21 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
 
 [CollectionDefinition("site")]
 public class SiteCollection : ICollectionFixture<Site>;
+
+/// <summary>Keeps every email instead of sending it. While down, it fails like a mail server that can't be reached.</summary>
+public sealed class SentMail : IEmailSender
+{
+    public List<EmailMessage> All { get; } = [];
+
+    public bool IsDown { get; set; }
+
+    public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
+    {
+        if (IsDown) throw new IOException("The mail server can't be reached.");
+        All.Add(message);
+        return Task.CompletedTask;
+    }
+}
 
 public sealed class SentEmails : IAccountEmails
 {
