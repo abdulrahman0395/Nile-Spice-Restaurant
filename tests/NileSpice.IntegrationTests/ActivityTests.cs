@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using NileSpice.Domain.Activities;
 using NileSpice.Domain.Bookings;
 using NileSpice.Infrastructure.Identity;
@@ -274,6 +275,25 @@ public sealed class SiteWithLogs : Site
     {
         base.Dispose(disposing);
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+    }
+}
+
+public class LoggedErrorTests(SiteWithLogs site) : IClassFixture<SiteWithLogs>
+{
+    [Fact]
+    public void An_email_address_in_an_error_never_reaches_the_log()
+    {
+        // Some mail servers say the address back when they refuse an email, and a database error can quote the value it refused.
+        var logger = site.Services.GetRequiredService<ILogger<LoggedErrorTests>>();
+        var refused = new InvalidOperationException($"550 5.1.1 <{Site.Customer}>: Recipient address rejected", new IOException("Sent as some.one+site@gmail.com"));
+        logger.LogWarning(refused, "Could not send the email");
+
+        var log = site.ReadLogs();
+        Assert.Contains("WRN LoggedErrorTests: Could not send the email", log);
+        Assert.Contains("550 5.1.1 <[email]>: Recipient address rejected", log);
+        Assert.Contains("Sent as [email]", log);
+        Assert.DoesNotContain(Site.Customer, log);
+        Assert.DoesNotContain("gmail.com", log);
     }
 }
 

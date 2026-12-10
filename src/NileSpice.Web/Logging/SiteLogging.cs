@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -14,10 +15,11 @@ public sealed class LogFileOptions
 }
 
 /// <summary>Serilog: what happens on the site goes to the console and to one file per day.</summary>
-public static class SiteLogging
+public static partial class SiteLogging
 {
     // Such as "2026-12-06 17:55:03 +02:00 INF Request: GET /book answered 200 in 5 ms, user 9b1e4c7a-52d3-4f0e-a1c8-08de34f7a2b6, ::1".
-    private const string Template = "{Timestamp:yyyy-MM-dd HH:mm:ss zzz} {Level:u3} {LogSource}: {Message:lj}{NewLine}{Exception}";
+    // The error comes from ErrorEnricher rather than {Exception}, so it is written without email addresses.
+    private const string Template = "{Timestamp:yyyy-MM-dd HH:mm:ss zzz} {Level:u3} {LogSource}: {Message:lj}{NewLine}{Error:l}";
     private const long MaxFileBytes = 10 * 1024 * 1024;
     private const int MaxFiles = 100;
 
@@ -31,6 +33,7 @@ public static class SiteLogging
                 .Enrich.FromLogContext()
                 .Enrich.With<SingleLineEnricher>()
                 .Enrich.With<SourceEnricher>()
+                .Enrich.With<ErrorEnricher>()
                 .WriteTo.Console(outputTemplate: Template);
 
             if (string.IsNullOrWhiteSpace(files.Folder)) return;
@@ -87,6 +90,23 @@ public static class SiteLogging
             var parts = name.Split('.');
             return name.StartsWith("NileSpice.", StringComparison.Ordinal) || parts.Length < 2 ? parts[^1] : $"{parts[^2]}.{parts[^1]}";
         }
+    }
+
+    /// <summary>
+    /// The error, with any email address in it hidden: some mail servers say the address back when they refuse an email, and a
+    /// database error can quote the value it refused.
+    /// </summary>
+    internal sealed partial class ErrorEnricher : ILogEventEnricher
+    {
+        public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
+        {
+            if (logEvent.Exception is null) return;
+            var text = EmailAddress().Replace(logEvent.Exception.ToString(), "[email]") + Environment.NewLine;
+            logEvent.AddOrUpdateProperty(new LogEventProperty("Error", new ScalarValue(text)));
+        }
+
+        [GeneratedRegex(@"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")]
+        private static partial Regex EmailAddress();
     }
 
     /// <summary>Takes line breaks out of logged values, so nobody can fake log lines with a trick address.</summary>
