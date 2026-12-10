@@ -141,6 +141,32 @@ public class BookingEmailTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_email_sent_as_the_site_stops_is_not_sent_again()
+    {
+        var code = await Book(9);
+        using var stopping = new CancellationTokenSource();
+
+        // The site starts shutting down while the confirmation is on its way.
+        site.Mail.Sending = message =>
+        {
+            if (message.Html.Contains(code)) stopping.Cancel();
+            return Task.CompletedTask;
+        };
+        try
+        {
+            var stopped = await Record.ExceptionAsync(() => site.SendBookingEmails(DateTimeOffset.UtcNow, stopping.Token));
+            Assert.True(stopped is null or OperationCanceledException, stopped?.ToString());
+        }
+        finally
+        {
+            site.Mail.Sending = null;
+        }
+
+        await site.SendBookingEmails(DateTimeOffset.UtcNow);
+        Assert.Equal([Confirmed], MailFor(code).Select(m => m.Subject));
+    }
+
+    [Fact]
     public async Task A_failed_email_is_tried_again()
     {
         var (first, second) = (await Book(9), await Book(10));

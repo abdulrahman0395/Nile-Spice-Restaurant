@@ -22,7 +22,9 @@ internal sealed class BookingMail(
             foreach (var email in due)
             {
                 await SendAsync(email, now, cancellationToken);
-                await unitOfWork.SaveChangesAsync(cancellationToken);
+
+                // Saved even while the site is stopping, so an email that went out doesn't go out again after a restart.
+                await unitOfWork.SaveChangesAsync(CancellationToken.None);
             }
         }
         while (due.Count == Batch);

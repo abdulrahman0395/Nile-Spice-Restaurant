@@ -139,10 +139,10 @@ public class Site : WebApplicationFactory<Program>, IAsyncLifetime
     }
 
     /// <summary>Sends the booking emails due by <paramref name="now"/>, the way the site does every half a minute.</summary>
-    public async Task SendBookingEmails(DateTimeOffset now)
+    public async Task SendBookingEmails(DateTimeOffset now, CancellationToken stopping = default)
     {
         await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<IBookingMail>().SendDueAsync(now, CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<IBookingMail>().SendDueAsync(now, stopping);
     }
 
     public Task<Guid> IdOf(string email) => Db(db => db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync());
