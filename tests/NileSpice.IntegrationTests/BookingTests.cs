@@ -426,9 +426,13 @@ public partial class BookingTests(Site site) : IAsyncLifetime
 
         await using var scope = site.Services.CreateAsyncScope();
         var hours = scope.ServiceProvider.GetRequiredService<ISiteContent>().Current.Hours;
-        var (from, to) = BookingTimes.Window(hours, BookingTimes.DayOf(hours, DateTimeOffset.UtcNow));
-        await Insert(Site.Customer, from.AddHours(13), 60, 3, [Table(6)]);
-        await Insert(Site.Customer, from.AddHours(14), 60, 4, [Table(10)]);
+        var now = DateTimeOffset.UtcNow;
+        var (from, to) = BookingTimes.Window(hours, BookingTimes.DayOf(hours, now));
+
+        // They start no more than 20 minutes before now, so neither has cancelled itself as a no-show, whatever the time of day.
+        var first = now.AddMinutes(-20) > from ? now.AddMinutes(-20) : from;
+        await Insert(Site.Customer, first, 60, 3, [Table(6)]);
+        await Insert(Site.Customer, first.AddMinutes(10), 60, 4, [Table(10)]);
         await Insert(Site.Customer, to, 60, 5, [Table(11)]);
         var cancelled = await Insert(Site.Customer, from.AddHours(15), 60, 5, [Table(12)]);
         await site.Db(db => db.Bookings.Where(b => b.Code == cancelled).ExecuteUpdateAsync(set => set.SetProperty(b => b.CancelledAt, DateTimeOffset.UtcNow)));
