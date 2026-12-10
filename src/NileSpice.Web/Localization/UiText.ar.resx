@@ -470,7 +470,6 @@
   <data name="Link to the photo credits" xml:space="preserve"><value>لينك "الصور دي لمين"</value></data>
   <data name="Designer" xml:space="preserve"><value>المصمم</value></data>
   <data name="Subject. {0} is the restaurant name." xml:space="preserve"><value>عنوان الإيميل. {0} هو اسم المطعم.</value></data>
-  <data name="Greeting. {0} is the person's name." xml:space="preserve"><value>السلام. {0} هو اسم الشخص.</value></data>
   <data name="Message. {0} is the restaurant name." xml:space="preserve"><value>الرسالة. {0} هو اسم المطعم.</value></data>
   <data name="Button" xml:space="preserve"><value>الزرار</value></data>
   <data name="Last line" xml:space="preserve"><value>آخر سطر</value></data>
@@ -672,4 +671,26 @@
   <data name="We're cancelling it" xml:space="preserve"><value>إحنا اللي بنلغيه</value></data>
   <data name="We'll email the guest." xml:space="preserve"><value>هنبعت للضيف إيميل.</value></data>
   <data name="Keep it" xml:space="preserve"><value>خلّيه</value></data>
+  <data name="Greeting of every email. {0} is the person's name." xml:space="preserve"><value>السلام في أول كل إيميل. {0} هو اسم الشخص.</value></data>
+  <data name="Phone numbers at the bottom of every email. {0} is the numbers." xml:space="preserve"><value>أرقام التليفون في آخر كل إيميل. {0} هي الأرقام.</value></data>
+  <data name="Message. {0} is the place, {1} the day and {2} the time." xml:space="preserve"><value>الرسالة. {0} هو المكان، و{1} اليوم، و{2} الوقت.</value></data>
+  <data name="Button. The reminder has it too." xml:space="preserve"><value>الزرار. موجود في إيميل التذكير كمان.</value></data>
+  <data name="Under the button. The reminder has it too." xml:space="preserve"><value>تحت الزرار. موجود في إيميل التذكير كمان.</value></data>
+  <data name="Bottom line of every booking email. {0} is the restaurant name." xml:space="preserve"><value>آخر سطر في كل إيميلات الحجز. {0} هو اسم المطعم.</value></data>
+  <data name="Button. Every email about a cancelled booking has it." xml:space="preserve"><value>الزرار. موجود في كل إيميل عن حجز اتلغى.</value></data>
+  <data name="Last line. {0} is the phone numbers. Left out while the address and phones are hidden." xml:space="preserve"><value>آخر سطر. {0} هي أرقام التليفون. مش بيظهر طول ما العنوان والتليفونات مستخبيين.</value></data>
+  <data name="Message. {0} is the time." xml:space="preserve"><value>الرسالة. {0} هو الوقت.</value></data>
+  <data name="Booking confirmed" xml:space="preserve"><value>تأكيد الحجز</value></data>
+  <data name="Sent as soon as someone books." xml:space="preserve"><value>بيتبعت أول ما حد يحجز.</value></data>
+  <data name="Reminder" xml:space="preserve"><value>التذكير</value></data>
+  <data name="Sent three hours before the booking." xml:space="preserve"><value>بيتبعت قبل الحجز بتلات ساعات.</value></data>
+  <data name="Cancelled as asked" xml:space="preserve"><value>اتلغى زي ما الضيف طلب</value></data>
+  <data name="Sent when the guest cancels, or asks you to." xml:space="preserve"><value>بيتبعت لما الضيف يلغي، أو يطلب منكم تلغوا.</value></data>
+  <data name="Cancelled by you" xml:space="preserve"><value>إنتوا اللي لغيتوه</value></data>
+  <data name="Sent when you cancel a booking yourselves." xml:space="preserve"><value>بيتبعت لما تلغوا حجز بنفسكم.</value></data>
+  <data name="Sent half an hour after the start when nobody came." xml:space="preserve"><value>بيتبعت بعد الميعاد بنص ساعة لو محدش جه.</value></data>
+  <data name="Booking emails" xml:space="preserve"><value>إيميلات الحجز</value></data>
+  <data name="Sent when someone books, before they come, and when a booking is cancelled." xml:space="preserve"><value>بتتبعت لما حد يحجز، وقبل ما ييجي، ولما الحجز يتلغي.</value></data>
+  <data name="Each one goes out in the language of the page the guest booked on." xml:space="preserve"><value>كل إيميل بيروح باللغة اللي الضيف حجز بيها.</value></data>
+  <data name="Back to the booking emails" xml:space="preserve"><value>ارجع لإيميلات الحجز</value></data>
 </root>

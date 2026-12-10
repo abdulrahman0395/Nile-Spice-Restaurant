@@ -12,7 +12,12 @@ public enum SitePart
     Hours,
     Look,
     Footer,
-    Emails
+    Emails,
+    BookedEmail,
+    ReminderEmail,
+    CancelledEmail,
+    RestaurantCancelledEmail,
+    NobodyCameEmail
 }
 
 /// <summary>The top of the home page. Without a photo, the stitched pattern shows.</summary>

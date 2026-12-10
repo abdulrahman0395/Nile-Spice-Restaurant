@@ -4,7 +4,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NileSpice.Application.Abstractions;
+using NileSpice.Application.Bookings;
+using NileSpice.Domain.Bookings;
 using NileSpice.Domain.Common;
+using NileSpice.Domain.Restaurant;
 using NileSpice.Domain.Site;
 using SkiaSharp;
 
@@ -485,6 +488,56 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
              "Editing the address and phones", "Editing the story", "Editing the dishes on the home page", "Editing the welcome"],
             page.Html.QuerySelectorAll(".log tbody tr").Take(8).Select(row => row.QuerySelectorAll("td")[2].TextContent.Trim().Split('\n')[0].Trim()));
         Assert.Contains(Site.Owner, page.Text);
+    }
+
+    [Fact]
+    public async Task The_owner_edits_each_booking_email_in_both_languages()
+    {
+        var admin = await site.OpenAsOwner();
+        Assert.NotNull((await admin.Get("/site")).Html.QuerySelector("main a[href='/site/booking-emails']"));
+        Assert.Equal(
+            ["booked", "reminder", "cancelled", "restaurant-cancelled", "nobody-came"],
+            (await admin.Get("/site/booking-emails")).Html.QuerySelectorAll("main a[href^='/site/booking-emails/']")
+                .Select(a => a.GetAttribute("href")!["/site/booking-emails/".Length..]));
+
+        await admin.Fill("/site/booking-emails/booked", ("Words[0].English", "{0}: your table is booked"), ("Words[0].Arabic", "{0}: الترابيزة اتحجزت"));
+        await admin.Fill("/site/booking-emails/reminder", ("Words[0].English", "{0} tonight"));
+        Assert.Equal("Nile & Spice: your table is booked", (await BookingEmail(BookingEmailKind.Confirmation, Language.English)).Subject);
+        Assert.Equal("نايل آند سبايس: الترابيزة اتحجزت", (await BookingEmail(BookingEmailKind.Confirmation, Language.Arabic)).Subject);
+
+        await admin.Send("/site/booking-emails/booked", "/site/reset", ("part", nameof(SitePart.BookedEmail)));
+        Assert.Equal("Your booking at Nile & Spice is confirmed", (await BookingEmail(BookingEmailKind.Confirmation, Language.English)).Subject);
+        Assert.Equal("Nile & Spice tonight", (await BookingEmail(BookingEmailKind.Reminder, Language.English)).Subject);
+    }
+
+    [Fact]
+    public async Task An_emptied_line_leaves_no_gap_in_the_email()
+    {
+        var admin = await site.OpenAsOwner();
+        await admin.Fill("/site/booking-emails/booked", ("Words[4].English", ""), ("Words[5].English", ""));
+
+        var page = new HtmlParser().ParseDocument((await BookingEmail(BookingEmailKind.Confirmation, Language.English)).Html);
+
+        Assert.DoesNotContain("The ticket is there to download.", page.Body!.TextContent);
+        Assert.DoesNotContain("because you booked", page.Body.TextContent);
+        Assert.DoesNotContain(page.Body.QuerySelectorAll("p, div"), e => e.Children.Length == 0 && e.TextContent.Trim().Length == 0);
+    }
+
+    [Fact]
+    public async Task An_unknown_booking_email_is_not_found()
+    {
+        var admin = await site.OpenAsOwner();
+        Assert.Equal(404, (await admin.Get("/site/booking-emails/invoice")).Code);
+        Assert.Equal(404, (await admin.Send("/site/booking-emails", "/site/booking-emails/invoice", ("Words[0].Key", "Booking number"))).Code);
+    }
+
+    private async Task<EmailMessage> BookingEmail(BookingEmailKind kind, Language language)
+    {
+        var start = new DateTimeOffset(2026, 12, 18, 17, 0, 0, TimeSpan.Zero);
+        var booking = new BookingDto("K7M3QX9P", start, start.AddHours(2), 2, null, [new PlaceDto(1, PlaceKind.Table, 6, 6, 0, 0)], start.AddDays(-1), null, null,
+            Guid.NewGuid(), "Sara", null);
+        await using var scope = site.Services.CreateAsyncScope();
+        return scope.ServiceProvider.GetRequiredService<IEmailWriter>().Booking(kind, booking, language, "Sara", "sara@example.com");
     }
 
     private async Task<EmailMessage> PasswordEmail()

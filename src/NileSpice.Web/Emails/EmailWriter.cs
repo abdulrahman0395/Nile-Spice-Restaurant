@@ -39,7 +39,7 @@ public sealed class EmailWriter(
         var name = text["Nile & Spice"].Value;
         var (places, day, time) = (text.PlaceNames(format, booking.Places), text.DateOf(format, booking.StartsAt), text.Span(format, booking));
         var phones = Phones();
-        var open = new EmailButton(text["Open your booking"], BookingQr.Link(options.Value.PublicUrl, booking.Code), text["The ticket is there to download."]);
+        var open = new EmailButton(text["Open your booking"], BookingQr.Link(options.Value.PublicUrl, booking.Code), Optional(text["The ticket is there to download."]));
         var again = new EmailButton(text["Book another time"], $"{options.Value.PublicUrl.TrimEnd('/')}/book", Note: null);
         var lateRule = text.LateRule(format, booking);
 
@@ -54,11 +54,11 @@ public sealed class EmailWriter(
             BookingEmailKind.CancelledAsAsked => (
                 text["Your booking at {0} is cancelled", name], text["Your booking is cancelled"],
                 text["As you asked, we cancelled {0} on {1}, {2}.", places, day, time], again,
-                phones is null ? null : text["If you didn't ask for this, call us on {0}.", phones].Value, false),
+                phones is null ? null : Optional(text["If you didn't ask for this, call us on {0}.", phones]), false),
             BookingEmailKind.CancelledByRestaurant => (
                 text["We had to cancel your booking at {0}", name], text["We're sorry"],
                 text["We're sorry, but we had to cancel {0} on {1}, {2}.", places, day, time], again,
-                phones is null ? null : text["Call us on {0} and we'll find you another time.", phones].Value, false),
+                phones is null ? null : Optional(text["Call us on {0} and we'll find you another time.", phones]), false),
             BookingEmailKind.NobodyCame => (
                 text["We missed you at {0}", name], text["We missed you"],
                 text["Nobody had come by {0}, half an hour after the start, so the booking cancelled itself.", format.Time(BookingText.TimeOfDay(booking.NoShowAt))],
@@ -113,8 +113,8 @@ public sealed class EmailWriter(
     private List<string> Footer(string name, bool booked)
     {
         List<string> lines = [];
-        if (Phones() is { } phones) lines.Add(text["Call us on {0}", phones]);
-        if (booked) lines.Add(text["You're getting this email because you booked at {0}.", name]);
+        if (Phones() is { } phones && Optional(text["Call us on {0}", phones]) is { } call) lines.Add(call);
+        if (booked && Optional(text["You're getting this email because you booked at {0}.", name]) is { } why) lines.Add(why);
         return lines;
     }
 

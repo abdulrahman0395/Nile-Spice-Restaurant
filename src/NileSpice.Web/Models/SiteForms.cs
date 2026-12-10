@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.Extensions.Localization;
 using NileSpice.Application.Abstractions;
 using NileSpice.Application.Dashboard;
 using NileSpice.Application.Site;
@@ -219,6 +220,40 @@ public sealed class EmailsForm : PartForm
     public SaveWordsCommand ToCommand() => new(ToEdits());
 
     public static EmailsForm From(EditablePart part) => new() { Words = Read(part) };
+}
+
+/// <summary>The booking emails' edit pages, by the end of their address.</summary>
+public static class BookingEmailPages
+{
+    public static readonly IReadOnlyList<(string Slug, SitePart Part)> All =
+    [
+        ("booked", SitePart.BookedEmail), ("reminder", SitePart.ReminderEmail), ("cancelled", SitePart.CancelledEmail),
+        ("restaurant-cancelled", SitePart.RestaurantCancelledEmail), ("nobody-came", SitePart.NobodyCameEmail)
+    ];
+
+    public static SitePart? PartOf(string? slug) => All.Where(page => page.Slug == slug).Select(page => (SitePart?)page.Part).FirstOrDefault();
+
+    /// <summary>Its name, and when it goes out.</summary>
+    public static (string Name, string About) Describe(IStringLocalizer<UiText> text, SitePart part) => part switch
+    {
+        SitePart.BookedEmail => (text["Booking confirmed"], text["Sent as soon as someone books."]),
+        SitePart.ReminderEmail => (text["Reminder"], text["Sent three hours before the booking."]),
+        SitePart.CancelledEmail => (text["Cancelled as asked"], text["Sent when the guest cancels, or asks you to."]),
+        SitePart.RestaurantCancelledEmail => (text["Cancelled by you"], text["Sent when you cancel a booking yourselves."]),
+        _ => (text["Nobody came"], text["Sent half an hour after the start when nobody came."])
+    };
+}
+
+public sealed class BookingEmailForm : PartForm
+{
+    public string Slug { get; set; } = "";
+
+    // An address that names no email is turned away before anything reads this.
+    public override SitePart Part => BookingEmailPages.PartOf(Slug) ?? SitePart.BookedEmail;
+
+    public SaveWordsCommand ToCommand() => new(ToEdits());
+
+    public static BookingEmailForm From(string slug, EditablePart part) => new() { Slug = slug, Words = Read(part) };
 }
 
 public sealed class WordForm

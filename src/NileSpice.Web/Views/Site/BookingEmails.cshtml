@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = L["Booking emails"].Value;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site">@L["Back to editing the site"]</a>
+    <h1>@L["Booking emails"]</h1>
+    <p class="muted">@L["Each one goes out in the language of the page the guest booked on."]</p>
+    <ul class="course-list">
+        @foreach (var (slug, part) in BookingEmailPages.All)
+        {
+            var (name, about) = BookingEmailPages.Describe(L, part);
+            <li class="course-row">
+                <div>
+                    <h2>@name</h2>
+                    <p class="muted">@about</p>
+                </div>
+                <a class="btn btn--quiet btn--small" href="/site/booking-emails/@slug">@L["Edit"]<span class="sr-only"> @name</span></a>
+            </li>
+        }
+    </ul>
+</div>

@@ -1,0 +1,16 @@
+@model BookingEmailForm
+@{
+    var (name, about) = BookingEmailPages.Describe(L, Model.Part);
+    ViewData["Title"] = name;
+}
+<div class="wrap page page--narrow">
+    <a class="link back" href="/site/booking-emails">@L["Back to the booking emails"]</a>
+    <h1>@name</h1>
+    <p class="muted">@about</p>
+    <form class="form" action="/site/booking-emails/@Model.Slug" method="post" asp-antiforgery="true">
+        <partial name="_FormErrors" />
+        <partial name="_WordFields" />
+        <partial name="_PartPage" />
+    </form>
+    <partial name="_PutBack" />
+</div>

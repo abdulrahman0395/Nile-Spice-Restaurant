@@ -79,6 +79,22 @@ public sealed class SiteController(ISender sender, IStringLocalizer<UiText> text
     [HttpPost("emails")]
     public Task<IActionResult> Emails(EmailsForm form, CancellationToken cancellationToken) => Save(form, form.ToCommand, cancellationToken);
 
+    [HttpGet("booking-emails")]
+    public IActionResult BookingEmails() => View();
+
+    [HttpGet("booking-emails/{slug}")]
+    public Task<IActionResult> BookingEmail(string slug, CancellationToken cancellationToken) =>
+        BookingEmailPages.PartOf(slug) is { } part ? Open(part, found => BookingEmailForm.From(slug, found), cancellationToken) : Task.FromResult<IActionResult>(NotFound());
+
+    [HttpPost("booking-emails/{slug}")]
+    public Task<IActionResult> BookingEmail(string slug, BookingEmailForm form, CancellationToken cancellationToken)
+    {
+        if (BookingEmailPages.PartOf(slug) is null) return Task.FromResult<IActionResult>(NotFound());
+
+        form.Slug = slug;
+        return Save(form, form.ToCommand, cancellationToken);
+    }
+
     [HttpPost("reset")]
     public async Task<IActionResult> Reset(SitePart part, CancellationToken cancellationToken)
     {

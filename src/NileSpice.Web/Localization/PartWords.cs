@@ -68,10 +68,47 @@ public static class PartWords
         [SitePart.Emails] =
         [
             new("Reset your {0} password", text => text["Subject. {0} is the restaurant name."]),
-            new("Hello {0},", text => text["Greeting. {0} is the person's name."]),
+            new("Hello {0},", text => text["Greeting of every email. {0} is the person's name."]),
             new("You asked for a new password for your {0} account. Press the button to choose one. The link works for one hour.", text => text["Message. {0} is the restaurant name."], IsLong: true),
             new("Choose your new password", text => text["Button"]),
-            new("If you didn't ask for this, ignore this email.", text => text["Last line"], IsLong: true, CanBeEmpty: true)
+            new("If you didn't ask for this, ignore this email.", text => text["Last line"], IsLong: true, CanBeEmpty: true),
+            new("Call us on {0}", text => text["Phone numbers at the bottom of every email. {0} is the numbers."], CanBeEmpty: true)
+        ],
+        [SitePart.BookedEmail] =
+        [
+            new("Your booking at {0} is confirmed", text => text["Subject. {0} is the restaurant name."]),
+            new("Your booking is confirmed", text => text["Title"]),
+            new("We're holding {0} for you on {1}, {2}. Show the code below at the door.", text => text["Message. {0} is the place, {1} the day and {2} the time."], IsLong: true),
+            new("Open your booking", text => text["Button. The reminder has it too."]),
+            new("The ticket is there to download.", text => text["Under the button. The reminder has it too."], CanBeEmpty: true),
+            new("You're getting this email because you booked at {0}.", text => text["Bottom line of every booking email. {0} is the restaurant name."], IsLong: true, CanBeEmpty: true)
+        ],
+        [SitePart.ReminderEmail] =
+        [
+            new("Your booking at {0} is coming up", text => text["Subject. {0} is the restaurant name."]),
+            new("See you soon", text => text["Title"]),
+            new("A reminder of your booking: {0} on {1}, {2}. Show the code below at the door.", text => text["Message. {0} is the place, {1} the day and {2} the time."], IsLong: true)
+        ],
+        [SitePart.CancelledEmail] =
+        [
+            new("Your booking at {0} is cancelled", text => text["Subject. {0} is the restaurant name."]),
+            new("Your booking is cancelled", text => text["Title"]),
+            new("As you asked, we cancelled {0} on {1}, {2}.", text => text["Message. {0} is the place, {1} the day and {2} the time."], IsLong: true),
+            new("Book another time", text => text["Button. Every email about a cancelled booking has it."]),
+            new("If you didn't ask for this, call us on {0}.", text => text["Last line. {0} is the phone numbers. Left out while the address and phones are hidden."], IsLong: true, CanBeEmpty: true)
+        ],
+        [SitePart.RestaurantCancelledEmail] =
+        [
+            new("We had to cancel your booking at {0}", text => text["Subject. {0} is the restaurant name."]),
+            new("We're sorry", text => text["Title"]),
+            new("We're sorry, but we had to cancel {0} on {1}, {2}.", text => text["Message. {0} is the place, {1} the day and {2} the time."], IsLong: true),
+            new("Call us on {0} and we'll find you another time.", text => text["Last line. {0} is the phone numbers. Left out while the address and phones are hidden."], IsLong: true, CanBeEmpty: true)
+        ],
+        [SitePart.NobodyCameEmail] =
+        [
+            new("We missed you at {0}", text => text["Subject. {0} is the restaurant name."]),
+            new("We missed you", text => text["Title"]),
+            new("Nobody had come by {0}, half an hour after the start, so the booking cancelled itself.", text => text["Message. {0} is the time."], IsLong: true)
         ]
     };
 
