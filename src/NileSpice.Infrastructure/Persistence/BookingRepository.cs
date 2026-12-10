@@ -41,6 +41,13 @@ internal sealed class BookingRepository(AppDbContext db) : IBookingRepository
         db.Set<BookingEmail>().Include(e => e.Booking).Where(e => e.DoneAt == null && e.DueAt <= now)
             .OrderBy(e => e.DueAt).ThenBy(e => e.Id).Take(take).ToListAsync(cancellationToken);
 
+    public async Task<bool> RefreshAsync(Booking booking, CancellationToken cancellationToken)
+    {
+        var entry = db.Entry(booking);
+        await entry.ReloadAsync(cancellationToken);
+        return entry.State != EntityState.Detached;
+    }
+
     public Task<int> ForgetEmailsAsync(DateTimeOffset endedBefore, CancellationToken cancellationToken) =>
         db.Set<BookingEmail>().Where(e => e.Booking.EndsAt < endedBefore).ExecuteDeleteAsync(cancellationToken);
 

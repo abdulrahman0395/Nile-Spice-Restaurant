@@ -107,6 +107,39 @@ public class BookingEmailTests(Site site) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_booking_cancelled_while_the_emails_go_out_is_not_confirmed()
+    {
+        var (first, second) = (await Book(9), await Book(10));
+        var now = DateTimeOffset.UtcNow;
+        string? cancelled = null;
+
+        // Whichever of the two goes out first cancels the other, the way a guest might while a run is under way.
+        site.Mail.Sending = async message =>
+        {
+            var other = message.Html.Contains(first) ? second : message.Html.Contains(second) ? first : null;
+            if (other is null || cancelled is not null) return;
+            cancelled = other;
+            await site.Db(async db =>
+            {
+                var booking = await db.Bookings.SingleAsync(b => b.Code == other);
+                Assert.True(booking.Cancel(now, byStaff: false).IsSuccess);
+                return await db.SaveChangesAsync();
+            });
+        };
+        try
+        {
+            await site.SendBookingEmails(now);
+        }
+        finally
+        {
+            site.Mail.Sending = null;
+        }
+
+        Assert.NotNull(cancelled);
+        Assert.DoesNotContain(MailFor(cancelled), m => m.Subject == Confirmed);
+    }
+
+    [Fact]
     public async Task A_failed_email_is_tried_again()
     {
         var (first, second) = (await Book(9), await Book(10));

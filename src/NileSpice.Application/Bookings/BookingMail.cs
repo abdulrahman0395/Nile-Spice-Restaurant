@@ -37,6 +37,8 @@ internal sealed class BookingMail(
     private async Task SendAsync(BookingEmail email, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var booking = email.Booking;
+        // Decided on the booking as it is now, not as the batch found it: the guest may have cancelled since.
+        if (!await bookings.RefreshAsync(booking, cancellationToken)) return;
         if (!email.ShouldSend(now))
         {
             email.Dropped(now);

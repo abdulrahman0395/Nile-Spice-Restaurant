@@ -212,11 +212,14 @@ public sealed class SentMail : IEmailSender
 
     public bool IsDown { get; set; }
 
-    public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
+    /// <summary>Runs as each email goes out, for tests that change something while the emails are being sent.</summary>
+    public Func<EmailMessage, Task>? Sending { get; set; }
+
+    public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         if (IsDown) throw new IOException("The mail server can't be reached.");
+        if (Sending is not null) await Sending(message);
         All.Add(message);
-        return Task.CompletedTask;
     }
 }
 

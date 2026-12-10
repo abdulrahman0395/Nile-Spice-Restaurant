@@ -29,6 +29,9 @@ public interface IBookingRepository
     /// <summary>Emails due by <paramref name="now"/> and not done yet, with their bookings, oldest first.</summary>
     Task<List<BookingEmail>> ListDueEmailsAsync(DateTimeOffset now, int take, CancellationToken cancellationToken);
 
+    /// <summary>Reads the booking again, for changes saved elsewhere since it was loaded. False when it is gone.</summary>
+    Task<bool> RefreshAsync(Booking booking, CancellationToken cancellationToken);
+
     /// <summary>Deletes the emails of bookings that ended before <paramref name="endedBefore"/>. Returns how many went.</summary>
     Task<int> ForgetEmailsAsync(DateTimeOffset endedBefore, CancellationToken cancellationToken);
 }
