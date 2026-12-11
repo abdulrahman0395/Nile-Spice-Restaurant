@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 # Emails saved during development
 App_Data/
+# The site tour: its packages and the frames before they become GIFs
+tools/tour/node_modules/
+docs/tour/frames/

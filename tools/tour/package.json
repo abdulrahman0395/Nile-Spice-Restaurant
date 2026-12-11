@@ -1,0 +1,9 @@
+{
+  "name": "nilespice-tour",
+  "private": true,
+  "type": "module",
+  "description": "Takes the screenshots and GIFs in docs/tour from a throwaway copy of the site.",
+  "dependencies": {
+    "playwright": "1.49.1"
+  }
+}
