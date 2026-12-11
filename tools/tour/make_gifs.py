@@ -29,6 +29,13 @@ def main() -> None:
         steps[0].save(target, save_all=True, append_images=steps[1:], duration=durations, loop=0, optimize=True)
         print(f"{target.name}: {len(steps)} steps, {target.stat().st_size // 1024} KB")
 
+    # The README opens with the home page, the first step of the menu tour.
+    home = FRAMES / "menu" / "01.png"
+    if home.exists():
+        still = shrink(Image.open(home).convert("RGB"))
+        still.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(TOUR / "home.png", optimize=True)
+        print(f"home.png: {(TOUR / 'home.png').stat().st_size // 1024} KB")
+
     shutil.rmtree(FRAMES)
 
 
