@@ -16,7 +16,7 @@ public sealed record Palette(string Main, string Accent, string Second, string S
     // A background that people would take for a button instead.
     private const double TooMuchForBackground = 1.6;
 
-    public static readonly Palette Default = new("#8c1040", "#f5b324", "#0b6170", "#f6f1f4", "#2a0b1b");
+    public static readonly Palette Default = new("#0b6170", "#f5b324", "#8c1040", "#f0f5f4", "#0b2427");
 
     /// <summary>Colors that would make something on the site hard to read.</summary>
     public IReadOnlyList<Error> FindProblems()

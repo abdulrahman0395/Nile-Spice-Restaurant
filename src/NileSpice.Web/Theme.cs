@@ -7,7 +7,8 @@ namespace NileSpice.Web;
 /// <summary>Turns the admin's colors and letters into styles. What didn't change keeps the hand-picked shades in site.css.</summary>
 public static class Theme
 {
-    private const string DeepMain = "#6b0a30";
+    // The darker red the drawings use for the lotus's edges.
+    private const string DeepSecond = "#6b0a30";
 
     /// <summary>Null when nothing changed. English pages can have letters of their own.</summary>
     public static string? Css(LookPart look, Language language)
@@ -37,15 +38,18 @@ public static class Theme
 
     public static string Icon(LookPart look) => Picture(look, "/favicon.svg");
 
-    /// <summary>The drawn pictures in the admin's colors. What isn't one of the site's colors stays.</summary>
+    /// <summary>
+    /// The drawn pictures in the admin's colors: the lotus in the second color and the water in the main one. What isn't one of
+    /// the site's colors stays.
+    /// </summary>
     public static string Paint(string svg, Palette colors)
     {
-        var main = Rgb.Parse(colors.Main);
+        var second = Rgb.Parse(colors.Second);
         return svg
-            .Replace(Palette.Default.Main, "{main}").Replace(DeepMain, "{deep}")
-            .Replace(Palette.Default.Accent, "{accent}").Replace(Palette.Default.Second, "{second}")
-            .Replace("{main}", colors.Main).Replace("{deep}", Deep(main).ToString())
-            .Replace("{accent}", colors.Accent).Replace("{second}", colors.Second);
+            .Replace(Palette.Default.Main, "{main}").Replace(Palette.Default.Second, "{second}").Replace(DeepSecond, "{deep}")
+            .Replace(Palette.Default.Accent, "{accent}")
+            .Replace("{main}", colors.Main).Replace("{second}", colors.Second).Replace("{deep}", Deep(second).ToString())
+            .Replace("{accent}", colors.Accent);
     }
 
     /// <summary>The address changes with the colors, so nobody keeps an old picture.</summary>

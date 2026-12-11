@@ -24,21 +24,21 @@
 @font-face { font-family: "Libre Franklin"; src: url("../fonts/librefranklin/librefranklin-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
 
 :root {
-    --main: #8c1040;
-    --main-deep: #6b0a30;
+    --main: #0b6170;
+    --main-deep: #084854;
     --bright: #f5b324;
     --bright-light: #ffc64d;
     --bright-deep: #b27a00;
     --star-edge: #8a6a1e;
-    --second: #0b6170;
-    --second-deep: #084854;
+    --second: #8c1040;
+    --second-deep: #6b0a30;
     --danger: #b3161f;
     --white: #fff;
-    --soft: #f6f1f4;
-    --line: #dccfd6;
-    --edge: #9c8591;
-    --ink: #2a0b1b;
-    --muted: #6b5260;
+    --soft: #f0f5f4;
+    --line: #d2dad9;
+    --edge: #859293;
+    --ink: #0b2427;
+    --muted: #546668;
 
     --border-picture: url("../img/border.svg");
     --star-picture: url("../img/star.svg");
@@ -503,7 +503,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .totals strong { font-size: 2.25rem; font-weight: 600; line-height: 1; }
 
 /* The chart's colours were checked for people who are colour-blind */
-.chart { --area: 14rem; --password: #0081a0; --google: #c08000; --failed: #b5175c; --grid: #e9e1e6; }
+.chart { --area: 14rem; --password: #0081a0; --google: #c08000; --failed: #b5175c; --grid: color-mix(in srgb, var(--line) 60%, var(--white)); }
 .chart__key--password { background: var(--password); }
 .chart__key--google { background: var(--google); }
 .chart__key--failed { background: var(--failed); }
@@ -585,10 +585,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .floor__scroll { overflow-x: auto; border-radius: 16px; background: var(--white); }
 .floor__map { display: block; width: 100%; min-width: 40rem; height: auto; user-select: none; -webkit-user-select: none; }
 .floor__map text { font-family: var(--body); fill: var(--ink); }
-.nile { fill: var(--second); }
+.nile { fill: var(--main); }
 .nile__wave { fill: none; stroke: rgb(255 255 255 / .45); stroke-width: 2; stroke-dasharray: 10 8; }
 .floor__map .nile__name { font: var(--display-weight) 24px var(--display); fill: var(--white); text-anchor: middle; }
-.ground { fill: #fdfafb; }
+.ground { fill: color-mix(in srgb, var(--soft) 40%, var(--white)); }
 .walls { fill: none; stroke: var(--main-deep); stroke-width: 8; stroke-linecap: square; stroke-linejoin: round; }
 .window { stroke: #a9dbe3; stroke-width: 8; }
 .door { fill: none; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 5 5; }
@@ -681,12 +681,14 @@ a.tb:focus-visible .room__walls { stroke: var(--second); }
 .tb--picked .tb__shape { fill: var(--bright); stroke-width: 3; }
 .tb--picked .chair { fill: var(--white); stroke: var(--main); stroke-width: 3; }
 .tb--picked .chair--sat, .key .chair--sat { fill: var(--main); stroke: none; }
-.tb--taken .tb__shape { fill: url(#hatch); stroke: #bba9b3; }
-.tb--taken .chair { fill: #d8ccd2; }
+.tb--taken .tb__shape { fill: url(#hatch); stroke: color-mix(in srgb, var(--line), var(--edge)); }
+#hatch rect { fill: color-mix(in srgb, var(--soft) 75%, var(--line)); }
+#hatch line { stroke: color-mix(in srgb, var(--line) 75%, var(--edge)); }
+.tb--taken .chair { fill: var(--line); }
 .floor__map .tb--taken .tb__no { fill: var(--muted); }
 .tb--big { opacity: .5; }
 .tb--big .tb__shape { fill: var(--soft); stroke-dasharray: 2 4; }
-.tb--big .chair { fill: #b9a7b0; }
+.tb--big .chair { fill: color-mix(in srgb, var(--line), var(--edge)); }
 .tb--small { opacity: .38; }
 .tb--small .tb__shape { stroke-dasharray: 6 5; }
 .floor__map .tb__free { font-size: 15px; font-weight: 700; fill: var(--main-deep); text-anchor: middle; }

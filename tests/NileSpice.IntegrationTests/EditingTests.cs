@@ -1,5 +1,7 @@
 using AngleSharp.Html.Parser;
 using AngleSharp.Dom;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -242,6 +244,20 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     }
 
     // ---- Name, logo and colors
+
+    [Fact]
+    public void The_style_sheet_starts_in_the_first_colors()
+    {
+        // The site only writes the colors that differ from the first ones, so the style sheet has to hold those.
+        var file = site.Services.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider.GetFileInfo("css/site.css");
+        using var reader = new StreamReader(file.CreateReadStream());
+        var css = reader.ReadToEnd();
+        var first = Palette.Default;
+
+        Assert.Equal((first.Main, first.Accent, first.Second, first.Soft, first.Ink), (Color("main"), Color("bright"), Color("second"), Color("soft"), Color("ink")));
+
+        string Color(string name) => Regex.Match(css, $@"--{name}:\s*(#[0-9a-f]{{6}});").Groups[1].Value;
+    }
 
     [Fact]
     public async Task The_name_logo_colors_and_letters_change_on_every_page()

@@ -136,6 +136,10 @@ public class SiteTests
     // ---- Colors and letters
 
     [Fact]
+    public void The_site_starts_in_nile_teal() =>
+        Assert.Equal(new Palette("#0b6170", "#f5b324", "#8c1040", "#f0f5f4", "#0b2427"), Palette.Default);
+
+    [Fact]
     public void The_first_colors_are_fine_and_need_no_extra_styles()
     {
         Assert.Empty(Palette.Default.FindProblems());
@@ -157,7 +161,7 @@ public class SiteTests
     [InlineData("second", "#ffd0d0", "color.too-light Second")]
     [InlineData("ink", "#888888", "color.too-light Ink")]
     [InlineData("accent", "#553311", "color.too-dark Accent")]
-    [InlineData("accent", "#c86478", "color.too-close Accent")]
+    [InlineData("accent", "#4f9aa0", "color.too-close Accent")]
     [InlineData("soft", "#999999", "color.too-dark Soft")]
     [InlineData("main", "red", "color.invalid Main")]
     [InlineData("accent", "", "color.invalid Accent")]
@@ -239,11 +243,12 @@ public class SiteTests
     [Fact]
     public void Drawn_pictures_follow_the_colors()
     {
+        // The lotus is drawn in the second color and the water in the main one.
         const string svg = """<path fill="#8c1040"/><path fill="#6b0a30"/><path fill="#f5b324"/><path fill="#0b6170"/><path fill="#fff7fa"/>""";
 
         Assert.Equal(
-            """<path fill="#0b6170"/><path fill="#084a55"/><path fill="#8c1040"/><path fill="#f5b324"/><path fill="#fff7fa"/>""",
-            Theme.Paint(svg, new Palette("#0b6170", "#8c1040", "#f5b324", "#ffffff", "#000000")));
+            """<path fill="#1e3a6e"/><path fill="#172c54"/><path fill="#e9b23c"/><path fill="#a33a1f"/><path fill="#fff7fa"/>""",
+            Theme.Paint(svg, new Palette("#a33a1f", "#e9b23c", "#1e3a6e", "#ffffff", "#000000")));
     }
 
     private static Palette With(string which, string color) => which switch
