@@ -188,10 +188,10 @@ public class SiteTests
     {
         var css = Theme.Css(LookPart.Default with { Colors = With("main", "#1b4d2b") }, Language.English)!;
 
-        Assert.StartsWith(":root{--karkadeh:#1b4d2b;--karkadeh-deep:", css);
+        Assert.StartsWith(":root{--main:#1b4d2b;--main-deep:", css);
         Assert.Contains("--border-picture:url(\"/theme/border.svg?v=", css);
-        Assert.DoesNotContain("--turmeric", css);
-        Assert.DoesNotContain("--nile", css);
+        Assert.DoesNotContain("--bright", css);
+        Assert.DoesNotContain("--second", css);
         Assert.DoesNotContain("--ink", css);
 
         var look = LookPart.Default with { TitleFont = "El Messiri", TextFont = "Cairo" };

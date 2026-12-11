@@ -67,24 +67,24 @@ public static class Theme
         if (colors.Main != original.Main)
         {
             var main = Rgb.Parse(colors.Main);
-            Add("karkadeh", main);
-            Add("karkadeh-deep", Deep(main));
+            Add("main", main);
+            Add("main-deep", Deep(main));
         }
 
         if (colors.Accent != original.Accent)
         {
             var accent = Rgb.Parse(colors.Accent);
-            Add("turmeric", accent);
-            Add("turmeric-light", accent.Mix(Rgb.White, .25));
-            Add("turmeric-deep", accent.Mix(Rgb.Black, .3));
+            Add("bright", accent);
+            Add("bright-light", accent.Mix(Rgb.White, .25));
+            Add("bright-deep", accent.Mix(Rgb.Black, .3));
             Add("star-edge", accent.Mix(Rgb.Black, .5));
         }
 
         if (colors.Second != original.Second)
         {
             var second = Rgb.Parse(colors.Second);
-            Add("nile", second);
-            Add("nile-deep", second.Mix(Rgb.Black, .26));
+            Add("second", second);
+            Add("second-deep", second.Mix(Rgb.Black, .26));
         }
 
         AddPicture("border", "/img/border.svg");
@@ -93,7 +93,7 @@ public static class Theme
         if (colors.Soft == original.Soft && colors.Ink == original.Ink) return;
 
         var (soft, ink) = (Rgb.Parse(colors.Soft), Rgb.Parse(colors.Ink));
-        Add("linen", soft);
+        Add("soft", soft);
         Add("ink", ink);
         Add("line", soft.Mix(ink, .13));
         Add("edge", ink.Mix(Rgb.White, .5));

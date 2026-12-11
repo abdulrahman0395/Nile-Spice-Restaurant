@@ -318,7 +318,7 @@
     if (myRating) myRating.open = true;
 
     // The colors and letters page shows itself the way you choose
-    const darker = { '--karkadeh': '--karkadeh-deep', '--nile': '--nile-deep' };
+    const darker = { '--main': '--main-deep', '--second': '--second-deep' };
     document.querySelectorAll('[data-live-style]').forEach(input => input.addEventListener('input', () => {
         const name = input.dataset.liveStyle;
         const style = document.documentElement.style;

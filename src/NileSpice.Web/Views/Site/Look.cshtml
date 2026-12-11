@@ -3,10 +3,10 @@
     ViewData["Title"] = L["Name, logo and colors"].Value;
     (string Name, string Label, string Variable, string Value)[] colors =
     [
-        ("Main", L["Main color: top bar, buttons and prices"], "--karkadeh", Model.Main),
-        ("Accent", L["Bright color: big word and highlights"], "--turmeric", Model.Accent),
-        ("Second", L["Second color: links and the story"], "--nile", Model.Second),
-        ("Soft", L["Quiet background"], "--linen", Model.Soft),
+        ("Main", L["Main color: top bar, buttons and prices"], "--main", Model.Main),
+        ("Accent", L["Bright color: big word and highlights"], "--bright", Model.Accent),
+        ("Second", L["Second color: links and the story"], "--second", Model.Second),
+        ("Soft", L["Quiet background"], "--soft", Model.Soft),
         ("Ink", L["Text color"], "--ink", Model.Ink)
     ];
     (string Name, string Label, string Variable, string? Value, IReadOnlyList<string> Choices)[] fonts =

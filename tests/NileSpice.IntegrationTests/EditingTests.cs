@@ -267,7 +267,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
         Assert.Equal("/fonts/lalezar/lalezar-latin.woff2", page.Html.QuerySelector("link[rel=preload]")!.GetAttribute("href"));
         Assert.Equal(200, (int)(await site.Open().Download("/fonts/lalezar/lalezar-latin.woff2")).StatusCode);
         var style = page.Html.QuerySelector("style")!.TextContent;
-        Assert.Contains("--karkadeh:#1b4d2b;", style);
+        Assert.Contains("--main:#1b4d2b;", style);
         Assert.Contains("--display:\"Lalezar\"", style);
         Assert.Contains("--body:\"Cairo\"", style);
 
@@ -438,7 +438,7 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
         Assert.Equal("Monday Closed", Rows(page)[0]);
         Assert.Equal("How we began", page.Html.QuerySelector("#story h2")!.TextContent);
         Assert.Equal("/img/dishes/koshari.jpg", page.Html.QuerySelector("#story img")!.GetAttribute("src"));
-        Assert.Contains("--karkadeh:#1b4d2b", page.Html.QuerySelector("style")!.TextContent);
+        Assert.Contains("--main:#1b4d2b", page.Html.QuerySelector("style")!.TextContent);
         Assert.Equal("tel:19019", page.Html.QuerySelector(".phones a")!.GetAttribute("href"));
         Assert.Equal(4, page.Html.QuerySelectorAll(".top-dish").Length);
     }
