@@ -247,8 +247,24 @@ public class SiteTests
         const string svg = """<path fill="#8c1040"/><path fill="#6b0a30"/><path fill="#f5b324"/><path fill="#0b6170"/><path fill="#fff7fa"/>""";
 
         Assert.Equal(
-            """<path fill="#1e3a6e"/><path fill="#172c54"/><path fill="#e9b23c"/><path fill="#a33a1f"/><path fill="#fff7fa"/>""",
+            """<path fill="#1e3a6e"/><path fill="#172c54"/><path fill="#e9b23c"/><path fill="#a33a1f"/><path fill="#f2f3f6"/>""",
             Theme.Paint(svg, new Palette("#a33a1f", "#e9b23c", "#1e3a6e", "#ffffff", "#000000")));
+    }
+
+    [Fact]
+    public void The_lighter_shades_follow_the_colors()
+    {
+        const string svg = """<path fill="#3fa79f"/><path fill="#cf1f5f"/><path fill="#fff7fa"/>""";
+        var other = Palette.Default with { Main = "#1e3a6e", Second = "#a33a1f" };
+
+        // The first colors keep their hand-picked lighter shades, and each one only changes with its own color.
+        Assert.Equal(svg, Theme.Paint(svg, Palette.Default));
+        Assert.Equal("""<path fill="#4c6eae"/><path fill="#cf1f5f"/><path fill="#fff7fa"/>""", Theme.Paint(svg, Palette.Default with { Main = "#1e3a6e" }));
+        Assert.Equal("""<path fill="#4c6eae"/><path fill="#ef6e4c"/><path fill="#f9f3f2"/>""", Theme.Paint(svg, other));
+
+        var css = Theme.Css(LookPart.Default with { Colors = other }, Language.English);
+        Assert.Contains("--main-light:#4c6eae;", css);
+        Assert.Contains("--second-light:#ef6e4c;--pale:#f9f3f2;", css);
     }
 
     private static Palette With(string which, string color) => which switch

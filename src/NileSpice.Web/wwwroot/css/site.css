@@ -26,12 +26,15 @@
 :root {
     --main: #0b6170;
     --main-deep: #084854;
+    --main-light: #3fa79f;
     --bright: #f5b324;
     --bright-light: #ffc64d;
     --bright-deep: #b27a00;
     --star-edge: #8a6a1e;
     --second: #8c1040;
     --second-deep: #6b0a30;
+    --second-light: #cf1f5f;
+    --pale: #fff7fa;
     --danger: #b3161f;
     --white: #fff;
     --soft: #f0f5f4;

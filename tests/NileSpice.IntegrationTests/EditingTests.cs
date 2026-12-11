@@ -260,6 +260,18 @@ public class EditingTests(Site site) : IClassFixture<Site>, IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_medallion_takes_its_colors_from_the_site_but_for_its_green_leaves()
+    {
+        var page = await site.Open().Get("/");
+        var colors = page.Html.QuerySelectorAll(".medallion [fill], .medallion [stroke]")
+            .SelectMany(e => new[] { e.GetAttribute("fill"), e.GetAttribute("stroke") })
+            .Where(c => c?.StartsWith('#') == true)
+            .Distinct();
+
+        Assert.Equal(["#2e8b57"], colors);
+    }
+
+    [Fact]
     public async Task The_name_logo_colors_and_letters_change_on_every_page()
     {
         var admin = await site.OpenAsOwner();

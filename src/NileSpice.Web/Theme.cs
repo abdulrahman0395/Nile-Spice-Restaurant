@@ -10,6 +10,11 @@ public static class Theme
     // The darker red the drawings use for the lotus's edges.
     private const string DeepSecond = "#6b0a30";
 
+    // The hand-picked lighter shades of the first colors: light teal water, a bright lotus and its near-white petals.
+    private const string MainLight = "#3fa79f";
+    private const string SecondLight = "#cf1f5f";
+    private const string PaleSecond = "#fff7fa";
+
     /// <summary>Null when nothing changed. English pages can have letters of their own.</summary>
     public static string? Css(LookPart look, Language language)
     {
@@ -44,12 +49,18 @@ public static class Theme
     /// </summary>
     public static string Paint(string svg, Palette colors)
     {
-        var second = Rgb.Parse(colors.Second);
-        return svg
-            .Replace(Palette.Default.Main, "{main}").Replace(Palette.Default.Second, "{second}").Replace(DeepSecond, "{deep}")
-            .Replace(Palette.Default.Accent, "{accent}")
+        var (first, main, second) = (Palette.Default, Rgb.Parse(colors.Main), Rgb.Parse(colors.Second));
+        var painted = svg
+            .Replace(first.Main, "{main}").Replace(first.Second, "{second}").Replace(DeepSecond, "{deep}").Replace(first.Accent, "{accent}");
+
+        // The first colors keep their hand-picked lighter shades. Other colors get their own.
+        if (colors.Main != first.Main) painted = painted.Replace(MainLight, "{main-light}");
+        if (colors.Second != first.Second) painted = painted.Replace(SecondLight, "{second-light}").Replace(PaleSecond, "{pale}");
+
+        return painted
             .Replace("{main}", colors.Main).Replace("{second}", colors.Second).Replace("{deep}", Deep(second).ToString())
-            .Replace("{accent}", colors.Accent);
+            .Replace("{accent}", colors.Accent).Replace("{main-light}", Light(main).ToString())
+            .Replace("{second-light}", Light(second).ToString()).Replace("{pale}", Pale(second).ToString());
     }
 
     /// <summary>The address changes with the colors, so nobody keeps an old picture.</summary>
@@ -64,6 +75,17 @@ public static class Theme
 
     private static Rgb Deep(Rgb main) => main.Mix(Rgb.Black, .24);
 
+    /// <summary>The same color, brighter and a little lighter, for drawings laid over it.</summary>
+    private static Rgb Light(Rgb color)
+    {
+        return new Rgb(Up(color.R), Up(color.G), Up(color.B)).Mix(Rgb.White, .15);
+
+        static byte Up(byte value) => (byte)Math.Min(255, Math.Round(value * 1.45));
+    }
+
+    /// <summary>Nearly white, with a hint of the color.</summary>
+    private static Rgb Pale(Rgb color) => color.Mix(Rgb.White, .94);
+
     private static void AddColors(StringBuilder css, LookPart look)
     {
         var colors = look.Colors;
@@ -73,6 +95,7 @@ public static class Theme
             var main = Rgb.Parse(colors.Main);
             Add("main", main);
             Add("main-deep", Deep(main));
+            Add("main-light", Light(main));
         }
 
         if (colors.Accent != original.Accent)
@@ -89,6 +112,8 @@ public static class Theme
             var second = Rgb.Parse(colors.Second);
             Add("second", second);
             Add("second-deep", second.Mix(Rgb.Black, .26));
+            Add("second-light", Light(second));
+            Add("pale", Pale(second));
         }
 
         AddPicture("border", "/img/border.svg");
