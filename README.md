@@ -4,19 +4,59 @@ A website for an Egyptian restaurant, in English and Egyptian Arabic. Guests rea
 
 Built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server.
 
-## See the staff side
+## Take the tour
 
-The staff logins are private. If you'd like to see those pages, [message me on LinkedIn](https://www.linkedin.com/in/abdulrahman203/) and I'll show you.
+Every picture here is a real run of the site, recorded by [a script](tools/tour) that signs in as each person and does what they do. The guests, staff and words are samples.
 
-| The dashboard | The charts |
-| --- | --- |
-| ![Numbers of users, registrations and sign-ins, and the latest registrations](docs/screenshots/dashboard.png) | ![Charts of registrations and sign-ins in the last 14 days](docs/screenshots/charts.png) |
+### Guests
 
-| Editing the site | Changing the colors |
-| --- | --- |
-| ![The list of parts of the site the owner and managers can edit](docs/screenshots/edit-site.png) | ![The form where the owner changes the site's colors](docs/screenshots/edit-look.png) |
+**Signing up.** One short form, then the site greets you by name. Your profile, bookings and sign out are under your name in the top bar.
 
-The people in these pictures are made up.
+![Filling in the sign-up form, landing on the home page signed in, and opening the menu under your name](docs/tour/account.gif)
+
+**The menu and what guests say.** Pressing a dish opens it bigger, with its rating and a place to add yours.
+
+![The home page, the menu, a dish opened bigger, and the comments guests left on it](docs/tour/menu.gif)
+
+**Booking a table.** How many you are, the day and the time, then a table on the drawing of the room. The page and the email bring the ticket and its code to scan at the door.
+
+![Choosing a day and time, picking a free table on the floor plan, adding a note, the booking page, your bookings, and the confirmation email](docs/tour/booking.gif)
+
+**The same in Arabic, on a phone.** Every page is in English and Egyptian Arabic, right to left, and the emails come in the language you booked in.
+
+<img src="docs/tour/arabic-phone.gif" width="300" alt="On a phone in Arabic: signing in, the home page, booking a table, and the Arabic confirmation email">
+
+### Staff
+
+**A host's day.** Staff sign in on the same page and land on their own home. The host opens today's bookings and marks a guest arrived.
+
+![A host signing in, the staff home page, today's bookings, and marking a guest arrived](docs/tour/host-arrival.gif)
+
+**When the restaurant cancels.** Staff say who wanted a booking cancelled, and the guest gets the email that fits.
+
+![Tomorrow's bookings, a booking, the choice between "The guest asked" and "We're cancelling it", and the email the guest gets](docs/tour/host-cancel.gif)
+
+**The chef.** Chefs keep the menu and its photos. Only the owner and managers change a price once it is set.
+
+![A chef signing in, the menu with "Add a dish", and the form to edit a dish in both languages](docs/tour/chef.gif)
+
+### Owner and managers
+
+**The dashboard.** Sign-ins, new and locked accounts, every account, and a history of who did what.
+
+![The dashboard numbers, the list of accounts, and the activity history](docs/tour/owner-dashboard.gif)
+
+**Editing the site without code.** Every part of the site, every word in both languages, the booking emails and the tables on the floor plan.
+
+![The parts of the site to edit, every word in English and Arabic, the words of the booking email, and the floor plan editor](docs/tour/owner-editing.gif)
+
+**Recoloring the site.** The page shows the new colors as you pick them, and the site refuses colors that would be hard to read.
+
+![The home page in teal, the colors on the edit page, the same colors changed to blue, and the home page in blue](docs/tour/recolor.gif)
+
+The staff logins are private. If you'd like to see the site running, [message me on LinkedIn](https://www.linkedin.com/in/abdulrahman203/) and I'll show you.
+
+To record the tour again after changing the pages, run `tools/tour/tour.ps1`. It needs Node.js and Python with Pillow, and uses its own throwaway database.
 
 ## What people can do
 
